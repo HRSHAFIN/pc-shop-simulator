@@ -58,6 +58,7 @@ public partial class Pilot : Node
         for (int i = 0; i < 100 && _lines.Count + _repeat.Count > 0; i++)
         {
             string line = (_repeat.Count > 0 ? _repeat : _lines).Dequeue();
+            if (line.Contains('@')) line = System.Text.RegularExpressions.Regex.Replace(line, "@([a-z]+)", m => (W.S.Staff.Find(s => s.Role == m.Groups[1].Value)?.Id ?? 0).ToString()); // @packer: the number of the first packer
             string[] a = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             string rest = line[a[0].Length..].Trim();
             try { if (Run(a, rest)) return; }
@@ -246,7 +247,16 @@ public partial class Pilot : Node
             case "seller": W.SendSeller(); return false;
             // laptop FAULT: a laptop with this fault (or "upgrade") stands on the workbench.
             // laptop FAULT [MODEL]: on a free workbench; laptop FAULT shelf: it waits on the job shelf.
-            case "repair": W.Do(G.S.Me, new Cmd(Op.BenchPc, W.BringPc(a.Length > 1 ? a[1] : "").Id, W.S.Furniture.First(f => W.Data.F(f.Def).Kind == "bench").Id)); return false;
+            case "repair": // repair deadgpu: machines without the part that should be broken go home again
+                Pc sick;
+                for (int i = 0; ; i++)
+                {
+                    sick = W.BringPc(a.Length > 1 ? a[1] : "");
+                    if (a.Length < 2 || i > 30 || W.S.Jobs[^1].Fault == a[1]) break;
+                    W.S.Jobs.RemoveAt(W.S.Jobs.Count - 1); W.S.Pcs.Remove(sick);
+                }
+                if (W.Do(G.S.Me, new Cmd(Op.BenchPc, sick.Id, W.S.Furniture.First(f => W.Data.F(f.Def).Kind == "bench").Id)) is { } notNow) GD.PrintErr("PILOT repair: " + notNow);
+                return false;
             case "laptop": { var pc = W.BringLaptop(a[1], a.Length > 2 && a[2] != "shelf" ? a[2] : ""); if (a[^1] != "shelf") W.Do(G.S.Me, new Cmd(Op.BenchPc, pc.Id, W.S.Furniture.First(f => W.Data.F(f.Def).Kind == "bench" && W.PcOn(f.Id) == null).Id)); return false; }
             case "post": W.Post(a[1]); return false;
             // contract: accepts the newest company order and puts everything it needs aside, so that somebody comes for it.

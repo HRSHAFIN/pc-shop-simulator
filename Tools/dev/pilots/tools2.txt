@@ -1,5 +1,5 @@
 # The devices at work: a fault found by the tester, the service drive reading, a parcel sealed in one step.
-start seed=9 days=6 ticks=300 ; wait 0.5 ; level 5 ; tools
+start seed=9 days=6 ticks=300 ; wait 0.5 ; level 5 ; tools ; alone
 repair deadgpu ; mode bench ; wait 0.8 ; ui Connect ; wait 0.6 ; ui Switch on ; wait 3.0 ; shot code
 bench -0.35 0.45 0.55 ; wait 0.8 ; hide hud ; shot codenear ; show hud
 ui Switch off ; wait 0.5 ; ui Back on the shelf ; wait 0.6 ; mode off ; wait 0.4 ; repair virus ; mode bench ; wait 0.8 ; ui Connect ; wait 0.6 ; ui Switch on ; wait 3.0 ; ui Malware scan ; wait 1.0 ; shot scan

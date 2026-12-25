@@ -9,7 +9,7 @@ All twenty milestones of the brief are here with their numbers. The **order** fo
 | Step | Milestone | Main result | My time |
 |---|---|---|---|
 | 1 | **M1** Audit and architecture | These documents | done |
-| 2 | **M4** Products and inventory, with the foundations | Taka everywhere, texts in tables, safe saves | 2.5 h |
+| 2 | **M4** Products and inventory, with the foundations | Taka everywhere, texts in tables, safe saves | done |
 | 3 | **M2** Movement and interactions | Visible hands; you have precedence over employees | 1 h |
 | 4 | **M12** AI employees | Free hiring, departments, task board | 2 h |
 | 5 | **M3** Shop and graphics foundation | Living first shop, dressed back rooms, better gaming evening | 2 h |

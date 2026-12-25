@@ -4,7 +4,7 @@ at 3.2 -10.9 ; look 4.6 1.0 -11.6
 post school ; post pallet ; post contract
 page overview ; shot q1 10
 close ; page companies ; shot q2 10
-ui Accept the order ; wait 0.3 ; ui Set aside ; wait 0.3 ; shot q3 10
+ui Accept the order ; wait 0.3 ; ui Put it back ; wait 0.3 ; shot q3 10
 close ; page staff ; shot q4 10
 close ; page reviews ; shot q5 10
 close ; page finance ; shot q6 10

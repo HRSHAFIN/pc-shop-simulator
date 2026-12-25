@@ -30,12 +30,15 @@ Git Bash, in the project folder. Everything runs off screen and without sound, w
 | `Tools/dev/check.sh [days] [seeds]` | Tests and automatic play at the same time | 30 s |
 | `Tools/dev/soak.sh DAYS SEEDS [flags]` | Automatic play alone | |
 | `Tools/dev/play.sh NAME COLS WIDTH pilot…` | Plays pilots side by side and joins their pictures. `NOBUILD=1`, `BLIND=1` without a picture, `IMPORT=1` after new assets, `EXE=1` for the finished game | 20 to 60 s |
+| `Tools/dev/speed.sh [size]` | Time per picture in the full shop and the street, against the [budgets](v4/3-Architecture-Proposal.md#12-budgets); run it alone | 25 s |
 | `Tools/dev/gpu.sh PILOT [size] [s]` | Time of every render step; run it alone | 50 s |
 | `Tools/dev/orphans.sh [pilot…]` | Plays pilots without a picture and lists windows, texts and models that were made and never given back. Every line should say "0 left" | 3 min |
 | `Tools/dev/export.sh` | Makes `Build/PC Shop Simulator/`, with the read-me and the licences. Refuses while the game is running | 20 s |
 | `Tools/dev/showcase.sh` | Builds the shop behind the main menu from `showcase.txt` | 5 s |
 | `Tools/dev/measure.sh [PILOT]` | Loading times, memory and processor load of the finished game; run it alone | 30 s |
 | `python Tools/dev/unused.py` | Assets nobody uses | |
+| `python Tools/dev/spare.py [cut]` | Texts nobody uses; `cut` takes them out of every language file | 1 s |
+| `python Tools/dev/design.py` | Writes the tables of the [design document](02-Game-Design-Document.md) from `Game/Data/`. Run it after changing prices, wages or suppliers | 1 s |
 | `python Tools/dev/links.py` | Checks every link, picture and line number in the documents | 1 s |
 | `python Tools/dev/pck.py [file] [n]` | What takes up space in the finished game | |
 | `python Tools/dev/licences.py` | Writes `docs/Licences.txt` again | |
@@ -54,12 +57,13 @@ A pilot is a text file in `Tools/dev/pilots`: one command per line or separated 
 | Player | `at X Z [YAW PITCH]`, `look X Y Z`, `cam X Y Z TOX TOY TOZ [ANGLE]` for a camera anywhere (`cam off`), `tap/hold/press/release ACTION`, `key K`, `pad`, `stick L\|R x y s` |
 | Windows | `page NAME`, `sheet NAME`, `ui BUTTONTEXT` (the last match), `row TEXT`, `close`, `list` |
 | Work | `mode till\|bench\|pack\|build\|service\|off`, `until till`, `repair FAULT`, `laptop FAULT MODEL`, `next`, `space N` |
-| World | `do OP a= b= c= x= z= s= n=`, `cash`, `level`, `hour`, `weather`, `sky`, `give`, `used\|opened\|refurbished PRODUCT [N]`, `usedall [mixed]`, `bin` for empty hands, `carton PRODUCT X Z ROT [crushed\|short]`, `alone` sends employees home, `tools`, `thief`, `strike`, `post LETTER`, `shopper CATEGORY` |
+| World | `do OP a= b= c= x= z= s= n=`, `cash`, `level`, `hour`, `weather`, `sky`, `give`, `used\|opened\|refurbished PRODUCT [N]`, `usedall [mixed]`, `bin` for empty hands, `carton PRODUCT X Z ROT [crushed\|short]`, `alone` sends employees home, `tools`, `spoil half\|noise\|empty\|text\|bit` damages the newest test save, `thief`, `strike`, `post LETTER`, `shopper CATEGORY` |
 | Sound | `record` … `record NAME` (writes NAME.wav and a `HEARD` line for each effect), `volume music 0`, `music NAME`, `sound NAME` |
 | Pictures | `wait S`, `shot NAME`, `hide/show hud\|people\|goods\|lamps…`, `meter`, `census`, `textures`, `memory [orphans]` |
 
 - `do` only works with a bench, counter or customer that already exists on screen. After buying furniture `wait 0.5`.
 - `days=` lets the automatic shopkeeper play; it spends money and carries cartons.
+- `@packer` stands for the number of the first packer, the same for every job. Do not write numbers of people or furniture into a pilot: they change with every new product.
 - Two games at once: one pilot opens its shop with `host`, the other joins through the menu; see the pairs `coop1` and `coop2` to `coop9` and `coop10`. Unattended games only listen on this computer.
 
 ## 3. Finding things
@@ -78,7 +82,7 @@ A pilot is a text file in `Tools/dev/pilots`: one command per line or separated 
 
 ### How to add
 
-- **A product:** a row in `ArtSource/scripts/catalogue.py`, a look in `gear.py`, `parts.py` or `products.py`, then photo and box (section 6). Tests tell you if it does not fit a carton or shelf.
+- **A product:** a row in `ArtSource/scripts/catalogue.py`, a look in `gear.py`, `desk.py`, `parts.py` or `products.py`, then photo and box (section 6). `Look.Make` picks a model from `desk.py` (speakers, microphones, webcams, docks and more); `Look.Tilt` and `Look.Yaw` turn it for its photo. `ONLY=<product id>,…` builds single models of the groups `gear` and `parts`. Its text comes from the row. Tests tell you if it does not fit a carton or shelf.
 - **Furniture:** a row in `furniture_table.py`, a model in `furniture.py` or `fittings.py` of the same size, `Extras()` in `FurnitureView.cs` for screens and lights.
 - **A fault:** `Faults`, `Break` and `FaultText` in `World.Jobs.cs`; `Simulate` in `Pc.cs` decides what one notices.
 - **A letter or news:** `World.Letters.cs`, `NewsPool` in `World.Market.cs`.
@@ -92,6 +96,7 @@ A pilot is a text file in `Tools/dev/pilots`: one command per line or separated 
 - **Goods** (`Goods.cs`): boxes are instances with an index into one texture array; the last number of an instance says its condition (which sticker) and whether it is worn (scratches). The stickers are drawn by the game (`StickerDrawing` in `Labels.cs`), so their percentages always follow the table. Crushed cartons have their own shader; the board may only bend inwards, or it shines through its own box in the hand.
 - **Materials:** models carry names only. `Mats.For(name)` decides the surface; `P_NAME` reads `Textures/Props/NAME.json`. It also gives every material its name, because vans are painted by name. After adding a Poly Haven model run `arm.py write`: some come without shade in their surface map and would be black in the shadow.
 - **People** (`Person.cs`): recorded clips are blended, then arms, spine, head, eyes and lids are set on top. `Mood` −1 to 1, `Hold` for hands, `Lean` for chairs. Bend the upper body at `Spine1`; the thighs hang on `Spine`. Rotations are mixed with an own function, because Godot refuses quaternions that are not exactly normalised.
+- **Notes and coins:** `Banknote.Of(amount)` makes the notes for hands and the drawer, `Cash.Note` the ones on buttons. Both draw the same design; there are no picture files.
 - **Screens:** `LiveScreen.Create(mesh, pixels, energy).Show(control)`. It is drawn again only after `Show` or a change.
 - **Building fittings** (`Services.cs`) follow from the floor plan. `World.Layout` keeps furniture away from the fuse box and extinguishers.
 - **Power** (`Mains`): `Level` 1 to 0 dims lamps, strips, signs and screens; `Dead` below 0.3. `Party` colours the light on gaming evenings.

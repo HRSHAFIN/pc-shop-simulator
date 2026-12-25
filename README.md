@@ -21,7 +21,7 @@ Open `Build/PC Shop Simulator/` and double-click **PC Shop Simulator.exe**. Noth
 - To play on another PC, copy the whole folder. The program, the `.pck` file and the `data_…` folder in it belong together.
 - **Needs:** Windows 10 or 11 (64 bit), a graphics card with Vulkan and at least 2 GB of its own memory, 3 GB of free main memory and 1.3 GB on the disk.
 - **Speed:** on the first start the game measures the graphics card and picks a quality level. You can change it in *Settings → Picture*. It has only been tried on one fast card (RTX 5070 Ti).
-- **Saved games** are in `%APPDATA%\PC Shop Simulator\saves`. The game saves by itself every morning and when you leave; the pause menu saves at any time.
+- **Saved games** are in `%APPDATA%\PC Shop Simulator\saves`. The game saves by itself every morning and when you leave; the pause menu saves at any time. Shops from version 1.0 can still be played; their amounts are changed into Taka.
 
 ### Controls
 
@@ -49,7 +49,7 @@ One player opens a shop: *Play together* in the main menu, or in the pause menu 
 
 ## Status and known limits
 
-**Version 1.0 is finished and playable. Version 4.0 is planned:** Bangladeshi Taka, freely assignable employees, shortages, live temperatures, liquid damage, data recovery, festivals and more. The [status page](docs/v4/STATUS.md) shows what is done, open and known to be broken.
+**Version 1.0 is finished. Version 4.0 is being built in twenty steps,** and the game stays playable after each one. Done so far: Bangladeshi Taka, 146 products with condition and warranty, texts that can be translated, saves that survive damage. Next: hands you can see, employees you can assign freely, shortages, live temperatures, liquid damage, data recovery, festivals. The [status page](docs/v4/STATUS.md) shows what is done, open and known to be broken.
 
 - Tried on one computer with one fast graphics card.
 - Playing together was tested between two copies on one computer, not over the internet.
