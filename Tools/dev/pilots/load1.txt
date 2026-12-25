@@ -1,0 +1,2 @@
+# How long the game needs: until the menu, until a new shop, until the full shop; then 20 seconds of the busy shop for memory and processor load.
+say menu ; wait 2 ; say new ; start seed=5 ; say new_ready ; wait 3 ; say big ; load res://Data/showcase.json ; say big_ready ; wait 20 ; say end ; quit

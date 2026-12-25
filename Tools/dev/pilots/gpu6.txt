@@ -1,0 +1,6 @@
+# The four quality levels at three places: the full shop from the door, the street, the workbench.
+load res://Data/showcase.json ; wait 1 ; hide hud ; sky 12 ; weather sun ; speed 0
+preset Low ; at -1.0 -1.2 40 -8 ; wait 1 ; say Low_shop ; wait 2 ; at -4 8.4 0 0 ; wait 0.6 ; say Low_street ; wait 2 ; at -6.9 -11.5 ; look -8.4 0.9 -13.1 ; wait 0.6 ; say Low_bench ; wait 2
+preset Medium ; at -1.0 -1.2 40 -8 ; wait 1 ; say Medium_shop ; wait 2 ; at -4 8.4 0 0 ; wait 0.6 ; say Medium_street ; wait 2 ; at -6.9 -11.5 ; look -8.4 0.9 -13.1 ; wait 0.6 ; say Medium_bench ; wait 2
+preset High ; at -1.0 -1.2 40 -8 ; wait 1 ; say High_shop ; wait 2 ; at -4 8.4 0 0 ; wait 0.6 ; say High_street ; wait 2 ; at -6.9 -11.5 ; look -8.4 0.9 -13.1 ; wait 0.6 ; say High_bench ; wait 2
+preset Ultra ; at -1.0 -1.2 40 -8 ; wait 1 ; say Ultra_shop ; wait 2 ; at -4 8.4 0 0 ; wait 0.6 ; say Ultra_street ; wait 2 ; at -6.9 -11.5 ; look -8.4 0.9 -13.1 ; wait 0.6 ; say Ultra_bench ; wait 2 ; quit

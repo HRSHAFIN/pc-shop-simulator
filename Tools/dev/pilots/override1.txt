@@ -1,0 +1,5 @@
+# The player and an employee at the same place, entered the way a player does (walk up, press E): the technician's bench, then the cashier's counter.
+load res://Data/showcase.json ; wait 1 ; hour 13.05 ; wait 2.5
+at -1.7 -11.5 ; look -2.6 0.9 -13.1 ; wait 0.6 ; shot o1_walkup ; tap use ; wait 1.6 ; shot o2_bench ; wait 2 ; shot o3_bench_later ; mode off ; wait 0.5
+at 2.3 -5.2 ; look 3.5 1.0 -5.0 ; wait 0.6 ; shot o4_counter ; tap use ; wait 1.2 ; shot o5_till
+at -6.9 -11.5 ; look -8.4 0.9 -13.1 ; wait 0.6 ; shot o6_second_bench

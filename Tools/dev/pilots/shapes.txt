@@ -1,0 +1,4 @@
+# The same screens at another window shape: run with RES=2560x1080, 1280x960, 3840x2160, 1280x720.
+load res://Data/showcase.json ; wait 1 ; hour 13 ; at 1.6 -1.0 ; look -4 1.2 -8 ; wait 0.8 ; shot s1_hud
+page Overview ; wait 0.4 ; shot s2_overview ; page Suppliers ; wait 0.4 ; shot s3_suppliers ; page Staff ; wait 0.4 ; shot s4_staff ; page Workshop ; wait 0.4 ; shot s5_workshop
+close ; mode till ; wait 1.2 ; shot s6_till ; mode off ; mode bench ; wait 1.2 ; shot s7_bench ; mode off ; menu ; wait 1 ; ui Settings ; wait 0.5 ; shot s8_settings
