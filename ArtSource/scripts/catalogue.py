@@ -92,8 +92,11 @@ add("ssd", "Brackwell", [
     ("brackwell-s2t", "Harbour 2 TB", "2.5 inch SATA drive", 14300, "6E9A48", 3, dict(sd("SATA", 2000, 550), Box=SATA), {"Kind": "SATA"}),
 ])
 add("hdd", "Brackwell", [
+    ("brackwell-h1", "Anchor 1 TB", "3.5 inch hard drive", 5200, "7A97A8", 1, sd("SATA", 1000, 160), {}),
     ("brackwell-h2", "Anchor 2 TB", "3.5 inch hard drive", 7100, "4A6E86", 1, sd("SATA", 2000, 180), {}),
+    ("brackwell-h4", "Anchor 4 TB", "3.5 inch hard drive", 11500, "3C5F78", 2, sd("SATA", 4000, 190), {}),
     ("brackwell-h8", "Anchor 8 TB", "3.5 inch hard drive", 20300, "2E4B60", 4, sd("SATA", 8000, 220), {}),
+    ("brackwell-h16", "Anchor Pro 16 TB", "3.5 inch hard drive, helium filled", 38900, "1D3344", 6, sd("SATA", 16000, 270), {"Sealed": 1}),
 ])
 # --- power, cases, cooling
 psu = lambda w, eff, mod: dict(Watts=w, Efficiency=eff, Modular=mod)
@@ -123,6 +126,8 @@ add("cooler", "Frostholm", [
 ])
 add("fan", "Frostholm", [
     ("frostholm-f1", "Breeze 120", "120 mm case fan", 1680, "7CB7D8", 1, dict(SizeMm=120), {"Rgb": 0}),
+    ("frostholm-f2", "Breeze RGB", "120 mm RGB fan", 2300, "C2459A", 2, dict(SizeMm=120), {"Rgb": 1}),
+    ("frostholm-f5", "Hush 120", "Very quiet 120 mm fan", 3700, "3F8E8C", 4, dict(SizeMm=120), {"Rgb": 0, "Blades": 7, "Tint": 1}),
     ("frostholm-f3", "Breeze RGB x3", "Three 120 mm RGB fans", 5900, "B23BD0", 3, dict(SizeMm=120, Count=3, Box=(16, 18, 14), Pack=6), {"Rgb": 1}),
 ])
 add("paste", "Frostholm", [
@@ -153,16 +158,35 @@ add("mouse", "Quillon", [
 add("mousepad", "Quillon", [
     ("quillon-p1", "Field M", "Cloth mouse pad", 1440, "56616B", 1, q(30), {"Size": 0}),
     ("quillon-p3", "Field XL", "Desk-size mouse pad", 3500, "D9466F", 2, dict(q(60), Box=(42, 9, 9), Pack=8), {"Size": 1}),
+    ("quillon-p5", "Field Glow", "Firm mouse pad with a lit edge", 5900, "8A46D9", 4, dict(q(85), Box=(40, 30, 4), Pack=8), {"Make": "glowpad", "Tilt": 38}),
 ])
 add("headset", "Sondry", [
     ("sondry-h1", "Call H1", "Stereo headset", 2900, "8FA3B0", 1, q(25), {"Style": 0}),
     ("sondry-h5", "Echo H5", "Gaming headset, surround", 8300, "E0672B", 2, q(62), {"Style": 1}),
     ("sondry-h7", "Echo H7 Wireless", "Wireless gaming headset", 16700, "C04A18", 5, q(95), {"Style": 1}),
 ])
-add("speaker", "Sondry", [("sondry-s2", "Pair S2", "2.0 desktop speakers", 5400, "B58A5A", 2, q(50), {})])
-add("microphone", "Sondry", [("sondry-m1", "Studio USB", "Condenser USB microphone", 10700, "D9A02B", 3, q(80), {})])
-add("webcam", "Sondry", [("sondry-w1", "Glance 1080", "Full HD webcam", 5900, "7C9A5A", 2, q(50), {})])
-add("controller", "Quillon", [("quillon-c1", "Grip Pad", "Wireless game controller", 6500, "2B6CA3", 2, q(60), {})])
+add("speaker", "Sondry", [
+    ("sondry-s1", "Dot S1", "USB speakers, 6 W", 1900, "4F9FB0", 1, dict(q(22), Box=(20, 13, 12), Pack=8), {"Make": "dots"}),
+    ("sondry-s2", "Pair S2", "2.0 desktop speakers", 5400, "B58A5A", 2, q(50), {"Make": "pair"}),
+    ("sondry-s3", "Bar S3", "Sound bar for the desk, 30 W", 7900, "3D7A6A", 3, dict(q(62), Box=(52, 12, 11), Pack=4), {"Make": "bar", "Yaw": -24, "Tilt": 8}),
+    ("sondry-s5", "Stage S5", "2.1 speakers with a bass box, 120 W", 13900, "A8402E", 4, dict(q(92), Box=(36, 32, 30), Pack=1), {"Make": "stage", "Yaw": -18}),
+])
+add("microphone", "Sondry", [
+    ("sondry-m0", "Clip Mic", "Microphone for the collar, USB-C", 1650, "8A9A3F", 1, dict(q(22), Box=(11, 14, 5), Pack=12), {"Make": "clip", "Tilt": 38, "Yaw": -16}),
+    ("sondry-m1", "Studio USB", "Condenser USB microphone", 10700, "D9A02B", 3, q(80), {}),
+    ("sondry-m3", "Studio Arm", "Broadcast microphone on a sprung arm", 18900, "B5522B", 5, dict(q(112), Box=(40, 18, 16), Pack=2), {"Make": "arm", "Yaw": -10}),
+])
+add("webcam", "Sondry", [
+    ("sondry-w0", "Glance 720", "HD webcam", 2700, "9AA77F", 1, dict(q(25), Box=(11, 11, 8), Pack=10), {"Make": "cam"}),
+    ("sondry-w1", "Glance 1080", "Full HD webcam", 5900, "7C9A5A", 2, q(50), {}),
+    ("sondry-w4", "Glance 4K", "4K webcam with a ring light", 14900, "566FA8", 4, dict(q(98), Box=(14, 16, 11), Pack=6), {"Make": "campro", "Yaw": -26}),
+])
+add("controller", "Quillon", [
+    ("quillon-c0", "Grip Wired", "Game controller with a cable", 2900, "2F9E8F", 1, q(28), {"Style": 2}),
+    ("quillon-c1", "Grip Pad", "Wireless game controller", 6500, "2B6CA3", 2, q(60), {}),
+    ("quillon-j1", "Vector Stick", "Flight stick with throttle", 12500, "D07A2B", 4, dict(q(95), Box=(25, 29, 24), Pack=2), {"Make": "stick", "Tilt": 10, "Yaw": -34}),
+    ("quillon-w1", "Apex Wheel", "Racing wheel with three pedals", 32900, "C8342E", 5, dict(q(145), Box=(48, 36, 34), Pack=1), {"Make": "wheel", "Tilt": 8, "Yaw": -22}),
+])
 # --- networking and accessories
 add("networking", "Meridex", [
     ("meridex-r5", "Relay R5", "Wi-Fi 6 router", 9500, "48A07A", 2, q(55), {"Kind": "router"}),
@@ -170,19 +194,30 @@ add("networking", "Meridex", [
     ("meridex-w1", "Link USB", "USB Wi-Fi adapter", 2300, "8CC4A8", 1, dict(q(25), Box=(11, 16, 4), Pack=16), {"Kind": "usb"}),
     ("meridex-s8", "Switch 8", "8-port gigabit switch", 3500, "5F9E86", 3, dict(q(40), Box=(20, 14, 5), Pack=8), {"Kind": "switch"}),
 ])
-add("ups", "Halden", [("halden-u7", "Ballast 700", "Battery backup, 700 VA", 11900, "6E6A62", 4, q(60), {})])
+add("ups", "Halden", [
+    ("halden-u5", "Ballast 500", "Battery backup, 500 VA", 7200, "B08A3C", 2, dict(q(38), Box=(25, 15, 34), Pack=2), {"Make": "flat", "Tilt": 24, "Yaw": -24}),
+    ("halden-u7", "Ballast 700", "Battery backup, 700 VA", 11900, "6E6A62", 4, q(60), {}),
+    ("halden-u12", "Ballast 1200", "Battery backup with display, 1200 VA", 21900, "4A8A9A", 5, dict(q(105), Box=(24, 40, 44), Pack=1), {"Make": "tower"}),
+])
 add("cable", "Oakline", [
     ("oakline-hdmi", "HDMI 2 m", "Ultra high speed HDMI cable", 1440, "C46A3A", 1, q(30), {"Kind": "hdmi"}),
     ("oakline-dp", "DisplayPort 2 m", "DisplayPort cable", 1680, "A85A8A", 1, q(30), {"Kind": "dp"}),
     ("oakline-usbc", "USB-C 1 m", "100 W charging cable", 1320, "5A8AA8", 1, q(30), {"Kind": "usbc"}),
     ("oakline-eth", "Ethernet 5 m", "Cat 6 network cable", 1200, "4A9A6A", 1, q(30), {"Kind": "eth"}),
 ])
-add("adapter", "Oakline", [("oakline-hub", "USB-C Hub 6-in-1", "HDMI, USB, card reader", 4700, "6A7AC0", 2, q(50), {})])
+add("adapter", "Oakline", [
+    ("oakline-dongle", "USB-C to HDMI", "4K screen on a USB-C port", 1900, "3F8FA8", 1, dict(q(28), Box=(9, 15, 4), Pack=16), {"Make": "dongle", "Tilt": 40}),
+    ("oakline-hub", "USB-C Hub 6-in-1", "HDMI, USB, card reader", 4700, "6A7AC0", 2, q(50), {}),
+    ("oakline-dock", "Dock 11-in-1", "Two screens, network, 100 W charging", 14500, "4F5DB5", 5, dict(q(95), Box=(26, 13, 11), Pack=6), {"Make": "dock", "Tilt": 24}),
+])
 add("accessory", "Oakline", [
     ("oakline-stick", "Memory stick 128 GB", "USB 3.2 flash drive", 1680, "E0B03A", 1, q(30), {"Kind": "stick"}),
     ("oakline-ext", "Pocket SSD 1 TB", "External USB-C drive", 10700, "D9702B", 3, q(70), {"Kind": "ext"}),
     ("oakline-air", "Clean Air", "Compressed air duster", 1080, "58B0D0", 1, q(30), {"Kind": "air"}),
     ("oakline-tools", "Builder Kit", "24-piece screwdriver set", 3250, "C03A3A", 1, dict(q(45), Box=(18, 14, 5), Pack=8), {"Kind": "tools"}),
+    ("oakline-strip", "Power Strip 6", "Surge protection, two USB ports", 2200, "D0662E", 1, dict(q(34), Box=(44, 11, 9), Pack=8), {"Make": "strip", "Tilt": 34, "Yaw": -18}),
+    ("oakline-stand", "Headset Stand", "Aluminium, with two USB ports", 2900, "7A5CC0", 2, dict(q(42), Box=(17, 30, 16), Pack=4), {"Make": "stand", "Yaw": -30}),
+    ("oakline-arm", "Monitor Arm", "Gas spring, up to 9 kg", 6900, "2F8F7F", 3, dict(q(60), Box=(44, 26, 13), Pack=3), {"Make": "screenarm", "Yaw": -14}),
 ])
 # --- complete computers
 lap = lambda perf, ram_gb, ssd, inch: dict(Perf=perf, SizeGb=ram_gb, Ssd=ssd, Inches=inch)

@@ -175,7 +175,7 @@ public partial class Crowd : Node3D
             if (with != "")
             {
                 if (b.Phone != null) b.Phone.Visible = false;
-                var n = new MeshInstance3D { Mesh = Models.Get("Props/" + with) };
+                var n = with == "Note" ? Banknote.Of(t!.Due) ?? Banknote.Of(new Taka(10))! : new MeshInstance3D { Mesh = Models.Get("Props/" + with) };
                 if (with == "BankCard")
                     for (int i = 0; i < n.Mesh.GetSurfaceCount(); i++)
                         if (n.Mesh.SurfaceGetMaterial(i) is BaseMaterial3D { ResourceName: "CardFace" } face) { var own = (BaseMaterial3D)face.Duplicate(); own.AlbedoColor = CardColors[c.Id % CardColors.Length]; n.SetSurfaceOverrideMaterial(i, own); }

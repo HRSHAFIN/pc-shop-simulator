@@ -1,2 +1,10 @@
-# Damaged saved games: one cut off in the middle, one that is only noise. What does the menu show, and what happens on loading?
-menu ; wait 1.5 ; shot b1_menu ; ui Load ; wait 0.8 ; shot b2_list ; close ; wait 0.3 ; ui Continue ; wait 1.5 ; shot b3_after
+# Damaged saved games of five kinds. What does the menu show, does the copy open, and does playing go on in the same place?
+start seed=5 days=2 ticks=60 ; wait 0.4 ; sheet pause ; wait 0.3 ; ui Save the game ; wait 0.4 ; close
+run 600 ; wait 0.2 ; sheet pause ; wait 0.3 ; ui Save the game ; wait 0.4 ; close
+spoil half ; menu ; wait 1.2 ; shot b1_menu ; ui Load game ; wait 0.7 ; shot b2_half
+spoil noise ; menu ; wait 0.9 ; ui Load game ; wait 0.7 ; shot b3_noise
+spoil empty ; menu ; wait 0.9 ; ui Load game ; wait 0.7 ; shot b4_empty
+spoil text ; menu ; wait 0.9 ; ui Load game ; wait 0.7 ; shot b5_text
+ui Open the copy ; wait 1.4 ; shot b6_opened
+sheet pause ; wait 0.3 ; ui Save the game ; wait 0.4 ; close ; menu ; wait 0.9 ; ui Load game ; wait 0.7 ; shot b7_good
+spoil bit ; menu ; wait 0.9 ; ui Load game ; wait 0.7 ; shot b8_bit

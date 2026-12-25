@@ -271,14 +271,15 @@ def controller(p):
     for x in range(-4, 5): ball(x * .011, .006, .024, .031); ball(x * .010, -.012, .023, .028)
     for s in (-1, 1):
         for i in range(8): t = i / 7; ball(s * (.046 + .022 * t), -.012 - .056 * t, .024 - .010 * t, .031 - .009 * t)
-    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg)); bpy.data.objects.remove(ob); o = bpy.data.objects.new("body", me); bpy.context.scene.collection.objects.link(o); me.materials.clear(); me.materials.append(m["pale"] if p["Look"].get("Style") else m["soft"]); shade(o, 80); q.append(o)
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg)); bpy.data.objects.remove(ob); o = bpy.data.objects.new("body", me); bpy.context.scene.collection.objects.link(o); me.materials.clear(); me.materials.append((m["soft"], m["pale"], material("Pad_" + p["AccentHex"], hex_rgb(p["AccentHex"]), .34, coat=.25))[p["Look"].get("Style", 0)]); shade(o, 80); q.append(o)
     vs = [v.co.copy() for v in me.vertices]; Z = lambda x, y: max(v.z for v in vs if abs(v.x - x) < .004 and abs(v.y - y) < .004)
     for x, y in ((-.036, .010), (.020, -.016)): z = Z(x, y); q += [C(.0135, .004, (x, y, z), m["port"], segs=40, bevel=.001), C(.0050, .008, (x, y, z + .004), m["satin"], segs=24), C(.0095, .0040, (x, y, z + .0095), m["rubber"], segs=40, bevel=.0014), torus(.0078, .0012, (x, y, z + .0114), m["rubber"], segs=40, sides=6)]
     x, y = -.020, -.016; z = Z(x, y); q += [C(.0115, .003, (x, y, z), m["port"], segs=40, bevel=.0008), B((.0205, .0068, .0050), (x, y, z + .002), m["satin"], .001), B((.0068, .0205, .0050), (x, y, z + .002), m["satin"], .001)]
     for i, (dx, dy, h) in enumerate(((0, .0105, "E0B03A"), (.0105, 0, "D9466F"), (0, -.0105, "48A07A"), (-.0105, 0, "2B6CA3"))): x, y = .038 + dx, .010 + dy; q.append(C(.0050, .0050, (x, y, Z(x, y) + .0008), material("Btn_" + h, hex_rgb(h), .25, coat=.6), segs=28, bevel=.0012))
     q += [C(.0068, .002, (0, .008, Z(0, .008)), accent(p, True), segs=36, bevel=.0006)] + [B((.006, .0032, .002), (s * .013, .010, Z(s * .013, .010)), m["satin"], .0008) for s in (-1, 1)]
     for s in (-1, 1): y1 = max(v.y for v in vs if abs(v.x - s * .038) < .004); q.append(B((.030, .010, .009), (s * .038, y1 - .001, .031), m["satin"], .003, 3)); q.append(B((.024, .014, .012), (s * .040, y1, .017), m["rubber"], .004, 3))
-    if p["Look"].get("Style"):  # the second one: levers on the back, a lit line round the middle
+    if p["Look"].get("Style") == 2: y1 = max(v.y for v in vs if abs(v.x) < .004); q += [C(.0050, .016, (0, y1 + .004, .022), m["rubber"], "Y", 20, .001), rtube([(0, y1 + .010, .022), (.004, y1 + .034, .012), (.040, y1 + .050, .004), (.085, y1 + .036, .003), (.098, y1 - .010, .003)], .0019, m["pvc"])]
+    if p["Look"].get("Style") == 1:  # the second one: levers on the back, a lit line round the middle
         for s in (-1, 1): q += [turn(B((.011, .034, .005), (0, 0, 0), m["alum"], .002, 3), T((s * .046, -.026, .0035)) @ R(math.radians(s * 14), 4, "Z")), rtube([(s * (.010 + i * .009), .032 - i * i * .00055, Z(s * (.010 + i * .009), .030 - i * i * .00055) - .001) for i in range(6)], .0009, accent(p, True), 4)]
     o = join(p["Id"], q); lo = min(v.co.z for v in o.data.vertices); return turn(o, T((0, 0, -lo)))
 
@@ -374,12 +375,12 @@ TILT = {"keyboard": 34, "mouse": 26, "mousepad": 26, "controller": 50, "cable": 
 YAW = {"monitor": -16, "keyboard": -18, "mouse": 146, "mousepad": -20, "headset": -32, "speaker": -20, "microphone": -14, "webcam": -20, "controller": 12, "networking": -24, "ups": -34, "cable": -20, "adapter": -24, "accessory": -22, "laptop": -26, "desktop": -34, "chair": -34}
 
 
-def make2(p): return KINDS2[p["Category"]](p)
+def make2(p): return __import__("desk").KINDS3[p["Look"]["Make"]](p) if "Make" in p["Look"] else KINDS2[p["Category"]](p)
 
 
 def photo(p):
-    flat = p["Category"] == "accessory" and p["Look"]["Kind"] == "air"
-    return [make2(p)], R(math.radians(0 if flat else TILT.get(p["Category"], 0)), 4, "X") @ R(math.radians(0 if p["Id"] == "mousepad-quillon-p3" else YAW[p["Category"]]), 4, "Z")
+    flat = p["Look"].get("Kind") == "air"; tilt, yaw = p["Look"].get("Tilt", 0 if flat else TILT.get(p["Category"], 0)), p["Look"].get("Yaw", 0 if p["Id"] == "mousepad-quillon-p3" else YAW[p["Category"]])
+    return [make2(p)], R(math.radians(tilt), 4, "X") @ R(math.radians(yaw), 4, "Z")
 
 
-JOBS = [("Products", lambda p=p: make2(p)) for p in PRODUCTS.values() if p["Category"] in KINDS2]
+JOBS = [("Products", named(p["Id"], lambda p=p: make2(p))) for p in PRODUCTS.values() if p["Category"] in KINDS2]

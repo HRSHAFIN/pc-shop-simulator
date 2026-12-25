@@ -132,6 +132,8 @@ public sealed class GameData
     public required SupplierTable Trade { get; init; }
     public required MarketTable Stories { get; init; }
     public required Names Names { get; init; }
+    /// <summary>One number for everything that stands in the tables. Two computers can only run the same shop when theirs are equal.</summary>
+    public uint Fingerprint { get; private set; }
     private readonly Dictionary<string, ProductDef> _p = [];
     private readonly Dictionary<string, FurnitureDef> _f = [];
 
@@ -155,14 +157,22 @@ public sealed class GameData
     public static GameData Load(Func<string, string> read)
     {
         var o = new JsonSerializerOptions { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
-        X Table<X>(string name) => JsonSerializer.Deserialize<X>(read(name), o) ?? throw new InvalidDataException($"The table {name} is empty");
+        uint print = 2166136261;
+        string Text(string name)
+        {
+            string s = read(name);
+            foreach (char c in s) if (c != '\r') print = (print ^ c) * 16777619;
+            return s;
+        }
+        X Table<X>(string name) => JsonSerializer.Deserialize<X>(Text(name), o) ?? throw new InvalidDataException($"The table {name} is empty");
         var d = new GameData
         {
-            Products = Table<List<ProductDef>>("products"), Furniture = Table<List<FurnitureDef>>("furniture"), Building = Building.Parse(read("building")), Economy = Table<Economy>("economy"), Staff = Table<StaffTable>("staff"),
+            Products = Table<List<ProductDef>>("products"), Furniture = Table<List<FurnitureDef>>("furniture"), Building = Building.Parse(Text("building")), Economy = Table<Economy>("economy"), Staff = Table<StaffTable>("staff"),
             Trade = Table<SupplierTable>("suppliers"), Stories = Table<MarketTable>("market"), Names = Table<Names>("names"),
         };
         foreach (var p in d.Products) { d._p.Add(p.Id, p); p.Pack = Packing.Of(p); }
         foreach (var f in d.Furniture) d._f.Add(f.Id, f);
+        d.Fingerprint = print;
         return d;
     }
 

@@ -3,13 +3,13 @@ using PCShop.Sim;
 
 namespace PCShop.View;
 
-/// <summary>Draws the price tags, the carton labels of every product and the stickers of goods that are not new, once, and the tags again when a price changes.</summary>
+/// <summary>Draws the price tags, the carton labels of every product, the stickers of goods that are not new and the banknotes, once, and the tags again when a price changes.</summary>
 public partial class Labels : Node
 {
     public const int Across = 8, CellW = 256, TagH = 144, LabelH = 160;
     public static readonly Vector2 TagSize = new(0.074f, 0.0416f);
     private Sim.World _w = null!;
-    private SubViewport _tags = null!, _labels = null!, _stickers = null!;
+    private SubViewport _tags = null!, _labels = null!, _stickers = null!, _notes = null!;
     private readonly ImageTexture _tagTexture = new(), _labelTexture = new(), _stickerTexture = new();
     private int _rows, _wait = -1;
 
@@ -20,6 +20,7 @@ public partial class Labels : Node
         _tags = Sheet(new(Across * CellW, _rows * TagH), new TagDrawing { W = w });
         _labels = Sheet(new(Across * CellW, _rows * LabelH), new LabelDrawing { W = w });
         _stickers = Sheet(new(3 * StickerDrawing.N, StickerDrawing.N), new StickerDrawing { W = w }, true);
+        _notes = Sheet(new(Banknote.W, Banknote.H * Banknote.Rows), new Banknote.Drawing());
         _tagTexture.SetImage(Image.CreateEmpty(8, 8, true, Image.Format.Rgba8));
         _labelTexture.SetImage(Image.CreateEmpty(8, 8, true, Image.Format.Rgba8));
         _stickerTexture.SetImage(Image.CreateEmpty(8, 8, true, Image.Format.Rgba8));
@@ -52,7 +53,7 @@ public partial class Labels : Node
     {
         if (_wait < 0 || _wait-- > 0) return;
         Take(_tags, _tagTexture);
-        if (_labels != null) { Take(_labels, _labelTexture); _labels.QueueFree(); _labels = null!; Take(_stickers, _stickerTexture); _stickers.QueueFree(); _stickers = null!; }
+        if (_labels != null) { Take(_labels, _labelTexture); _labels.QueueFree(); _labels = null!; Take(_stickers, _stickerTexture); _stickers.QueueFree(); _stickers = null!; Take(_notes, Banknote.Print); _notes.QueueFree(); _notes = null!; }
     }
 
     private static void Take(SubViewport v, ImageTexture to)

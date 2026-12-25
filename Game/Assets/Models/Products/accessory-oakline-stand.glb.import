@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dpk4wava2fo05"
-path="res://.godot/imported/Note.glb-2323e47d7e31747020e3ded1f7fcd04b.scn"
+uid="uid://cqieb3j1xfco1"
+path="res://.godot/imported/accessory-oakline-stand.glb-f3864fc8fe416c2dd138121a119b1d3e.scn"
 
 [deps]
 
-source_file="res://Assets/Models/Props/Note.glb"
-dest_files=["res://.godot/imported/Note.glb-2323e47d7e31747020e3ded1f7fcd04b.scn"]
+source_file="res://Assets/Models/Products/accessory-oakline-stand.glb"
+dest_files=["res://.godot/imported/accessory-oakline-stand.glb-f3864fc8fe416c2dd138121a119b1d3e.scn"]
 
 [params]
 

@@ -36,7 +36,7 @@ def scene(p):
                 pose = rz(-16) @ rx(6)
         elif c == "fan":
             pose = rz(56)
-            if k["Rgb"]:
+            if p["Spec"].get("Count", 1) > 1:
                 for i in (1, 2): f = link_copy(o, "f", T((-.030 * i, .070 * i, 0))); f.data = o.data.copy(); parts_.append(f)
         else: pose = rz(-30)
     elif c == "mobile":

@@ -14,6 +14,7 @@ PCB_TEX = os.path.join(ROOT, "Game", "Assets", "Textures", "Pbr")
 def B(size, loc, m, bevel=0.0, segs=1, rot=None): return box("b", size, loc, m, bevel, segs, rot)
 def C(r, d, loc, m, axis="Z", segs=32, bevel=0.0, r2=None): return cylinder("c", r, d, loc, m, axis, segs, bevel, r2)
 def turn(o, M): o.data.transform(M); return o
+def named(name, fn): fn.__name__ = name; return fn  # so that ONLY=product builds just this one
 
 
 def label(body, size, x, y, z, m, align="CENTER", depth=.0002, weight="Bold", rot=0):
@@ -279,9 +280,10 @@ def ssd(p):
 
 def hdd(p):
     """3.5 inch drive lying in a bay: lid up, long side towards the builder's left and right... origin: middle of its underside."""
-    m = PM(); acc = accent(p); W, D, H = .1016, .147, .0261; q = []
-    q.append(B((W, D, H - .004), (0, 0, (H - .004) / 2), m["silver"], .001)); q.append(B((W - .002, D - .002, .004), (0, 0, H - .002), m["alu"], .0012, 2))
-    q.append(C(.046, .0008, (0, -.020, H + .0002), m["silver"], segs=64, bevel=.0003)); q.append(C(.010, .0010, (0, -.020, H + .0004), m["steel"], segs=32, bevel=.0003))
+    m = PM(); acc = accent(p); W, D, H = .1016, .147, .0261; q = []; tight = p["Look"].get("Sealed")  # filled with helium: a welded lid without a spindle
+    q.append(B((W, D, H - .004), (0, 0, (H - .004) / 2), m["silver"], .001)); q.append(B((W - .002, D - .002, .004), (0, 0, H - .002), m["alu"] if not tight else m["shroud2"], .0012, 2))
+    if not tight: q.append(C(.046, .0008, (0, -.020, H + .0002), m["silver"], segs=64, bevel=.0003)); q.append(C(.010, .0010, (0, -.020, H + .0004), m["steel"], segs=32, bevel=.0003))
+    else: q += [B((W - .012, D - .012, .0010), (0, 0, H + .0002), m["steel"], .0004), text("t", "HELIUM", .0088, (0, .050, H + .0009), m["chip"], extrude=.00003)]
     q.append(B((.070, .085, .0002), (0, -.018, H + .0010), m["white"])); q.append(B((.070, .016, .0003), (0, -.052, H + .0010), acc))
     q += [text("t", "BRACKWELL", .0105, (0, .012, H + .0012), m["chip"], extrude=.00003), text("t", p["Model"], .0088, (0, -.004, H + .0012), m["chip"], extrude=.00003, weight="Medium"), text("t", "7200 rpm  SATA  3.5 in", .0050, (0, -.020, H + .0012), m["chip"], extrude=.00003, weight="Medium")]
     for sx in (-1, 1):
@@ -375,7 +377,7 @@ def psu(p):
     return turn(join(p["Id"], q), T((.070, 0, 0)) @ R(-math.pi / 2, 4, "Z"))
 
 
-def frame_fan(rgb=None, r=.0575, blades=9):
+def frame_fan(rgb=None, r=.0575, blades=9, tint=None):
     """120 mm case fan, centred; blows along -x."""
     m = PM(); q = []
     hub = m["shroud2"]
@@ -388,7 +390,7 @@ def frame_fan(rgb=None, r=.0575, blades=9):
     q.append(_object("tube", bm, m["shroud"], 40))
     for sx in (-1, 1):
         for sy in (-1, 1): q.append(C(.0052, .016, (sx * .0525, sy * .0525, 0), m["rubber"] if "rubber" in m else m["port"], segs=14)); q.append(C(.0022, .0252, (sx * .0525, sy * .0525, 0), m["steel"], segs=12))
-    blade = rgb or m["blade"]
+    blade = rgb or tint or m["blade"]
     q.append(fan("f", r * .985, .019, (0, 0, .001), blade, hub, None, blades)); q.append(C(r * .30, .0008, (0, 0, .0104), m["shroud"], segs=40, bevel=.0003))
     for k in range(4): a_ = k * math.pi / 2 + .5; q.append(B((r, .004, .0025), (r / 2 * math.cos(a_), r / 2 * math.sin(a_), -.0110), m["shroud"], .0004, 1, R(a_, 4, "Z")))
     if rgb: q.append(torus(r + .0008, .0016, (0, 0, .0095), rgb, segs=64))
@@ -396,7 +398,7 @@ def frame_fan(rgb=None, r=.0575, blades=9):
 
 
 def fan120(p):
-    o = frame_fan(accent(p, True) if p["Look"]["Rgb"] else None); o.name = o.data.name = p["Id"]; return o
+    o = frame_fan(accent(p, True) if p["Look"]["Rgb"] else None, blades=p["Look"].get("Blades", 9), tint=accent(p) if p["Look"].get("Tint") else None); o.name = o.data.name = p["Id"]; return o
 
 
 def cooler(p):
@@ -569,6 +571,6 @@ def make(p): return KINDS[p["Category"]](p)
 JOBS = []
 for _p in PRODUCTS.values():
     if _p["Category"] in KINDS:
-        JOBS.append(("Products", lambda p=_p: make(p)))
+        JOBS.append(("Products", named(_p["Id"], lambda p=_p: make(p))))
         if _p["Category"] == "case": JOBS.append(("Products", lambda p=_p: case_panel(p)))
         if _p["Category"] == "cooler" and _p["Look"]["Kind"].startswith("aio"): JOBS.append(("Products", lambda p=_p: radiator(p)))

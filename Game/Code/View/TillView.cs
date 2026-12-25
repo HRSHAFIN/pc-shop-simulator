@@ -43,10 +43,11 @@ public partial class TillView : Node3D
     private static readonly Vector3 Slipped = new(-0.15f, 1.14f, 0.36f);
 
     /// <summary>Banknotes go from the customer into the drawer, or back as change.</summary>
-    public void Notes(bool taken)
+    public void Notes(bool taken, Taka amount)
     {
+        if (Banknote.Of(amount) is not { } n) return;
         Vector3 hand = new(0.16f, 1.17f, 0.30f), drawer = new(0.50f, 0.94f, -0.40f);
-        var n = Models.Spawn(this, "Props/Note", taken ? hand : drawer);
+        AddChild(n);
         void Go(float p) { float e = p * p * (3 - 2 * p); n.Position = (taken ? hand : drawer).Lerp(taken ? drawer : hand, e) + new Vector3(0, 0.05f * MathF.Sin(MathF.PI * e), 0); n.Rotation = new Vector3(0, 1.3f - 0.9f * (taken ? e : 1 - e), 0); }
         Go(0);
         var t = CreateTween();

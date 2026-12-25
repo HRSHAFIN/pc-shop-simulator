@@ -1,7 +1,7 @@
 # The shop behind the main menu. Build it with Tools/dev/showcase.sh, look at it with the pilot "menuviews".
 seed 11
 name Testbench
-cash 600000
+cash 30000000
 stage 3
 finish wall:grey
 # ---- the new room: shelves along the far wall, islands, service counter, demo stations and a place to wait at the window

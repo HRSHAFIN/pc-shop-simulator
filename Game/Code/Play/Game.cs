@@ -295,8 +295,8 @@ public partial class Game(Session session, bool demo) : Node3D
             case "beep": sound.Play("beep", On(e.A)); View.Tills.GetValueOrDefault(e.A)?.Flash(); if (W.TillById(e.A) is { } b && View.Tills.TryGetValue(e.A, out var bv)) bv.Fly(View, W, b, e.B, default, true); break;
             case "lay": sound.Play("box-put", On(e.A)); if (W.TillById(e.A) is { Units.Count: > 0 } y && View.Tills.TryGetValue(e.A, out var yv)) yv.Fly(View, W, y, y.Units[^1], HandsAt(e.B), false); break;
             case "card": sound.Play("card", On(e.A)); Receipt(e.A); break;
-            case "cash": sound.Play("cash", On(e.A)); View.Tills.GetValueOrDefault(e.A)?.Notes(true); Receipt(e.A); break;
-            case "change": sound.Play("drawer", On(e.A)); if (e.Amount > Taka.Zero) View.Tills.GetValueOrDefault(e.A)?.Notes(false); Receipt(e.A); break;
+            case "cash": sound.Play("cash", On(e.A)); View.Tills.GetValueOrDefault(e.A)?.Notes(true, W.TillById(e.A)?.Tendered ?? e.Amount); Receipt(e.A); break;
+            case "change": sound.Play("drawer", On(e.A)); View.Tills.GetValueOrDefault(e.A)?.Notes(false, e.Amount); Receipt(e.A); break;
             case "wrong": sound.Play("wrong", On(e.A)); break;
             case "sale": sound.Play("sale", On(e.A)); if (W.CustomerById(e.B) is { Visit: not "" } guest && Slip.For(W, guest) is { } slip) View.Printer(e.A)?.Print(slip, new Vector3(0.05f, 1.14f, 0.40f)); break;
             case "enter": sound.Play("doorbell", new Vector3(1.6f, 2.2f, -0.2f)); break;

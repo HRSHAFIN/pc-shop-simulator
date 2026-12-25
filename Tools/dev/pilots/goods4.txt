@@ -1,0 +1,8 @@
+# The goods of version 4 on the shelves: a shop full of them, their product sheets, and the two fans in a PC
+start seed=5 days=5 ticks=100 ; wait 0.5
+cash 90000000 ; level 9 ; furniture
+make controller-quillon-w1 ; stock ; bin ; make controller-quillon-j1 ; stock ; bin ; make speaker-sondry-s5 ; stock ; bin ; make speaker-sondry-s3 ; stock ; bin
+make microphone-sondry-m3 ; stock ; bin ; make webcam-sondry-w4 ; stock ; bin ; make ups-halden-u12 ; stock ; bin ; make ups-halden-u5 ; stock ; bin
+make accessory-oakline-stand 2 ; stock 2 ; bin ; make adapter-oakline-dongle 3 ; stock 3 ; bin ; make fan-frostholm-f2 2 ; stock 2 ; bin ; make hdd-brackwell-h16 2 ; stock 2 ; bin
+wait 0.5 ; page products ; wait 0.4 ; shot s1 ; close
+make controller-quillon-w1 ; wait 0.6 ; shot s2 ; bin ; make accessory-oakline-strip ; wait 0.6 ; shot s3 ; bin

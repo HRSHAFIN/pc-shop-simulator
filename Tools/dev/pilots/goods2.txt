@@ -1,0 +1,10 @@
+# Close look at the goods that came with version 4 (part 2 of 3)
+start seed=5 days=5 ticks=100 ; wait 0.5
+closer speaker-sondry-s5 ; wait 0.3 ; shot g10 ; close
+closer microphone-sondry-m0 ; wait 0.3 ; shot g11 ; close
+closer microphone-sondry-m3 ; wait 0.3 ; shot g12 ; close
+closer webcam-sondry-w0 ; wait 0.3 ; shot g13 ; close
+closer webcam-sondry-w4 ; wait 0.3 ; shot g14 ; close
+closer controller-quillon-c0 ; wait 0.3 ; shot g15 ; close
+closer controller-quillon-j1 ; wait 0.3 ; shot g16 ; close
+closer controller-quillon-w1 ; wait 0.3 ; shot g17 ; close

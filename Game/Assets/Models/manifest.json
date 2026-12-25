@@ -650,6 +650,16 @@
 ]
 },
 {
+"Name": "accessory-oakline-arm",
+"File": "Products/accessory-oakline-arm",
+"Triangles": 15984,
+"SizeCm": [
+25.6,
+35.3,
+18.0
+]
+},
+{
 "Name": "accessory-oakline-ext",
 "File": "Products/accessory-oakline-ext",
 "Triangles": 3120,
@@ -657,6 +667,16 @@
 8.7,
 1.0,
 13.7
+]
+},
+{
+"Name": "accessory-oakline-stand",
+"File": "Products/accessory-oakline-stand",
+"Triangles": 5608,
+"SizeCm": [
+16.9,
+26.8,
+17.9
 ]
 },
 {
@@ -670,6 +690,16 @@
 ]
 },
 {
+"Name": "accessory-oakline-strip",
+"File": "Products/accessory-oakline-strip",
+"Triangles": 11356,
+"SizeCm": [
+46.5,
+4.6,
+14.3
+]
+},
+{
 "Name": "accessory-oakline-tools",
 "File": "Products/accessory-oakline-tools",
 "Triangles": 6312,
@@ -677,6 +707,26 @@
 16.5,
 11.7,
 12.1
+]
+},
+{
+"Name": "adapter-oakline-dock",
+"File": "Products/adapter-oakline-dock",
+"Triangles": 6228,
+"SizeCm": [
+20.5,
+3.4,
+16.1
+]
+},
+{
+"Name": "adapter-oakline-dongle",
+"File": "Products/adapter-oakline-dongle",
+"Triangles": 2920,
+"SizeCm": [
+10.6,
+1.2,
+6.9
 ]
 },
 {
@@ -880,6 +930,16 @@
 ]
 },
 {
+"Name": "controller-quillon-c0",
+"File": "Products/controller-quillon-c0",
+"Triangles": 10436,
+"SizeCm": [
+18.1,
+5.8,
+16.0
+]
+},
+{
 "Name": "controller-quillon-c1",
 "File": "Products/controller-quillon-c1",
 "Triangles": 9816,
@@ -897,6 +957,26 @@
 16.3,
 5.8,
 11.5
+]
+},
+{
+"Name": "controller-quillon-j1",
+"File": "Products/controller-quillon-j1",
+"Triangles": 13972,
+"SizeCm": [
+22.4,
+25.5,
+24.7
+]
+},
+{
+"Name": "controller-quillon-w1",
+"File": "Products/controller-quillon-w1",
+"Triangles": 51284,
+"SizeCm": [
+47.7,
+29.0,
+29.6
 ]
 },
 {
@@ -1110,9 +1190,29 @@
 ]
 },
 {
+"Name": "fan-frostholm-f2",
+"File": "Products/fan-frostholm-f2",
+"Triangles": 7964,
+"SizeCm": [
+2.5,
+12.2,
+12.2
+]
+},
+{
 "Name": "fan-frostholm-f3",
 "File": "Products/fan-frostholm-f3",
 "Triangles": 7964,
+"SizeCm": [
+2.5,
+12.2,
+12.2
+]
+},
+{
+"Name": "fan-frostholm-f5",
+"File": "Products/fan-frostholm-f5",
+"Triangles": 6188,
 "SizeCm": [
 2.5,
 12.2,
@@ -1260,9 +1360,39 @@
 ]
 },
 {
+"Name": "hdd-brackwell-h1",
+"File": "Products/hdd-brackwell-h1",
+"Triangles": 12196,
+"SizeCm": [
+10.2,
+2.7,
+14.8
+]
+},
+{
+"Name": "hdd-brackwell-h16",
+"File": "Products/hdd-brackwell-h16",
+"Triangles": 13556,
+"SizeCm": [
+10.2,
+2.7,
+14.8
+]
+},
+{
 "Name": "hdd-brackwell-h2",
 "File": "Products/hdd-brackwell-h2",
 "Triangles": 12368,
+"SizeCm": [
+10.2,
+2.7,
+14.8
+]
+},
+{
+"Name": "hdd-brackwell-h4",
+"File": "Products/hdd-brackwell-h4",
+"Triangles": 12324,
 "SizeCm": [
 10.2,
 2.7,
@@ -1520,6 +1650,16 @@
 ]
 },
 {
+"Name": "microphone-sondry-m0",
+"File": "Products/microphone-sondry-m0",
+"Triangles": 14060,
+"SizeCm": [
+9.4,
+2.6,
+10.0
+]
+},
+{
 "Name": "microphone-sondry-m1",
 "File": "Products/microphone-sondry-m1",
 "Triangles": 13740,
@@ -1527,6 +1667,16 @@
 11.1,
 19.5,
 11.1
+]
+},
+{
+"Name": "microphone-sondry-m3",
+"File": "Products/microphone-sondry-m3",
+"Triangles": 24044,
+"SizeCm": [
+31.0,
+38.7,
+19.6
 ]
 },
 {
@@ -1810,6 +1960,16 @@
 ]
 },
 {
+"Name": "mousepad-quillon-p5",
+"File": "Products/mousepad-quillon-p5",
+"Triangles": 7708,
+"SizeCm": [
+35.4,
+1.3,
+30.4
+]
+},
+{
 "Name": "networking-meridex-r5",
 "File": "Products/networking-meridex-r5",
 "Triangles": 3456,
@@ -1970,13 +2130,43 @@
 ]
 },
 {
+"Name": "speaker-sondry-s1",
+"File": "Products/speaker-sondry-s1",
+"Triangles": 26896,
+"SizeCm": [
+24.9,
+8.8,
+17.5
+]
+},
+{
 "Name": "speaker-sondry-s2",
 "File": "Products/speaker-sondry-s2",
-"Triangles": 14572,
+"Triangles": 27508,
 "SizeCm": [
-27.5,
-18.4,
-13.9
+31.5,
+19.1,
+18.7
+]
+},
+{
+"Name": "speaker-sondry-s3",
+"File": "Products/speaker-sondry-s3",
+"Triangles": 10888,
+"SizeCm": [
+48.6,
+7.8,
+11.4
+]
+},
+{
+"Name": "speaker-sondry-s5",
+"File": "Products/speaker-sondry-s5",
+"Triangles": 40600,
+"SizeCm": [
+45.7,
+26.5,
+35.4
 ]
 },
 {
@@ -2050,6 +2240,26 @@
 ]
 },
 {
+"Name": "ups-halden-u12",
+"File": "Products/ups-halden-u12",
+"Triangles": 13032,
+"SizeCm": [
+15.4,
+31.2,
+37.0
+]
+},
+{
+"Name": "ups-halden-u5",
+"File": "Products/ups-halden-u5",
+"Triangles": 17600,
+"SizeCm": [
+20.1,
+9.0,
+34.1
+]
+},
+{
 "Name": "ups-halden-u7",
 "File": "Products/ups-halden-u7",
 "Triangles": 5840,
@@ -2060,6 +2270,16 @@
 ]
 },
 {
+"Name": "webcam-sondry-w0",
+"File": "Products/webcam-sondry-w0",
+"Triangles": 4480,
+"SizeCm": [
+11.6,
+7.2,
+9.7
+]
+},
+{
 "Name": "webcam-sondry-w1",
 "File": "Products/webcam-sondry-w1",
 "Triangles": 2836,
@@ -2067,6 +2287,16 @@
 12.3,
 6.8,
 8.6
+]
+},
+{
+"Name": "webcam-sondry-w4",
+"File": "Products/webcam-sondry-w4",
+"Triangles": 11804,
+"SizeCm": [
+13.7,
+13.0,
+12.6
 ]
 },
 {
@@ -2247,16 +2477,6 @@
 17.3,
 22.3,
 16.2
-]
-},
-{
-"Name": "Note",
-"File": "Props/Note",
-"Triangles": 380,
-"SizeCm": [
-15.0,
-2.1,
-6.6
 ]
 },
 {

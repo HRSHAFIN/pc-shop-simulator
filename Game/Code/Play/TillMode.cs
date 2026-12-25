@@ -22,7 +22,6 @@ public partial class TillMode(int counter) : Mode
     private int _spokeTo, _over;
     private Vector2 _look;
     public override float Side => 392;
-    private static readonly int[] Notes = [1000, 500, 200, 100, 50, 20, 10], Coins = [5, 2, 1];
 
     public override void Enter()
     {
@@ -61,8 +60,8 @@ public partial class TillMode(int counter) : Mode
     private Control BuildMoney()
     {
         _given = Ui.Label("", 17, Ui.Soft); _owed = Ui.Label("", 26, Ui.Gold, true);
-        var notes = Ui.Row(8); foreach (int v in Notes) notes.AddChild(new MoneyButton(v, () => Add(v)));
-        var coins = Ui.Row(8); foreach (int v in Coins) coins.AddChild(new MoneyButton(v, () => Add(v)));
+        var notes = Ui.Row(8); foreach (int v in Cash.Notes) notes.AddChild(new MoneyButton(v, () => Add(v)));
+        var coins = Ui.Row(8); foreach (int v in Cash.Coins) coins.AddChild(new MoneyButton(v, () => Add(v)));
         coins.Alignment = BoxContainer.AlignmentMode.Center;
         _chosen = new HFlowContainer { CustomMinimumSize = new Vector2(0, 50) };
         _chosen.AddThemeConstantOverride("h_separation", 5);
@@ -91,7 +90,7 @@ public partial class TillMode(int counter) : Mode
         if (T is not { Step: TillStep.Change } t) return;
         _change.Clear();
         long left = (t.Tendered - t.Due).N;
-        foreach (int v in Notes.Concat(Coins)) while (left >= v && _change.Count < 60) { _change.Add(v); left -= v; }
+        foreach (int v in Cash.Notes.Concat(Cash.Coins)) while (left >= v && _change.Count < 60) { _change.Add(v); left -= v; }
         App.I.Sound.Play("note-money");
         ShowChange();
     }
@@ -224,43 +223,5 @@ public partial class TillMode(int counter) : Mode
     {
         if (T is not { Step: TillStep.Scan } || View is not { } v) yield break;
         foreach (var (unit, (at, size)) in v.Items) if (Seen(v.GlobalTransform * at, size, (from, dir) => v.Pick(from, dir) == unit) is { } p) yield return p;
-    }
-}
-
-/// <summary>A banknote or coin that can be clicked.</summary>
-public partial class MoneyButton(int value, Action click, float scale = 1) : Control
-{
-    private bool _over;
-    private bool Coin => value < 10;
-    public override void _Ready()
-    {
-        CustomMinimumSize = (Coin ? new Vector2(62, 62) * (value switch { 5 => 1f, 2 => 0.9f, _ => 0.8f }) : new Vector2(98, 58)) * scale;
-        SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        MouseDefaultCursorShape = CursorShape.PointingHand;
-        MouseEntered += () => { _over = true; QueueRedraw(); }; MouseExited += () => { _over = false; QueueRedraw(); };
-    }
-    public override void _GuiInput(InputEvent e) { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) { AcceptEvent(); click(); } }
-
-    public override void _Draw()
-    {
-        if (Size.X < 4) return; // not laid out yet
-        string text = Money.Text(new Taka(value));
-        var f = Fonts.Bold;
-        if (Coin)
-        {
-            float r = Size.X / 2; var mid = Size / 2;
-            var c = value == 1 ? new Color("c9a35a") : new Color("b9c2c8");
-            DrawCircle(mid, r, c.Darkened(0.35f), true, -1, true); DrawCircle(mid, r - 2 * scale, _over ? c.Lightened(0.25f) : c, true, -1, true); DrawArc(mid, r - 6 * scale, 0, Mathf.Tau, 40, c.Darkened(0.2f), 1.5f, true);
-            int s = (int)(19 * scale * Size.X / 62 / scale + 0.5f);
-            DrawString(f, new Vector2(0, mid.Y + s * 0.36f), text, HorizontalAlignment.Center, Size.X, s, new Color("20262a"));
-            return;
-        }
-        var n = value switch { 1000 => new Color("8a6fa6"), 500 => new Color("6b9478"), 200 => new Color("b98a4a"), 100 => new Color("5f8fb0"), 50 => new Color("a3764f"), 20 => new Color("7f9a55"), _ => new Color("b0708a") };
-        if (_over) n = n.Lightened(0.16f);
-        DrawStyleBox(Ui.Box(n, 5 * scale, n.Darkened(0.35f), 2), new Rect2(Vector2.Zero, Size));
-        DrawStyleBox(Ui.Box(new Color(1, 1, 1, 0.13f), 3 * scale, new Color(1, 1, 1, 0.35f), 1), new Rect2(Size * 0.09f, Size * 0.82f));
-        DrawCircle(new Vector2(Size.X * 0.72f, Size.Y / 2), Size.Y * 0.27f, new Color(1, 1, 1, 0.22f), true, -1, true);
-        int z = Ui.Shrink(text, (int)(24 * scale), Size.X - 26 * scale, true);
-        DrawString(f, new Vector2(12 * scale, Size.Y / 2 + z * 0.36f), text, HorizontalAlignment.Left, -1, z, new Color(1, 1, 1, 0.96f));
     }
 }

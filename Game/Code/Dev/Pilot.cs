@@ -82,6 +82,23 @@ public partial class Pilot : Node
     private static void Press(string action, bool down) => Input.ParseInputEvent(new InputEventAction { Action = action, Pressed = down, Strength = down ? 1 : 0 });
 
     /// <summary>Carries out one command. Returns true when time has to pass before the next one.</summary>
+    /// <summary>Damages the newest saved game of the test folder, to see what the menu makes of it: half, empty, noise, bit or text.</summary>
+    private static void Spoil(string how)
+    {
+        string dir = ProjectSettings.GlobalizePath("user://test/saves"), file = new DirectoryInfo(dir).GetFiles("*.shop").MaxBy(f => f.LastWriteTimeUtc)!.FullName;
+        byte[] b = File.ReadAllBytes(file);
+        switch (how)
+        {
+            case "half": b = b[..(b.Length / 2)]; break;
+            case "empty": b = []; break;
+            case "noise": new Random(1).NextBytes(b); break;
+            case "bit": b[^200] ^= 1; break;
+            case "text": b = System.Text.Encoding.UTF8.GetBytes("This is not a saved game."); break;
+        }
+        File.WriteAllBytes(file, b);
+        GD.Print($"PILOT spoiled {Path.GetFileName(file)}: {how}");
+    }
+
     private bool Run(string[] a, string rest)
     {
         switch (a[0])
@@ -99,6 +116,7 @@ public partial class Pilot : Node
             case "eye": G._demoLook = (new Vector3(F(a[1]), F(a[2]), F(a[3])), new Vector3(F(a[4]), F(a[5]), F(a[6]))); _wait = 0.7; return true;
             case "view": G._demoTime = F(a[1]) * 14; _wait = 1.6; return true;
             case "start": Start(a); _wait = 0.4; return true;
+            case "spoil": Spoil(a[1]); return false;
             case "save": File.WriteAllText(rest.Replace("res://", ProjectSettings.GlobalizePath("res://")), W.Save()); return false;
             case "load" when rest.EndsWith(".shop"): App.I.Play(Saves.Open(App.I.Data, new SaveInfo { File = rest.Replace("res://", ProjectSettings.GlobalizePath("res://")) })); _wait = 0.4; return true;
             case "load": App.I.Play(new Session(World.Load(App.I.Data, File.ReadAllText(rest.Replace("res://", ProjectSettings.GlobalizePath("res://")))))); _wait = 0.4; return true;

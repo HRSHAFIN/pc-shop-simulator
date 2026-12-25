@@ -47,8 +47,9 @@ public sealed class Net
     private Net(GameData data, string name, bool host)
     {
         _data = data; _name = name; IsHost = host;
-        uint h = 2166136261;
-        foreach (var p in data.Products) foreach (char c in p.Id + p.Price + p.PackSize) h = (h ^ c) * 16777619;
+        // The same tables and the same version of the game: with either different, the two shops would drift apart.
+        uint h = data.Fingerprint;
+        foreach (char c in App.Version) h = (h ^ c) * 16777619;
         _dataHash = h;
     }
 

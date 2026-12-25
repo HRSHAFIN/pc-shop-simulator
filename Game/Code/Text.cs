@@ -35,7 +35,7 @@ public static class Words
     /// <summary>A day with its weekday, such as "Monday, day 8".</summary>
     public static string DayText(int day) => T("common.weekday-day", World.WeekdayOf(day), day);
     /// <summary>A real date with the time, such as "26 December 2026, 19:40".</summary>
-    public static string DateText(DateTime t) => T("common.date", t.Day, Lang.Current.Get("month." + t.Month), t.Year.ToString(), t.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture));
+    public static string DateText(DateTime t) => T("common.date", t.Day, Lang.Current.Get($"month.{t.Month}"), t.Year.ToString(), t.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture));
 }
 
 /// <summary>Amounts of money as text, in the digits this player has chosen.</summary>
