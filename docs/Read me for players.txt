@@ -1,0 +1,59 @@
+PC SHOP SIMULATOR 1.0
+
+START
+  Double-click "PC Shop Simulator.exe". Nothing has to be installed.
+  Windows may warn about an unknown publisher, because the program is not
+  signed. Choose "More info", then "Run anyway".
+  Keep all files of this folder together. To play on another PC, copy the
+  whole folder.
+
+YOU NEED
+  Windows 10 or 11 (64 bit), a graphics card with Vulkan and at least 2 GB of
+  its own memory, 3 GB of free main memory and 1.3 GB on the disk.
+  On the first start the game measures the graphics card and picks a picture
+  quality. Is it slow? Settings > Picture > Quality > Medium or Low.
+
+KEYS                           KEYBOARD AND MOUSE       CONTROLLER
+  Walk, look                   W A S D, mouse           sticks
+  Run, crouch                  Shift, Ctrl              RB, right stick
+  Use, talk                    E                        A
+  Take, put on a shelf         left mouse button        RT
+  Put back, take one           right mouse button       LT
+  Put down                     Q                        B
+  Look closely, turn           R                        X
+  Fold a carton                X                        Y
+  Show stock levels            F                        LB
+  Shop computer                Tab                      D-pad up
+  Move furniture               B                        D-pad down
+  Next step at a workplace     Space                    Y
+  Pause                        Esc                      Start
+  All keys can be changed in the settings.
+
+THE FIRST DAY
+  The goals at the edge of the screen lead you through it. The Handbook on the
+  shop computer explains everything else.
+
+PLAYING TOGETHER (up to four)
+  One player opens a shop with "Play together", in the main menu or in the
+  pause menu. In the same network the others see it in their list.
+  Over the internet they type the host's address, and the host's router must
+  let port 27350 (UDP) through. Windows may ask whether the game may use the
+  network: allow it for private networks.
+  Everybody needs the same version of the game.
+
+SAVED GAMES
+  The game saves every morning and when you leave. In the pause menu you can
+  save at any time. The files are in
+      %APPDATA%\PC Shop Simulator\saves
+  Type this into the address bar of a folder window to get there.
+
+SOMETHING IS WRONG
+  Close the game and delete %APPDATA%\PC Shop Simulator\settings.json: all
+  settings go back to normal, saved games stay.
+
+REMOVE
+  Delete this folder. Saved games and settings stay in
+  %APPDATA%\PC Shop Simulator until you delete that folder too.
+
+All brands, products and people in the game are invented. The licences of the
+free material used are in Licences.txt.

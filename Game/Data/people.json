@@ -1,0 +1,226 @@
+[
+{
+"Name": "Business_Female_01",
+"Look": "f014",
+"Height": 1.74,
+"Hip": 0.924,
+"Eye": 1.613,
+"Tris": 8966
+},
+{
+"Name": "Business_Male_02",
+"Look": "m008",
+"Height": 1.823,
+"Hip": 0.896,
+"Eye": 1.687,
+"Tris": 7448
+},
+{
+"Name": "Business_Male_07",
+"Look": "m018",
+"Height": 1.796,
+"Hip": 0.896,
+"Eye": 1.687,
+"Tris": 6722
+},
+{
+"Name": "Delivery_Male_01",
+"Look": "m112",
+"Height": 1.816,
+"Hip": 0.896,
+"Eye": 1.687,
+"Tris": 6800
+},
+{
+"Name": "Female_Adult_01",
+"Look": "f001",
+"Height": 1.743,
+"Hip": 0.928,
+"Eye": 1.617,
+"Tris": 8732
+},
+{
+"Name": "Female_Adult_04",
+"Look": "f004",
+"Height": 1.766,
+"Hip": 0.927,
+"Eye": 1.616,
+"Tris": 9284
+},
+{
+"Name": "Female_Adult_05",
+"Look": "f005",
+"Height": 1.736,
+"Hip": 0.924,
+"Eye": 1.612,
+"Tris": 8288
+},
+{
+"Name": "Female_Adult_06",
+"Look": "f202",
+"Height": 1.736,
+"Hip": 0.925,
+"Eye": 1.614,
+"Tris": 6992
+},
+{
+"Name": "Female_Adult_07",
+"Look": "f007",
+"Height": 1.723,
+"Hip": 0.924,
+"Eye": 1.613,
+"Tris": 8308
+},
+{
+"Name": "Female_Adult_08",
+"Look": "f008",
+"Height": 1.735,
+"Hip": 0.924,
+"Eye": 1.612,
+"Tris": 8276
+},
+{
+"Name": "Female_Adult_09",
+"Look": "f009",
+"Height": 1.735,
+"Hip": 0.924,
+"Eye": 1.612,
+"Tris": 9032
+},
+{
+"Name": "Female_Adult_12",
+"Look": "f012",
+"Height": 1.727,
+"Hip": 0.924,
+"Eye": 1.613,
+"Tris": 8774
+},
+{
+"Name": "Female_Adult_13",
+"Look": "f019",
+"Height": 1.752,
+"Hip": 0.924,
+"Eye": 1.612,
+"Tris": 8708
+},
+{
+"Name": "Female_Adult_15",
+"Look": "f018",
+"Height": 1.739,
+"Hip": 0.924,
+"Eye": 1.612,
+"Tris": 9832
+},
+{
+"Name": "Female_Adult_17",
+"Look": "f006",
+"Height": 1.751,
+"Hip": 0.923,
+"Eye": 1.612,
+"Tris": 8516
+},
+{
+"Name": "Male_Adult_02",
+"Look": "m003",
+"Height": 1.823,
+"Hip": 0.896,
+"Eye": 1.687,
+"Tris": 7312
+},
+{
+"Name": "Male_Adult_03",
+"Look": "m004",
+"Height": 1.807,
+"Hip": 0.896,
+"Eye": 1.687,
+"Tris": 7200
+},
+{
+"Name": "Male_Adult_04",
+"Look": "m006",
+"Height": 1.869,
+"Hip": 0.896,
+"Eye": 1.687,
+"Tris": 8684
+},
+{
+"Name": "Male_Adult_05",
+"Look": "m009",
+"Height": 1.812,
+"Hip": 0.896,
+"Eye": 1.687,
+"Tris": 7836
+},
+{
+"Name": "Male_Adult_06",
+"Look": "m011",
+"Height": 1.831,
+"Hip": 0.896,
+"Eye": 1.687,
+"Tris": 7456
+},
+{
+"Name": "Male_Adult_08",
+"Look": "m014",
+"Height": 1.826,
+"Hip": 0.896,
+"Eye": 1.687,
+"Tris": 7364
+},
+{
+"Name": "Male_Adult_09",
+"Look": "m017",
+"Height": 1.822,
+"Hip": 0.896,
+"Eye": 1.687,
+"Tris": 7426
+},
+{
+"Name": "Male_Adult_11",
+"Look": "m001",
+"Height": 1.803,
+"Hip": 0.896,
+"Eye": 1.687,
+"Tris": 6740
+},
+{
+"Name": "Male_Adult_12",
+"Look": "m007",
+"Height": 1.807,
+"Hip": 0.896,
+"Eye": 1.687,
+"Tris": 6722
+},
+{
+"Name": "Male_Adult_13",
+"Look": "m010",
+"Height": 1.806,
+"Hip": 0.896,
+"Eye": 1.687,
+"Tris": 6710
+},
+{
+"Name": "Male_Adult_14",
+"Look": "m012",
+"Height": 1.796,
+"Hip": 0.896,
+"Eye": 1.687,
+"Tris": 6842
+},
+{
+"Name": "Male_Adult_16",
+"Look": "m019",
+"Height": 1.809,
+"Hip": 0.895,
+"Eye": 1.686,
+"Tris": 7064
+},
+{
+"Name": "Male_Adult_17",
+"Look": "m022",
+"Height": 1.812,
+"Hip": 0.895,
+"Eye": 1.686,
+"Tris": 7084
+}
+]

@@ -1,0 +1,6 @@
+start seed=5 ; wait 1.4 ; shot v0
+
+
+
+
+stick right 0.3 0 0.1 ; wait 0.3 ; shot v1 ; press forward ; wait 1.6 ; shot v5 ; wait 2.0 ; release forward ; wait 0.3 ; shot v6

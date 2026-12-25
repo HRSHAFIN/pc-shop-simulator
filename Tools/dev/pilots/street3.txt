@@ -1,0 +1,9 @@
+# Rain, storm, snow and clouds.
+start seed=5 days=3 ticks=60 ; wait 0.3
+do OpenShop ; weather rain ; sky 13 ; hide hud ; do EndDay ; wait 9
+at -6 3.0 ; look 24 3.0 8.5 ; wait 0.4 ; shot w1_rain 20
+at 1.6 -2.6 ; look 0.8 1.4 4 ; wait 1.4 ; shot w2_rain_inside 20
+sky 17 ; weather storm ; wait 5 ; at 0.6 9.6 ; look 0 2.6 0 ; wait 1.2 ; shot w3_storm 20
+sky 10 ; weather snow ; wait 20 ; at -6 3.0 ; look 24 3.0 8.5 ; wait 0.3 ; shot w4_snow 20
+at 0.6 9.6 ; look 0 2.6 0 ; wait 0.3 ; shot w5_snow_front 20
+sky 14 ; weather cloud ; wait 7 ; at 16 12 ; look -6 5 1 ; wait 0.3 ; shot w6_cloud 20

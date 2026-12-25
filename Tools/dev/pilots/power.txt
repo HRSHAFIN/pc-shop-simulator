@@ -1,0 +1,27 @@
+# Switches a finished PC on, installs the system, tests it, hands it over.
+start seed=5 days=3 ticks=200 ; wait 0.5
+do OpenShop
+mode bench ; wait 0.4
+ui Start building ; wait 0.4
+part case-pellory-vieww motherboard-halden-a5 cpu-orrin-a6 cooler-frostholm-l24 ram-nyvane-32g ssd-brackwell-1t gpu-orrin-s7 psu-halden-750 fan-frostholm-f3 ; wait 0.6
+space 60 0.12 ; wait 0.6
+bench 0.35 0.18 1.0 ; wait 0.6
+shot p1_built
+ui Switch on ; run 4 ; wait 0.3
+shot p2_boot 6
+run 60 ; wait 0.5
+shot p3_bios
+ui Install system ; run 30 ; wait 0.4
+shot p4_setup
+run 260 ; wait 0.5
+shot p5_desktop
+ui Benchmark ; run 60 ; wait 0.4
+shot p6_bench
+run 260 ; wait 0.5
+shot p7_result
+ui Switch off ; wait 0.6
+ui Finish ; wait 0.7
+shot p8_done
+mode off
+at -3.0 -10.6 ; look -4.8 0.9 -10.6 ; wait 0.5
+shot p9_shelf

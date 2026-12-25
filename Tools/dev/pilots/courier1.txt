@@ -1,0 +1,4 @@
+# The courier's van in front of the shop.
+start seed=5 days=9 ticks=100 ; wait 0.4 ; do OpenShop ; hide hud
+until post 41 ; at 0.5 9.6 ; look 5.0 1.4 5.8 ; wait 13.4 ; shot van
+at 20 11 ; look 41 1.0 5 ; wait 0.6 ; shot corner

@@ -1,0 +1,4 @@
+load res://Data/showcase.json ; wait 1 ; hide hud ; preset Low
+at -4 8.4 0 0 ; wait 1 ; shot low_out
+at -9 11.4 100 -4 ; wait 1 ; shot low_street
+at -1.0 -1.2 40 -8 ; wait 1 ; shot low_in

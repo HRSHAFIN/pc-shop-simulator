@@ -1,0 +1,5 @@
+# Somebody who collects a company order, and a suspicion.
+start seed=5 days=9 ticks=900 ; wait 0.6 ; level 6 ; cash 9000
+post contract ; contract ; service order ; wait 0.3 ; close ; mode service ; wait 1.2 ; shot k4 10
+close ; mode off ; thief ; helpat thief ; wait 0.4 ; close ; wait 0.3 ; tap extra ; wait 0.5 ; aim ; shot k5 10
+ui show me ; wait 1.0 ; shot k6 10

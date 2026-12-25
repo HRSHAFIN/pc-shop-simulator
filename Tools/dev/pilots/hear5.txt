@@ -1,0 +1,2 @@
+# A minute in a shop with employees, from the back room. HEARD lines in the output say which effect was played and how far away.
+start seed=11 days=14 ticks=3200 ; weather sun ; wait 1 ; autoplay ; at 1.4 -9.6 160 ; wait 4 ; record ; wait 60 ; record staff

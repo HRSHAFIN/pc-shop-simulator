@@ -1,0 +1,21 @@
+# Packs an online order.
+start seed=5 days=6 ticks=300 ; wait 0.4
+do OpenShop
+do OpenWeb a=1
+cash 5000
+weborder ; mode pack ; wait 0.5
+shot k1_list
+ui Pack this ; wait 0.5
+shot k2_order
+fetch ; wait 0.2 ; next ; wait 0.6
+shot k3_inside
+next ; wait 0.6
+shot k4_box
+next ; wait 0.6
+shot k5_padding
+ui Thank-you card ; wait 0.4
+shot k5b_card
+next ; wait 0.6
+shot k6_taped
+next ; wait 0.7
+shot k7_label

@@ -1,0 +1,6 @@
+# Looking closely at products
+start seed=5 days=1 ticks=600 ; wait 0.5
+closer gpu-tesselax-tx90 ; shot c1 ; ui Box ; wait 0.9 ; shot c2 ; close
+closer case-pellory-view ; shot c3 ; spin 60 -20 1.6 ; shot c4 ; close
+closer cooler-frostholm-l36 ; shot c5 ; close
+closer keyboard-quillon-k5 ; shot c6 ; close

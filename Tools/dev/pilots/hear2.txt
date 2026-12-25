@@ -1,0 +1,5 @@
+# The street by day, then in the rain, then late in the evening; and a PC starting up on the bench.
+start seed=5 days=9 ticks=1200 ; wait 0.4 ; weather sun ; at 1.0 4.0 0 ; wait 3
+record ; wait 7 ; record street_day
+weather rain ; wait 6 ; record ; wait 6 ; record street_rain
+sky 22 ; weather sun ; wait 5 ; record ; wait 6 ; record street_night

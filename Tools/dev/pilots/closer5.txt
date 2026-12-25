@@ -1,0 +1,9 @@
+# Cables of an open PC on the bench
+start seed=5 days=5 ticks=100 ; wait 0.4
+do OpenShop
+service repair ; close ; mode service ; wait 0.8 ; ui Accept the job ; wait 0.4 ; mode off ; close
+tidy ; mode bench ; wait 0.4 ; ui Put down ; wait 0.3 ; ui Put it on ; wait 0.9
+shot i1
+bench 0.5 0.1 0.75 ; wait 0.8 ; shot i2
+closer case-pellory-view ; shot i3 ; close
+sheet case-pellory-monolith ; wait 0.5 ; shot i4

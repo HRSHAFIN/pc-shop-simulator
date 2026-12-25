@@ -1,0 +1,5 @@
+# Free models whose surface maps were corrected: seats, plants, coffee table, cushions; bench, bin and air conditioner outside.
+load res://Data/showcase.json ; wait 0.8 ; hide hud ; hide people ; at -9.2 -3.6 ; look -11.4 0.5 -1.4 ; wait 0.8 ; shot seats
+at -3.6 -1.7 ; look -4.7 0.6 -0.4 ; wait 0.6 ; shot plant
+at 2.4 11.0 ; look 1.8 0.5 8.75 ; wait 0.8 ; shot bench
+at 9.5 2.6 ; look 12.3 1.6 0.2 ; wait 0.6 ; shot corner

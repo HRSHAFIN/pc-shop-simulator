@@ -1,0 +1,16 @@
+# Build output
+**/bin/
+**/obj/
+/Build/
+# Godot
+/Game/.godot/
+# Portable tools
+/Tools/blender-dl/
+/Tools/godot/
+/Tools/pyenv/
+# Leftovers
+*.blend1
+__pycache__/
+
+# Notes that stay on this computer
+/docs/private/

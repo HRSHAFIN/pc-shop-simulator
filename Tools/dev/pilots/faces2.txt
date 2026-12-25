@@ -1,0 +1,4 @@
+# Eyes and lids close up: three customers in a talk.
+start seed=5 days=1 ticks=60 ; wait 0.5 ; hide hud
+until help ; helpat ; wait 1.4 ; shot g1
+run 1200 ; until help ; helpat ; wait 1.4 ; shot g2 ; run 1200 ; until help ; helpat ; wait 1.4 ; shot g3 ; run 1200 ; until help ; helpat ; wait 1.4 ; shot g4

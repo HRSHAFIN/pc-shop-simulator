@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The rules of the game. Knows nothing about the engine, so it can be tested in milliseconds. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PCShop.Sim</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Configurations>Debug;Release;ExportDebug;ExportRelease</Configurations>
+    <NoWarn>$(NoWarn);CS9113</NoWarn>
+  </PropertyGroup>
+</Project>

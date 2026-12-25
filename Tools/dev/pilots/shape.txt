@@ -1,0 +1,21 @@
+# Furniture mode, finishes, bigger shop.
+start seed=5 days=9 ticks=2500 mode=sandbox ; wait 0.5
+mode build ; wait 0.8
+shot f1_build
+ui Displays ; wait 0.3
+shot f2_group
+mode off
+do SetFinish s=floor:terrazzo ; do SetFinish s=wall:sand ; do SetFinish s=accent:navy ; wait 0.6
+at 3.0 -1.0 ; look -3 1.0 -7 ; wait 0.6
+shot f3_finish
+cash 90000 ; level 10
+do Expand ; wait 1.2
+at 3.0 -1.0 ; look -6 1.0 -6 ; wait 0.6
+shot f4_stage2
+at -11.5 -1.2 ; look 0 1.0 -7 ; wait 0.5
+shot f5_from_left
+do Expand ; wait 1.2
+at 0.0 -9.4 ; look 3 1.0 -14 ; wait 0.6
+shot f6_stage3
+at -4.0 6.5 ; look -1 1.6 0 ; wait 0.5
+shot f7_front

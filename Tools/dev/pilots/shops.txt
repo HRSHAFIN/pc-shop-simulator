@@ -1,0 +1,17 @@
+# The shops of the street from close by, by day and in the evening; the view from our own door.
+start seed=5 days=9 ticks=900 ; wait 0.4 ; hide hud ; weather sun
+at 3.6 10.2 ; look 3.6 1.5 16 ; wait 0.8 ; shot s0_cafe
+at 9.8 10.4 ; look 9.8 1.5 16 ; wait 0.4 ; shot s9_pasta
+at -5.6 10.6 ; look -5.6 1.5 16 ; wait 0.4 ; shot s4_optician
+at 16.4 10.8 ; look 16.4 1.5 16 ; wait 0.4 ; shot s7_records
+at -18.3 10.2 ; look -18.3 1.5 16 ; wait 0.4 ; shot s8_hotel
+at -11.2 10.8 ; look -11.2 1.5 16 ; wait 0.4 ; shot s10_tailor
+at -23.8 5.8 ; look -23.8 1.5 0 ; wait 0.4 ; shot s1_bakery
+at 7.6 5.6 ; look 7.6 1.5 0 ; wait 0.4 ; shot s2_books
+at 17.6 6.0 ; look 17.6 1.5 0 ; wait 0.4 ; shot s3_flowers
+at 31.4 5.6 ; look 31.4 1.5 0 ; wait 0.4 ; shot s11_bikes
+at 1.6 -2.2 ; look 1.0 1.6 8 ; wait 0.5 ; shot s_view
+sky 19.2 ; at 3.6 9.2 ; look 5.6 1.8 16 ; wait 1.2 ; shot e_cafe
+at -2 6.5 ; look -15 2.0 14 ; wait 0.6 ; shot e_left
+at 2 6.5 ; look 16 2.0 14 ; wait 0.6 ; shot e_right
+at 1.6 -2.2 ; look 1.0 1.6 8 ; wait 0.6 ; shot e_view

@@ -1,0 +1,10 @@
+# The views behind the main menu.
+menu ; wait 1.5
+view 0.4 ; shot m0
+view 1.4 ; shot m1
+view 2.4 ; shot m2
+view 3.4 ; shot m3
+view 4.4 ; shot m4
+view 5.4 ; shot m5
+view 6.4 ; shot m6
+view 6.97 ; shot m7

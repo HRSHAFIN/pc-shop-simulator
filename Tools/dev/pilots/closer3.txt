@@ -1,0 +1,5 @@
+# Hoses and cables after their surfaces were turned the right way round
+start seed=5 days=1 ticks=600 ; wait 0.5
+closer cooler-frostholm-l36 ; shot e1 ; close
+closer gpu-tesselax-tx90 box ; shot e2 ; close
+closer case-pellory-view ; shot e3 ; close

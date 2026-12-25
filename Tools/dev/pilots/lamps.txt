@@ -1,0 +1,10 @@
+start seed=5 days=9 ; wait 0.5
+hide sun
+hide hud
+hour 13.5
+at 3.0 -1.0 ; look -3 1.0 -7 ; wait 0.3
+shot a 20
+at 2.2 -7.6 ; look 4.2 0.9 -4.4 ; wait 0.3
+shot b 20
+at -1.0 -9.4 ; look -3.4 1.0 -13.2 ; wait 0.3
+shot c 20

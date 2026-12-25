@@ -1,0 +1,6 @@
+# Pictures for the documents: the furnished shop by day and in the evening.
+load res://Data/showcase.json ; wait 1 ; preset Ultra ; hide hud ; wait 1
+at 1.9 -1.0 28 -7 ; wait 1.2 ; shot shop 20
+at -5.6 -1.6 38 -8 ; wait 1.2 ; shot hall 20
+at 0.6 9.4 ; look -1.5 2.4 0 ; wait 1.4 ; shot street 20
+sky 21.5 ; wait 2 ; at 1.8 8.6 ; look -2.2 2.2 0 ; wait 1.6 ; shot evening 20

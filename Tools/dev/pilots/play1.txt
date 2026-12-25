@@ -1,0 +1,5 @@
+# A new game through the menu, played by the automatic shopkeeper for three days, with a look at the shop now and then.
+menu ; wait 1.0 ; ui New game ; wait 0.5 ; shot p1_new 10 ; ui Start ; wait 3.0 ; shot p2_first
+autoplay ; speed 12 ; at 1.4 -3.6 -20 ; wait 12 ; speed 1 ; wait 0.4 ; shot p3_shop ; tick a
+speed 12 ; wait 14 ; speed 1 ; wait 0.4 ; shot p4_later ; tick b
+speed 12 ; wait 14 ; speed 1 ; wait 0.4 ; page Overview ; wait 0.4 ; shot p5_overview 10 ; close ; tick c

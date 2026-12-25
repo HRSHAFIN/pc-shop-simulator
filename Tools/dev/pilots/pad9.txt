@@ -1,0 +1,6 @@
+# A folded-out list with a controller: a clerk changes jobs.
+start seed=9 days=14 ticks=1500 ; wait 0.6 ; level 6 ; cash 20000
+hire cashier ; page Staff ; wait 0.5
+pad Down ; wait 0.2 ; pad Right ; wait 0.2 ; pad Right ; wait 0.2 ; pad Right ; wait 0.2 ; pad Right ; wait 0.2 ; pad Right ; wait 0.2 ; pad Right ; wait 0.2 ; pad Right ; wait 0.2 ; pad Right ; wait 0.3 ; shot q1 10
+pad A ; wait 0.4 ; shot q2 10 ; pad Down ; wait 0.3 ; pad Down ; wait 0.3 ; shot q3 10 ; pad A ; wait 0.5 ; shot q4 10
+pad A ; wait 0.4 ; shot q5 10 ; pad B ; wait 0.4 ; shot q6 10

@@ -1,0 +1,6 @@
+# The bench: a PC that starts, and tools.
+start seed=5 days=5 ticks=100 ; wait 0.4
+do OpenShop
+service repair ; close ; mode service ; wait 0.6 ; ui Accept the job ; wait 0.4 ; mode off ; close
+tidy ; mode bench ; wait 0.4 ; ui Put it on ; wait 0.9
+record ; next ; wait 6 ; next ; wait 1 ; sound tape ; wait 1.5 ; sound printer ; wait 1.5 ; sound screw ; wait 1 ; sound level ; wait 3 ; record bench

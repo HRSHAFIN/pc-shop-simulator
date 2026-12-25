@@ -1,0 +1,15 @@
+# A repair from the counter to the finished PC, with the space key only.
+start seed=5 days=5 ticks=100 ; wait 0.4
+do OpenShop
+service repair ; close ; mode service ; wait 0.8 ; ui Accept the job ; wait 0.4 ; mode off ; close
+tidy ; mode bench ; wait 0.4 ; ui Put down ; wait 0.3 ; ui Put it on ; wait 0.9
+next ; run 40 ; wait 0.8
+shot r1_on
+next ; run 30 ; wait 0.8
+shot r2_step
+run 400 ; next ; run 30 ; wait 0.8
+shot r3_step
+run 400 ; next ; run 10 ; wait 0.8
+shot r4_step
+next ; wait 1.0
+shot r5_done

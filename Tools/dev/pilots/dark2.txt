@@ -1,0 +1,8 @@
+# A power cut in the evening, from inside and from the street, and at the till.
+start seed=5 days=5 ticks=2500; hour 19.6; wait 1.5; sky 21
+strike; wait 6
+at 1.8 -7.4 160 -6; wait 2; shot inside
+at -1.5 4.5 0 2; wait 3; shot street
+at -2.4 -11.8 180 -8; wait 3; shot workshop
+at 0.5 -4 40 -5; key Tab; wait 0.6; shot refused
+mode till; wait 1.5; shot till

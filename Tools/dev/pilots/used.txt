@@ -1,0 +1,5 @@
+# Used goods: the sticker in the hands, on the shelf, and at the till.
+start seed=5 days=1 ticks=60 ; wait 0.6
+usedall ; used gpu-orrin-s5 3 ; wait 0.3 ; at -3.4 -5.0 ; look -4.8 1.1 -5.0 ; wait 0.6
+tap take ; wait 0.6 ; tap take ; wait 0.6 ; tap take ; wait 0.8 ; shot u2_shelf
+until till ; mode till ; wait 1.4 ; shot u3_till

@@ -1,0 +1,7 @@
+start seed=3 ; wait 1 ; hide hud
+at -4.4 -0.8 ; look 4.6 1.6 -8.5 ; wait 0.6 ; shot new_sales
+at 4.0 -7.4 ; look 4.66 1.0 -8.5 ; wait 0.6 ; shot extinguisher
+at -2.9 -12.0 ; look -4.1 1.4 -13.5 ; wait 0.6 ; shot bench
+at 3.2 -11.6 ; look 5 1.6 -11.7 ; wait 0.6 ; shot desk
+at 3.2 -11.2 ; look 4.3 1.6 -13.5 ; wait 0.6 ; shot packing
+at 1.6 -4.4 ; look 1.8 2.5 0 ; wait 0.6 ; shot entrance

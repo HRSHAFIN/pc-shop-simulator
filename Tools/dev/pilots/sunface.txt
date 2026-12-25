@@ -1,0 +1,9 @@
+# The edge of the sun's shadow on people close to the window on a gaming evening, with different qualities of shadow. The old wide edge (0.55) let the sun shine through houses.
+start seed=11 days=12 ticks=2500; wait 0.5; hide hud
+evening; hour 17.6; wait 4
+at 0.5 -1.0 20 -6; wait 1.2; sky 17.66; speed 0; wait 0.6; shot now
+sun 4 0; shot q4a0
+sun 4 0.3; shot q4a30
+sun 4 0.1; shot q4a10
+sun 5 0.55; shot q5a55
+sun 3 0.55; shot again

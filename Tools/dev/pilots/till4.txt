@@ -1,0 +1,5 @@
+# Paying with banknotes: they go into the drawer, change comes back, the receipt is printed.
+start seed=5 days=1 ticks=60 ; wait 0.5
+do OpenShop ; mode till ; wait 0.5
+until paycash ; wait 0.9 ; shot p1_pay
+key Space ; wait 0.12 ; shot p2 ; wait 0.15 ; shot p3 ; wait 0.9 ; shot p4 ; key Space ; wait 0.2 ; key Space ; wait 0.15 ; shot p5 ; wait 0.2 ; shot p6 ; wait 0.25 ; shot p7 ; wait 0.25 ; shot p8

@@ -1,0 +1,11 @@
+start seed=5 days=9 ; wait 0.5
+hour 13.5
+at 3.0 -1.0 ; look -3 1.0 -7 ; wait 0.5
+shot c0_all 20
+softness 2 ; shot s2 20
+softness 1 ; shot s1 20
+softness 0 ; shot s0 20
+softness 3 ; lamprange 6 ; shot r6 20
+lamprange 5 ; shot r5 20
+softness 1 ; shot r5s1 20
+hide lampshadows ; shot r5n 20

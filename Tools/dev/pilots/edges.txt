@@ -1,0 +1,6 @@
+# Edges of the openings from below and from the side: no light may shine through the hollow walls.
+menu ; preset High ; hide people ; wait 1.5
+eye 1.5 1.65 -3.2 -6.5 2.9 -4.6 ; wait 1 ; shot e1
+eye -2.5 1.65 -6.6 -6.5 2.75 -3.0 ; wait 1 ; shot e2
+eye 2.6 1.65 -6.0 3.9 2.4 -9.0 ; wait 1 ; shot e3
+eye -9.0 1.65 -5.6 -4.8 2.7 -3.0 ; wait 1 ; shot e4

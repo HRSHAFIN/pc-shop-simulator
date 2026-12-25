@@ -1,0 +1,1 @@
+start seed=5 ; wait 1.4 ; stick R 0.9 0 0.15 ; wait 0.3 ; shot w1 ; stick L 0 -1 1.2 ; wait 0.2 ; shot w2

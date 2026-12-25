@@ -1,0 +1,5 @@
+start seed=5 ; wait 1 ; hide hud
+grab ssd-brackwell-1t ; wait 0.9 ; at -3.4 -5.0 ; look -4.75 1.0 -5.0 ; wait 0.5 ; shot at_shelf
+hold take 0.7 ; wait 0.2 ; shot stocking
+look -3.2 0 -5.9 ; wait 0.3 ; tap drop ; wait 0.8 ; look -3.2 0.1 -5.7 ; wait 0.4 ; shot on_floor
+at -2.4 -6.4 ; look -3.2 0.2 -5.8 ; wait 0.4 ; shot on_floor2

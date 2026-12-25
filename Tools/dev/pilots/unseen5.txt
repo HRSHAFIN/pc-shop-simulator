@@ -1,0 +1,5 @@
+load res://Data/showcase.json ; wait 1 ; hide hud
+at 31.4 5.6 ; look 36 1.8 -8 ; wait 0.6 ; shot cross_a
+at 30 9 ; look 38 2.2 20 ; wait 0.6 ; shot cross_b
+at -31 6 ; look -37 2.2 -12 ; wait 0.6 ; shot cross_c
+at 22 11 ; look 2 2 1 ; wait 0.6 ; shot street_back

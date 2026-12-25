@@ -1,0 +1,8 @@
+# A power cut by day: the sales room, the way to the fuse box, the fuse box, and the light coming back.
+start seed=5 days=5 ticks=2500; wait 1.5
+at 0.5 -1.2 20 -6; wait 0.5; shot before
+strike; wait 5; shot sales
+at 1.6 -8.2 0 -4; wait 2.5; shot doorway
+at 3.6 -11.2 200 -5; wait 2.5; shot stock
+at 4.3 -10.2; look 4.64 1.5 -8.7; wait 1.5; aim; shot fuse
+tap use; wait 0.3; shot stutter 2; wait 3; shot after

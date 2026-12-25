@@ -1,0 +1,5 @@
+# The sun's shadows where they are easy to forget: arranging the shop from above, rain, snow, and the lowest quality in the evening.
+load res://Data/showcase.json ; wait 1 ; hide hud ; weather sun ; preset High
+sky 18.2 ; mode build ; wait 1.2 ; shot top_evening ; sky 9 ; wait 1.2 ; shot top_morning ; mode off
+at -4 9 0 4 ; sky 11 ; weather snow ; wait 6 ; shot snow ; weather rain ; wait 4 ; shot rain
+weather sun ; preset Low ; sky 18.6 ; at -4 9 0 4 ; wait 1.2 ; shot low_street ; at -4 -7.5 180 0 ; wait 1 ; shot low_shop

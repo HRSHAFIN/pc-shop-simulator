@@ -1,0 +1,4 @@
+# A new shop as a player meets it: which frames are slow while the first customers come.
+start seed=5 ; wait 1 ; do OpenShop ; autoplay ; at 1.4 -3.6 -20 ; wait 0.5
+meter 4 ; wait 40 ; meter
+shot h0

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Shop.Tests/Shop.Tests.csproj" />
+  <Project Path="Soak/Soak.csproj" />
+</Solution>

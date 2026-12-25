@@ -1,0 +1,9 @@
+# The street in the evening and at night.
+start seed=5 days=3 ticks=60 ; wait 0.3
+do OpenShop ; weather sun ; sky 17.2 ; hide hud ; wait 1.5
+at 3.4 -7.6 ; look -1.8 0.9 0 ; wait 1.4 ; shot e1_sun_inside 20
+at 0.6 9.6 ; look 0 2.6 0 ; wait 1.4 ; shot e2_golden 20
+sky 19.4 ; wait 1.2 ; at 1.6 -6.5 ; look 0.8 1.9 4 ; wait 1.4 ; shot e3_sunset 20
+sky 20.4 ; wait 1.2 ; at 0.6 9.6 ; look 0 2.6 0 ; wait 1.4 ; shot e4_dusk 20
+sky 22 ; wait 1.2 ; at 16 12 ; look -6 5 1 ; wait 0.4 ; shot e5_night 20
+at -2.0 3.4 ; look 3.0 2.2 14 ; wait 0.4 ; shot e6_across 20

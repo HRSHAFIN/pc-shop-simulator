@@ -1,0 +1,4 @@
+# A game that was saved by a version before laptops, launches and equipment: it opens, and the new things work in it.
+load res://../Tests/Shop.Tests/Saves/before-laptops.shop ; wait 1.6 ; shot v2
+do OpenShop ; run 900 ; wait 0.6 ; page Products ; ui Laptop parts ; ui Everything ; wait 0.3 ; shot v3
+close ; laptop deadram ; mode bench ; wait 1 ; shot v4

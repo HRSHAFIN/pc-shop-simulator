@@ -1,0 +1,9 @@
+# People walk round the player, and the weather seen from close up.
+start seed=5 days=9 ticks=2100 ; wait 0.4 ; hide hud ; weather sun
+at 1.6 -1.7 ; look 1.6 1.2 4 ; until walk 1 ; wait 0.2
+shot a1 ; wait 0.45
+shot a2 ; wait 0.45
+shot a3 ; wait 0.45
+shot a4 ; wait 0.45
+shot a5 ; wait 0.45
+shot a6

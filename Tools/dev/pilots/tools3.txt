@@ -1,0 +1,4 @@
+# The counter scanner and the box sealer at work.
+start seed=9 days=6 ticks=300 ; wait 0.5 ; level 5 ; tools
+until till ; mode till ; wait 1.6 ; shot before ; key Space ; wait 0.25 ; shot while 2 ; wait 1.2 ; shot after
+mode off ; wait 0.4 ; weborder ; mode pack ; wait 0.8 ; key Space ; wait 0.4 ; fetch ; wait 0.3 ; key Space ; wait 0.4 ; key Space ; wait 0.4 ; key Space ; wait 0.6 ; shot packed ; key Space ; wait 0.8 ; shot sealed

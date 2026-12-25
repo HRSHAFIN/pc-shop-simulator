@@ -1,0 +1,5 @@
+# The four kinds of ceiling lights.
+start seed=9 days=6 ticks=300 ; wait 0.5 ; level 8 ; cash 50000 ; hide hud ; at 3.4 -1.0 ; look -1.5 1.1 -8 ; wait 0.3 ; shot neutral
+do SetFinish s=light:warm ; wait 0.8 ; shot warm
+do SetFinish s=light:cool ; wait 0.8 ; shot cool
+do SetFinish s=light:led ; wait 0.8 ; shot led

@@ -1,0 +1,8 @@
+# A gaming evening: the shop from the door, along the shelves, and from the street; by day light and in the dark.
+start seed=11 days=12 ticks=2500; wait 0.5; hide hud
+evening; hour 17.6; wait 4
+at 0.5 -1.0 20 -6; wait 1.2; shot e0
+at -3.5 -6.4 205 -4; wait 1.2; shot e1
+hour 19.4; sky 21.5; wait 3
+at 0.5 -1.0 20 -6; wait 1.2; shot e2
+at -1.5 5.5 0 2; wait 2; shot e3

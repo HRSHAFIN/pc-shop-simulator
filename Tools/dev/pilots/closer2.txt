@@ -1,0 +1,7 @@
+start seed=5 days=1 ticks=600 ; wait 0.5
+closer motherboard-varnholt-z9 ; shot d1 ; close
+closer ram-nyvane-32g ; shot d2 ; close
+closer laptop-lumeric-l5 ; shot d3 ; close
+closer headset-sondry-h5 ; shot d4 ; close
+closer cpu-orrin-a8 ; shot d5 ; close
+closer mobile-nyvane-8 ; shot d6 ; close

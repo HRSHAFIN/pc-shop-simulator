@@ -1,0 +1,7 @@
+# Controller: walking, prompts, shelves, the shop computer.
+start seed=5 days=6 ticks=300 ; wait 0.6 ; at -1.2 -4.2 90 -12 ; pad Guide ; wait 0.4 ; shot pad_walk
+stick L 0 -1 0.6 ; wait 0.2 ; stick R 0.9 0.1 0.5 ; wait 0.3 ; shot pad_walk2
+pad Up ; wait 0.7 ; shot pad_computer
+pad RB ; wait 0.4 ; pad Right ; wait 0.2 ; shot pad_products
+pad Down ; wait 0.15 ; pad Down ; wait 0.15 ; pad Down 0.9 ; wait 0.3 ; shot pad_products2
+pad B ; wait 0.4 ; pad Start ; wait 0.5 ; shot pad_pause

@@ -1,0 +1,5 @@
+load res://Data/showcase.json ; wait 1 ; hide hud ; hide people
+at -4.6 -7.2 ; look -5.075 1.6 -7.7 ; wait 1 ; shot k0
+at -4.75 -7.45 ; look -5.075 1.75 -7.7 ; wait 1 ; shot k1
+at -4.5 -7.2 ; look -5.075 0 -7.4 ; wait 1 ; shot k2
+at -4.5 -8.0 ; look -5.0 2.0 -8.5 ; wait 1 ; shot k3

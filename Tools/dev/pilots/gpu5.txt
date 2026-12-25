@@ -1,0 +1,10 @@
+# What the shadows of the sun cost: in the shop and on the street, with the edges as they are, with fewer samples, and with the wide edges of before.
+load res://Data/showcase.json ; wait 1 ; hide hud ; preset High ; sky 12 ; weather sun ; at -1.0 -1.2 40 -8 ; speed 0
+say shop_now ; wait 3
+say shop_wide ; sun 3 0.55 1 ; wait 3
+sun 4 0 1.5 ; at 3.0 9.5 -40 4
+say street_now ; wait 3
+say street_medium ; sun 3 0 1.5 ; wait 3
+say street_wide ; sun 3 0.55 1 ; wait 3
+sun 4 0 1.5
+say street_again ; wait 3 ; quit

@@ -1,0 +1,6 @@
+# The driver collects parcels from the packing table and leaves with them.
+start seed=9 days=14 ticks=700 ; wait 0.6 ; level 6 ; cash 20000
+hire driver ; local 3 ; wait 0.3
+until driver ; at -0.6 -9.6 ; follow driver 2.2 0.4 ; wait 0.2 ; shot v1
+wait 1.6 ; follow driver 2.2 0.8 ; shot v2
+until street ; follow driver 2.6 0.5 ; wait 0.1 ; shot v3

@@ -1,0 +1,11 @@
+load res://Data/showcase.json ; wait 1 ; hide hud ; at -1.0 -1.2 40 -8 ; speed 0
+say low_in ; preset Low ; wait 3 ; shot low_in 2
+say medium_in ; preset Medium ; wait 3 ; shot medium_in 2
+say high_in ; preset High ; wait 3 ; shot high_in 2
+say ultra_in ; preset Ultra ; wait 3 ; shot ultra_in 2
+at -4 8.4 0 0
+say low_out ; preset Low ; wait 3 ; shot low_out 2
+say medium_out ; preset Medium ; wait 3 ; shot medium_out 2
+say high_out ; preset High ; wait 3 ; shot high_out 2
+say ultra_out ; preset Ultra ; wait 3 ; shot ultra_out 2
+quit

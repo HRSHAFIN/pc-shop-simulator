@@ -1,0 +1,15 @@
+# The end of a day and the next morning.
+start seed=5 days=4 ticks=3000 ; wait 0.4
+hour 19.9 ; close ; at 1.6 -5.2 ; look 1.2 1.5 2 ; wait 1.6
+shot t1_evening
+until night ; wait 0.6
+at 4.0 -1.4 ; look 4.97 2.0 -2.0 ; wait 0.6
+shot t2_clock
+at 1.8 -2.4 ; look 2.66 1.4 -0.12 ; wait 0.6
+shot t3_sign
+tap use ; wait 0.9
+shot t4_endday
+ui End the day ; wait 1.6
+shot t5_summary
+close ; wait 0.5 ; at 1.6 -5.2 ; look 1.2 1.5 2 ; wait 1.6
+shot t6_morning

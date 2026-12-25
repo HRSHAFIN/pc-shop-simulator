@@ -1,0 +1,8 @@
+# Free play with house rules, a new game with its rules, and somebody who sells a used part.
+start seed=7 mode=sandbox days=3 ticks=2000 ; wait 0.6
+at 3.2 -10.9 ; look 4.6 1.0 -11.6
+page Shop ; shot r1 10
+close ; seller ; service sell ; mode service ; wait 1.2 ; shot r2 10
+ui Test it ; wait 0.4 ; shot r3 10
+mode off ; used gpu-orrin-s5 2 ; at 0.5 -3 ; wait 0.8 ; shot r4 10
+menu ; wait 1 ; ui New game ; wait 0.6 ; shot r5 10

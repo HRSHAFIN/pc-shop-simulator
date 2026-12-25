@@ -1,0 +1,8 @@
+# In the shop itself: look at a box on the shelf, take it, look at it in the hands, turn it with a controller
+start seed=5 days=3 ticks=300 ; wait 0.5
+tap drop ; wait 0.6 ; at -3.0 -4.4 ; look -4.8 0.55 -4.4 ; wait 0.5
+aim ; shot g1
+tap rotate ; wait 0.9 ; shot g2 ; key R ; wait 0.9 ; shot g3 ; key Escape ; wait 0.4
+tap take ; wait 0.5 ; shot g4
+pad X ; wait 0.9 ; stick R 1 0.2 0.8 ; wait 0.5 ; shot g5 ; pad RT 0.5 ; wait 0.4 ; shot g6 ; pad B ; wait 0.4 ; shot g7
+page Products ; wait 0.4 ; shot g8

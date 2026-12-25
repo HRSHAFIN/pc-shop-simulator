@@ -1,0 +1,9 @@
+# The big shop of the main menu as a real game: speed and looks.
+load res://Data/showcase.json ; wait 2 ; list
+at -1.0 -1.2 40 -8 ; wait 2 ; shot b0
+meter 3 ; wait 14 ; meter
+at -5.6 -1.6 60 -6 ; wait 2 ; shot b1
+at 1.2 -7.6 150 -6 ; wait 2 ; shot b2
+at -8 -4.0 0 -8 ; wait 2 ; shot b3
+at -4 8.4 0 0 ; wait 2 ; shot b4
+at -2.6 -10.6 0 -10 ; wait 2 ; shot b5

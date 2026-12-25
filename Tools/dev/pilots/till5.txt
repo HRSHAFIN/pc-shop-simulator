@@ -1,0 +1,6 @@
+# The counter from the other side: the card reader asks, approves; the receipt comes out.
+start seed=5 days=1 ticks=60 ; wait 0.5
+do OpenShop
+until paycard ; at 2.35 -4.55 ; look 3.35 1.02 -4.72 ; wait 0.9 ; shot c1_ask
+do TakePayment a=101 ; wait 0.5 ; shot c2_ok
+at 2.6 -5.9 ; look 3.45 1.05 -5.35 ; wait 1.0 ; shot c3_printer

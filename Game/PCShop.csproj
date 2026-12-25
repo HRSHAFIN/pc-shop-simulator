@@ -1,0 +1,20 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>PCShop</RootNamespace>
+    <AssemblyName>PCShop</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <!-- The finished game: compiled ahead of time, so that nothing stutters when it is used for the first time. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'ExportRelease'">
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Sim/PCShop.Sim.csproj" />
+  </ItemGroup>
+</Project>

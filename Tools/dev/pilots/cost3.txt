@@ -1,0 +1,8 @@
+# What the street costs, busy shop, one run at a time.
+start seed=5 days=9 ticks=2400 ; wait 0.3
+weather sun ; sky 15 ; wait 1.5
+at 3.4 -7.6 ; look -1.8 0.9 0 ; wait 0.5 ; shot c1_inside 60
+at -9.5 9.8 ; look 4 1.0 3.5 ; wait 0.5 ; shot c2_street 60
+at 20 11 ; look -10 3 5 ; wait 0.5 ; shot c3_wide 60
+weather rain ; wait 6 ; at 5.0 5.2 ; look 14 1.6 12 ; wait 0.3 ; shot c4_rain 60
+sky 21 ; wait 1 ; at -2.0 3.4 ; look 3.0 2.2 14 ; wait 0.4 ; shot c5_night_rain 60

@@ -1,0 +1,2822 @@
+[
+{
+"Name": "AlarmBell",
+"File": "Building/AlarmBell",
+"Triangles": 1212,
+"SizeCm": [
+15.2,
+15.2,
+8.1
+]
+},
+{
+"Name": "BenchChart",
+"File": "Building/BenchChart",
+"Triangles": 46,
+"SizeCm": [
+62.0,
+86.8,
+0.3
+]
+},
+{
+"Name": "CallPoint",
+"File": "Building/CallPoint",
+"Triangles": 190,
+"SizeCm": [
+9.2,
+9.2,
+4.0
+]
+},
+{
+"Name": "CeilingSpeaker",
+"File": "Building/CeilingSpeaker",
+"Triangles": 1480,
+"SizeCm": [
+21.6,
+1.4,
+21.6
+]
+},
+{
+"Name": "DoorLeaf",
+"File": "Building/DoorLeaf",
+"Triangles": 456,
+"SizeCm": [
+92.0,
+229.5,
+4.5
+]
+},
+{
+"Name": "DoorLeafGlass",
+"File": "Building/DoorLeafGlass",
+"Triangles": 12,
+"SizeCm": [
+83.0,
+215.0,
+1.2
+]
+},
+{
+"Name": "ExitSign",
+"File": "Building/ExitSign",
+"Triangles": 110,
+"SizeCm": [
+34.0,
+18.0,
+3.1
+]
+},
+{
+"Name": "ExitSignHung",
+"File": "Building/ExitSignHung",
+"Triangles": 768,
+"SizeCm": [
+40.0,
+32.7,
+3.4
+]
+},
+{
+"Name": "Extinguisher",
+"File": "Building/Extinguisher",
+"Triangles": 4124,
+"SizeCm": [
+19.1,
+57.8,
+20.0
+]
+},
+{
+"Name": "FirstAid",
+"File": "Building/FirstAid",
+"Triangles": 498,
+"SizeCm": [
+30.0,
+36.0,
+12.2
+]
+},
+{
+"Name": "FuseBox",
+"File": "Building/FuseBox",
+"Triangles": 1944,
+"SizeCm": [
+44.0,
+181.0,
+13.7
+]
+},
+{
+"Name": "Hook",
+"File": "Building/Hook",
+"Triangles": 216,
+"SizeCm": [
+13.0,
+22.0,
+1.4
+]
+},
+{
+"Name": "Keypad",
+"File": "Building/Keypad",
+"Triangles": 190,
+"SizeCm": [
+11.2,
+12.2,
+2.2
+]
+},
+{
+"Name": "LightSwitch",
+"File": "Building/LightSwitch",
+"Triangles": 428,
+"SizeCm": [
+8.4,
+8.4,
+1.6
+]
+},
+{
+"Name": "LightSwitchBack",
+"File": "Building/LightSwitchBack",
+"Triangles": 472,
+"SizeCm": [
+8.4,
+192.4,
+1.6
+]
+},
+{
+"Name": "NoticeBoard",
+"File": "Building/NoticeBoard",
+"Triangles": 478,
+"SizeCm": [
+101.2,
+65.2,
+2.2
+]
+},
+{
+"Name": "PackingGuide",
+"File": "Building/PackingGuide",
+"Triangles": 46,
+"SizeCm": [
+86.0,
+51.6,
+0.3
+]
+},
+{
+"Name": "SignCamera",
+"File": "Building/SignCamera",
+"Triangles": 46,
+"SizeCm": [
+28.0,
+14.0,
+0.3
+]
+},
+{
+"Name": "SignExtinguisher",
+"File": "Building/SignExtinguisher",
+"Triangles": 46,
+"SizeCm": [
+20.0,
+20.0,
+0.3
+]
+},
+{
+"Name": "SignStaff",
+"File": "Building/SignStaff",
+"Triangles": 46,
+"SizeCm": [
+60.0,
+15.0,
+0.3
+]
+},
+{
+"Name": "SmokeDetector",
+"File": "Building/SmokeDetector",
+"Triangles": 1476,
+"SizeCm": [
+11.2,
+4.4,
+11.2
+]
+},
+{
+"Name": "Socket",
+"File": "Building/Socket",
+"Triangles": 368,
+"SizeCm": [
+15.2,
+8.2,
+1.0
+]
+},
+{
+"Name": "StaticPoster",
+"File": "Building/StaticPoster",
+"Triangles": 46,
+"SizeCm": [
+34.0,
+51.0,
+0.3
+]
+},
+{
+"Name": "TrimGlass_1",
+"File": "Building/TrimGlass_1",
+"Triangles": 48,
+"SizeCm": [
+978.0,
+258.0,
+858.6
+]
+},
+{
+"Name": "TrimGlass_2",
+"File": "Building/TrimGlass_2",
+"Triangles": 60,
+"SizeCm": [
+1778.0,
+258.0,
+858.6
+]
+},
+{
+"Name": "TrimGlass_3",
+"File": "Building/TrimGlass_3",
+"Triangles": 60,
+"SizeCm": [
+1778.0,
+258.0,
+858.6
+]
+},
+{
+"Name": "Trim_1",
+"File": "Building/Trim_1",
+"Triangles": 6024,
+"SizeCm": [
+1004.0,
+300.0,
+1365.0
+]
+},
+{
+"Name": "Trim_2",
+"File": "Building/Trim_2",
+"Triangles": 8760,
+"SizeCm": [
+1804.0,
+300.0,
+1365.0
+]
+},
+{
+"Name": "Trim_3",
+"File": "Building/Trim_3",
+"Triangles": 10200,
+"SizeCm": [
+1804.0,
+300.0,
+1365.0
+]
+},
+{
+"Name": "Vent",
+"File": "Building/Vent",
+"Triangles": 936,
+"SizeCm": [
+59.4,
+2.6,
+59.4
+]
+},
+{
+"Name": "ArmChair",
+"File": "Decor/ArmChair",
+"Triangles": 7000,
+"SizeCm": [
+82.0,
+102.3,
+98.7
+]
+},
+{
+"Name": "Camera",
+"File": "Decor/Camera",
+"Triangles": 6121,
+"SizeCm": [
+12.0,
+17.7,
+33.5
+]
+},
+{
+"Name": "Clock",
+"File": "Decor/Clock",
+"Triangles": 3380,
+"SizeCm": [
+32.0,
+32.0,
+4.7
+]
+},
+{
+"Name": "CoffeeTable",
+"File": "Decor/CoffeeTable",
+"Triangles": 3500,
+"SizeCm": [
+120.2,
+39.0,
+60.0
+]
+},
+{
+"Name": "Plant",
+"File": "Decor/Plant",
+"Triangles": 26054,
+"SizeCm": [
+52.1,
+120.2,
+56.1
+]
+},
+{
+"Name": "PlantTall",
+"File": "Decor/PlantTall",
+"Triangles": 18128,
+"SizeCm": [
+69.6,
+177.6,
+69.8
+]
+},
+{
+"Name": "Sofa",
+"File": "Decor/Sofa",
+"Triangles": 10348,
+"SizeCm": [
+182.6,
+77.9,
+80.6
+]
+},
+{
+"Name": "BulkShelf",
+"File": "Furniture/BulkShelf",
+"Triangles": 2580,
+"SizeCm": [
+120.4,
+219.7,
+59.8
+]
+},
+{
+"Name": "CardScreen",
+"File": "Furniture/CardScreen",
+"Triangles": 2,
+"SizeCm": [
+6.0,
+4.2,
+0.0
+]
+},
+{
+"Name": "CardTerminal",
+"File": "Furniture/CardTerminal",
+"Triangles": 824,
+"SizeCm": [
+8.2,
+7.3,
+17.1
+]
+},
+{
+"Name": "CashDrawer",
+"File": "Furniture/CashDrawer",
+"Triangles": 108,
+"SizeCm": [
+41.0,
+10.0,
+42.0
+]
+},
+{
+"Name": "CashTray",
+"File": "Furniture/CashTray",
+"Triangles": 2612,
+"SizeCm": [
+40.0,
+8.5,
+41.7
+]
+},
+{
+"Name": "ChairStand",
+"File": "Furniture/ChairStand",
+"Triangles": 10984,
+"SizeCm": [
+93.2,
+107.3,
+88.8
+]
+},
+{
+"Name": "Counter",
+"File": "Furniture/Counter",
+"Triangles": 6392,
+"SizeCm": [
+220.0,
+102.4,
+75.0
+]
+},
+{
+"Name": "DemoStation",
+"File": "Furniture/DemoStation",
+"Triangles": 28405,
+"SizeCm": [
+140.0,
+120.8,
+139.1
+]
+},
+{
+"Name": "DisplayTable",
+"File": "Furniture/DisplayTable",
+"Triangles": 1592,
+"SizeCm": [
+160.0,
+90.3,
+80.0
+]
+},
+{
+"Name": "GlassCabinet",
+"File": "Furniture/GlassCabinet",
+"Triangles": 1364,
+"SizeCm": [
+90.0,
+198.0,
+47.4
+]
+},
+{
+"Name": "Gondola",
+"File": "Furniture/Gondola",
+"Triangles": 3168,
+"SizeCm": [
+121.2,
+142.2,
+93.8
+]
+},
+{
+"Name": "JobShelf",
+"File": "Furniture/JobShelf",
+"Triangles": 1344,
+"SizeCm": [
+120.0,
+200.0,
+55.8
+]
+},
+{
+"Name": "NeonSign",
+"File": "Furniture/NeonSign",
+"Triangles": 6676,
+"SizeCm": [
+120.0,
+50.0,
+2.7
+]
+},
+{
+"Name": "OfficeDesk",
+"File": "Furniture/OfficeDesk",
+"Triangles": 1620,
+"SizeCm": [
+140.0,
+74.0,
+70.0
+]
+},
+{
+"Name": "PackingTable",
+"File": "Furniture/PackingTable",
+"Triangles": 4596,
+"SizeCm": [
+180.0,
+178.0,
+80.0
+]
+},
+{
+"Name": "Poster",
+"File": "Furniture/Poster",
+"Triangles": 446,
+"SizeCm": [
+70.0,
+100.0,
+4.0
+]
+},
+{
+"Name": "Rug",
+"File": "Furniture/Rug",
+"Triangles": 216,
+"SizeCm": [
+200.0,
+1.1,
+140.0
+]
+},
+{
+"Name": "Scanner",
+"File": "Furniture/Scanner",
+"Triangles": 1100,
+"SizeCm": [
+9.0,
+14.9,
+14.3
+]
+},
+{
+"Name": "ServiceCounter",
+"File": "Furniture/ServiceCounter",
+"Triangles": 5096,
+"SizeCm": [
+160.0,
+102.4,
+75.0
+]
+},
+{
+"Name": "StockRack",
+"File": "Furniture/StockRack",
+"Triangles": 2820,
+"SizeCm": [
+150.0,
+210.0,
+60.6
+]
+},
+{
+"Name": "TableScanner",
+"File": "Furniture/TableScanner",
+"Triangles": 4032,
+"SizeCm": [
+19.3,
+19.7,
+15.2
+]
+},
+{
+"Name": "Till",
+"File": "Furniture/Till",
+"Triangles": 620,
+"SizeCm": [
+39.0,
+37.4,
+18.0
+]
+},
+{
+"Name": "TillScreen",
+"File": "Furniture/TillScreen",
+"Triangles": 2,
+"SizeCm": [
+34.5,
+21.5,
+0.0
+]
+},
+{
+"Name": "WallScreen",
+"File": "Furniture/WallScreen",
+"Triangles": 218,
+"SizeCm": [
+130.0,
+75.0,
+6.1
+]
+},
+{
+"Name": "WallShelf",
+"File": "Furniture/WallShelf",
+"Triangles": 2520,
+"SizeCm": [
+121.2,
+220.0,
+50.2
+]
+},
+{
+"Name": "WaterCooler",
+"File": "Furniture/WaterCooler",
+"Triangles": 4136,
+"SizeCm": [
+34.7,
+125.1,
+37.0
+]
+},
+{
+"Name": "Workbench",
+"File": "Furniture/Workbench",
+"Triangles": 10028,
+"SizeCm": [
+180.0,
+203.0,
+80.8
+]
+},
+{
+"Name": "accessory-oakline-air",
+"File": "Products/accessory-oakline-air",
+"Triangles": 7908,
+"SizeCm": [
+6.2,
+21.1,
+14.8
+]
+},
+{
+"Name": "accessory-oakline-ext",
+"File": "Products/accessory-oakline-ext",
+"Triangles": 3120,
+"SizeCm": [
+8.7,
+1.0,
+13.7
+]
+},
+{
+"Name": "accessory-oakline-stick",
+"File": "Products/accessory-oakline-stick",
+"Triangles": 2448,
+"SizeCm": [
+1.9,
+0.8,
+6.8
+]
+},
+{
+"Name": "accessory-oakline-tools",
+"File": "Products/accessory-oakline-tools",
+"Triangles": 6312,
+"SizeCm": [
+16.5,
+11.7,
+12.1
+]
+},
+{
+"Name": "adapter-oakline-hub",
+"File": "Products/adapter-oakline-hub",
+"Triangles": 2508,
+"SizeCm": [
+17.6,
+1.2,
+8.2
+]
+},
+{
+"Name": "cable-oakline-dp",
+"File": "Products/cable-oakline-dp",
+"Triangles": 9328,
+"SizeCm": [
+12.0,
+2.9,
+19.6
+]
+},
+{
+"Name": "cable-oakline-eth",
+"File": "Products/cable-oakline-eth",
+"Triangles": 9304,
+"SizeCm": [
+12.0,
+2.9,
+19.1
+]
+},
+{
+"Name": "cable-oakline-hdmi",
+"File": "Products/cable-oakline-hdmi",
+"Triangles": 9328,
+"SizeCm": [
+12.0,
+2.9,
+19.5
+]
+},
+{
+"Name": "cable-oakline-usbc",
+"File": "Products/cable-oakline-usbc",
+"Triangles": 9328,
+"SizeCm": [
+11.9,
+2.9,
+18.8
+]
+},
+{
+"Name": "case-pellory-flow",
+"File": "Products/case-pellory-flow",
+"Triangles": 10160,
+"SizeCm": [
+44.2,
+46.2,
+22.0
+]
+},
+{
+"Name": "case-pellory-flow_panel",
+"File": "Products/case-pellory-flow_panel",
+"Triangles": 1012,
+"SizeCm": [
+42.8,
+44.0,
+0.7
+]
+},
+{
+"Name": "case-pellory-floww",
+"File": "Products/case-pellory-floww",
+"Triangles": 10160,
+"SizeCm": [
+44.2,
+46.2,
+22.0
+]
+},
+{
+"Name": "case-pellory-floww_panel",
+"File": "Products/case-pellory-floww_panel",
+"Triangles": 1012,
+"SizeCm": [
+42.8,
+44.0,
+0.7
+]
+},
+{
+"Name": "case-pellory-monolith",
+"File": "Products/case-pellory-monolith",
+"Triangles": 12428,
+"SizeCm": [
+48.3,
+50.2,
+24.0
+]
+},
+{
+"Name": "case-pellory-monolith_panel",
+"File": "Products/case-pellory-monolith_panel",
+"Triangles": 988,
+"SizeCm": [
+45.0,
+48.2,
+0.7
+]
+},
+{
+"Name": "case-pellory-one",
+"File": "Products/case-pellory-one",
+"Triangles": 9004,
+"SizeCm": [
+38.3,
+40.2,
+21.0
+]
+},
+{
+"Name": "case-pellory-one_panel",
+"File": "Products/case-pellory-one_panel",
+"Triangles": 1020,
+"SizeCm": [
+35.8,
+38.2,
+0.8
+]
+},
+{
+"Name": "case-pellory-view",
+"File": "Products/case-pellory-view",
+"Triangles": 10180,
+"SizeCm": [
+45.2,
+45.2,
+27.0
+]
+},
+{
+"Name": "case-pellory-view_panel",
+"File": "Products/case-pellory-view_panel",
+"Triangles": 1012,
+"SizeCm": [
+44.5,
+43.0,
+0.7
+]
+},
+{
+"Name": "case-pellory-vieww",
+"File": "Products/case-pellory-vieww",
+"Triangles": 10180,
+"SizeCm": [
+45.2,
+45.2,
+27.0
+]
+},
+{
+"Name": "case-pellory-vieww_panel",
+"File": "Products/case-pellory-vieww_panel",
+"Triangles": 1012,
+"SizeCm": [
+44.5,
+43.0,
+0.7
+]
+},
+{
+"Name": "chair-pellory-p1",
+"File": "Products/chair-pellory-p1",
+"Triangles": 24516,
+"SizeCm": [
+67.8,
+112.9,
+70.7
+]
+},
+{
+"Name": "chair-pellory-p5",
+"File": "Products/chair-pellory-p5",
+"Triangles": 34880,
+"SizeCm": [
+70.0,
+131.2,
+76.6
+]
+},
+{
+"Name": "chair-pellory-p9",
+"File": "Products/chair-pellory-p9",
+"Triangles": 39428,
+"SizeCm": [
+74.3,
+136.1,
+77.8
+]
+},
+{
+"Name": "controller-quillon-c1",
+"File": "Products/controller-quillon-c1",
+"Triangles": 9816,
+"SizeCm": [
+16.3,
+5.8,
+11.5
+]
+},
+{
+"Name": "controller-quillon-c2",
+"File": "Products/controller-quillon-c2",
+"Triangles": 10832,
+"SizeCm": [
+16.3,
+5.8,
+11.5
+]
+},
+{
+"Name": "cooler-frostholm-l24",
+"File": "Products/cooler-frostholm-l24",
+"Triangles": 10012,
+"SizeCm": [
+8.6,
+9.2,
+4.6
+]
+},
+{
+"Name": "cooler-frostholm-l24_rad",
+"File": "Products/cooler-frostholm-l24_rad",
+"Triangles": 17692,
+"SizeCm": [
+28.5,
+5.3,
+12.2
+]
+},
+{
+"Name": "cooler-frostholm-l36",
+"File": "Products/cooler-frostholm-l36",
+"Triangles": 10132,
+"SizeCm": [
+8.6,
+9.2,
+4.6
+]
+},
+{
+"Name": "cooler-frostholm-l36_rad",
+"File": "Products/cooler-frostholm-l36_rad",
+"Triangles": 26016,
+"SizeCm": [
+40.5,
+5.3,
+12.2
+]
+},
+{
+"Name": "cooler-frostholm-low",
+"File": "Products/cooler-frostholm-low",
+"Triangles": 9396,
+"SizeCm": [
+10.4,
+9.8,
+6.7
+]
+},
+{
+"Name": "cooler-frostholm-t1",
+"File": "Products/cooler-frostholm-t1",
+"Triangles": 13196,
+"SizeCm": [
+9.5,
+12.4,
+15.4
+]
+},
+{
+"Name": "cooler-frostholm-t2",
+"File": "Products/cooler-frostholm-t2",
+"Triangles": 25488,
+"SizeCm": [
+15.2,
+12.4,
+16.0
+]
+},
+{
+"Name": "cpu-corvane-c10",
+"File": "Products/cpu-corvane-c10",
+"Triangles": 6720,
+"SizeCm": [
+3.8,
+4.5,
+0.4
+]
+},
+{
+"Name": "cpu-corvane-c2",
+"File": "Products/cpu-corvane-c2",
+"Triangles": 7328,
+"SizeCm": [
+3.8,
+4.5,
+0.4
+]
+},
+{
+"Name": "cpu-corvane-c3",
+"File": "Products/cpu-corvane-c3",
+"Triangles": 6776,
+"SizeCm": [
+3.8,
+4.5,
+0.4
+]
+},
+{
+"Name": "cpu-corvane-c5",
+"File": "Products/cpu-corvane-c5",
+"Triangles": 6800,
+"SizeCm": [
+3.8,
+4.5,
+0.4
+]
+},
+{
+"Name": "cpu-corvane-c5p",
+"File": "Products/cpu-corvane-c5p",
+"Triangles": 7892,
+"SizeCm": [
+3.8,
+4.5,
+0.4
+]
+},
+{
+"Name": "cpu-corvane-c7",
+"File": "Products/cpu-corvane-c7",
+"Triangles": 6540,
+"SizeCm": [
+3.8,
+4.5,
+0.4
+]
+},
+{
+"Name": "cpu-corvane-c9",
+"File": "Products/cpu-corvane-c9",
+"Triangles": 6776,
+"SizeCm": [
+3.8,
+4.5,
+0.4
+]
+},
+{
+"Name": "cpu-orrin-a10",
+"File": "Products/cpu-orrin-a10",
+"Triangles": 4900,
+"SizeCm": [
+4.0,
+4.0,
+0.4
+]
+},
+{
+"Name": "cpu-orrin-a4",
+"File": "Products/cpu-orrin-a4",
+"Triangles": 4644,
+"SizeCm": [
+4.0,
+4.0,
+0.4
+]
+},
+{
+"Name": "cpu-orrin-a6",
+"File": "Products/cpu-orrin-a6",
+"Triangles": 4732,
+"SizeCm": [
+4.0,
+4.0,
+0.4
+]
+},
+{
+"Name": "cpu-orrin-a8",
+"File": "Products/cpu-orrin-a8",
+"Triangles": 5016,
+"SizeCm": [
+4.0,
+4.0,
+0.4
+]
+},
+{
+"Name": "cpu-orrin-a9",
+"File": "Products/cpu-orrin-a9",
+"Triangles": 4956,
+"SizeCm": [
+4.0,
+4.0,
+0.4
+]
+},
+{
+"Name": "desktop-pellory-d1",
+"File": "Products/desktop-pellory-d1",
+"Triangles": 5380,
+"SizeCm": [
+16.6,
+36.3,
+36.3
+]
+},
+{
+"Name": "fan-frostholm-f1",
+"File": "Products/fan-frostholm-f1",
+"Triangles": 6684,
+"SizeCm": [
+2.5,
+12.2,
+12.2
+]
+},
+{
+"Name": "fan-frostholm-f3",
+"File": "Products/fan-frostholm-f3",
+"Triangles": 7964,
+"SizeCm": [
+2.5,
+12.2,
+12.2
+]
+},
+{
+"Name": "gpu-orrin-s3",
+"File": "Products/gpu-orrin-s3",
+"Triangles": 15252,
+"SizeCm": [
+17.3,
+4.0,
+12.5
+]
+},
+{
+"Name": "gpu-orrin-s5",
+"File": "Products/gpu-orrin-s5",
+"Triangles": 23512,
+"SizeCm": [
+24.3,
+4.0,
+13.1
+]
+},
+{
+"Name": "gpu-orrin-s6",
+"File": "Products/gpu-orrin-s6",
+"Triangles": 25820,
+"SizeCm": [
+24.8,
+4.1,
+13.1
+]
+},
+{
+"Name": "gpu-orrin-s7",
+"File": "Products/gpu-orrin-s7",
+"Triangles": 36136,
+"SizeCm": [
+28.3,
+4.0,
+13.1
+]
+},
+{
+"Name": "gpu-orrin-s8",
+"File": "Products/gpu-orrin-s8",
+"Triangles": 41052,
+"SizeCm": [
+29.3,
+4.1,
+13.1
+]
+},
+{
+"Name": "gpu-orrin-s9",
+"File": "Products/gpu-orrin-s9",
+"Triangles": 37604,
+"SizeCm": [
+32.3,
+6.0,
+14.3
+]
+},
+{
+"Name": "gpu-tesselax-tx160",
+"File": "Products/gpu-tesselax-tx160",
+"Triangles": 26472,
+"SizeCm": [
+25.3,
+4.1,
+13.1
+]
+},
+{
+"Name": "gpu-tesselax-tx180",
+"File": "Products/gpu-tesselax-tx180",
+"Triangles": 40492,
+"SizeCm": [
+31.3,
+6.1,
+14.3
+]
+},
+{
+"Name": "gpu-tesselax-tx190",
+"File": "Products/gpu-tesselax-tx190",
+"Triangles": 40640,
+"SizeCm": [
+34.3,
+6.1,
+14.3
+]
+},
+{
+"Name": "gpu-tesselax-tx50",
+"File": "Products/gpu-tesselax-tx50",
+"Triangles": 23836,
+"SizeCm": [
+20.8,
+4.0,
+13.1
+]
+},
+{
+"Name": "gpu-tesselax-tx60",
+"File": "Products/gpu-tesselax-tx60",
+"Triangles": 23984,
+"SizeCm": [
+24.8,
+4.0,
+13.1
+]
+},
+{
+"Name": "gpu-tesselax-tx70",
+"File": "Products/gpu-tesselax-tx70",
+"Triangles": 35960,
+"SizeCm": [
+30.7,
+6.0,
+14.3
+]
+},
+{
+"Name": "gpu-tesselax-tx80",
+"File": "Products/gpu-tesselax-tx80",
+"Triangles": 36692,
+"SizeCm": [
+30.7,
+6.0,
+14.3
+]
+},
+{
+"Name": "gpu-tesselax-tx90",
+"File": "Products/gpu-tesselax-tx90",
+"Triangles": 36840,
+"SizeCm": [
+33.9,
+6.0,
+14.3
+]
+},
+{
+"Name": "hdd-brackwell-h2",
+"File": "Products/hdd-brackwell-h2",
+"Triangles": 12368,
+"SizeCm": [
+10.2,
+2.7,
+14.8
+]
+},
+{
+"Name": "hdd-brackwell-h8",
+"File": "Products/hdd-brackwell-h8",
+"Triangles": 12548,
+"SizeCm": [
+10.2,
+2.7,
+14.8
+]
+},
+{
+"Name": "headset-sondry-h1",
+"File": "Products/headset-sondry-h1",
+"Triangles": 14140,
+"SizeCm": [
+18.5,
+17.2,
+20.5
+]
+},
+{
+"Name": "headset-sondry-h5",
+"File": "Products/headset-sondry-h5",
+"Triangles": 14376,
+"SizeCm": [
+18.5,
+19.0,
+20.5
+]
+},
+{
+"Name": "headset-sondry-h7",
+"File": "Products/headset-sondry-h7",
+"Triangles": 13992,
+"SizeCm": [
+18.5,
+18.4,
+16.1
+]
+},
+{
+"Name": "headset-sondry-h9",
+"File": "Products/headset-sondry-h9",
+"Triangles": 13184,
+"SizeCm": [
+18.5,
+16.9,
+9.1
+]
+},
+{
+"Name": "keyboard-quillon-k1",
+"File": "Products/keyboard-quillon-k1",
+"Triangles": 3576,
+"SizeCm": [
+45.3,
+2.7,
+18.9
+]
+},
+{
+"Name": "keyboard-quillon-k5",
+"File": "Products/keyboard-quillon-k5",
+"Triangles": 3588,
+"SizeCm": [
+45.3,
+3.8,
+19.0
+]
+},
+{
+"Name": "keyboard-quillon-k7",
+"File": "Products/keyboard-quillon-k7",
+"Triangles": 3078,
+"SizeCm": [
+37.2,
+3.8,
+19.0
+]
+},
+{
+"Name": "keyboard-quillon-k8",
+"File": "Products/keyboard-quillon-k8",
+"Triangles": 3078,
+"SizeCm": [
+37.2,
+3.8,
+19.0
+]
+},
+{
+"Name": "keyboard-quillon-k9",
+"File": "Products/keyboard-quillon-k9",
+"Triangles": 2208,
+"SizeCm": [
+33.7,
+4.6,
+12.8
+]
+},
+{
+"Name": "laptop-lumeric-l1",
+"File": "Products/laptop-lumeric-l1",
+"Triangles": 3324,
+"SizeCm": [
+32.2,
+21.1,
+28.1
+]
+},
+{
+"Name": "laptop-lumeric-l1_deck",
+"File": "Products/laptop-lumeric-l1_deck",
+"Triangles": 2052,
+"SizeCm": [
+32.1,
+1.3,
+21.8
+]
+},
+{
+"Name": "laptop-lumeric-l1_lid",
+"File": "Products/laptop-lumeric-l1_lid",
+"Triangles": 4296,
+"SizeCm": [
+32.0,
+0.7,
+21.1
+]
+},
+{
+"Name": "laptop-lumeric-l1_panel",
+"File": "Products/laptop-lumeric-l1_panel",
+"Triangles": 16884,
+"SizeCm": [
+31.7,
+21.4,
+0.5
+]
+},
+{
+"Name": "laptop-lumeric-l1_under",
+"File": "Products/laptop-lumeric-l1_under",
+"Triangles": 25824,
+"SizeCm": [
+32.0,
+21.5,
+1.5
+]
+},
+{
+"Name": "laptop-lumeric-l5",
+"File": "Products/laptop-lumeric-l5",
+"Triangles": 3324,
+"SizeCm": [
+34.3,
+22.4,
+29.9
+]
+},
+{
+"Name": "laptop-lumeric-l5_deck",
+"File": "Products/laptop-lumeric-l5_deck",
+"Triangles": 2052,
+"SizeCm": [
+34.2,
+1.3,
+23.1
+]
+},
+{
+"Name": "laptop-lumeric-l5_lid",
+"File": "Products/laptop-lumeric-l5_lid",
+"Triangles": 4296,
+"SizeCm": [
+34.1,
+0.7,
+22.4
+]
+},
+{
+"Name": "laptop-lumeric-l5_panel",
+"File": "Products/laptop-lumeric-l5_panel",
+"Triangles": 17928,
+"SizeCm": [
+33.8,
+22.7,
+0.5
+]
+},
+{
+"Name": "laptop-lumeric-l5_under",
+"File": "Products/laptop-lumeric-l5_under",
+"Triangles": 26788,
+"SizeCm": [
+34.1,
+22.9,
+1.5
+]
+},
+{
+"Name": "laptop-tesselax-l9",
+"File": "Products/laptop-tesselax-l9",
+"Triangles": 4064,
+"SizeCm": [
+36.5,
+24.3,
+31.6
+]
+},
+{
+"Name": "laptop-tesselax-l9_deck",
+"File": "Products/laptop-tesselax-l9_deck",
+"Triangles": 2184,
+"SizeCm": [
+36.4,
+1.9,
+24.5
+]
+},
+{
+"Name": "laptop-tesselax-l9_lid",
+"File": "Products/laptop-tesselax-l9_lid",
+"Triangles": 5512,
+"SizeCm": [
+36.3,
+0.7,
+23.8
+]
+},
+{
+"Name": "laptop-tesselax-l9_panel",
+"File": "Products/laptop-tesselax-l9_panel",
+"Triangles": 18292,
+"SizeCm": [
+36.0,
+24.1,
+0.5
+]
+},
+{
+"Name": "laptop-tesselax-l9_under",
+"File": "Products/laptop-tesselax-l9_under",
+"Triangles": 26056,
+"SizeCm": [
+36.3,
+24.2,
+2.2
+]
+},
+{
+"Name": "microphone-sondry-m1",
+"File": "Products/microphone-sondry-m1",
+"Triangles": 13740,
+"SizeCm": [
+11.1,
+19.5,
+11.1
+]
+},
+{
+"Name": "mobile-frostholm-slim",
+"File": "Products/mobile-frostholm-slim",
+"Triangles": 7860,
+"SizeCm": [
+13.8,
+6.7,
+1.0
+]
+},
+{
+"Name": "mobile-halden-cell",
+"File": "Products/mobile-halden-cell",
+"Triangles": 18216,
+"SizeCm": [
+23.6,
+7.2,
+0.7
+]
+},
+{
+"Name": "mobile-lumeric-pane",
+"File": "Products/mobile-lumeric-pane",
+"Triangles": 144,
+"SizeCm": [
+32.9,
+20.8,
+0.4
+]
+},
+{
+"Name": "mobile-nyvane-16",
+"File": "Products/mobile-nyvane-16",
+"Triangles": 7276,
+"SizeCm": [
+7.0,
+3.0,
+0.2
+]
+},
+{
+"Name": "mobile-nyvane-32",
+"File": "Products/mobile-nyvane-32",
+"Triangles": 7304,
+"SizeCm": [
+7.0,
+3.0,
+0.2
+]
+},
+{
+"Name": "mobile-nyvane-8",
+"File": "Products/mobile-nyvane-8",
+"Triangles": 7276,
+"SizeCm": [
+7.0,
+3.0,
+0.2
+]
+},
+{
+"Name": "mobile-quillon-deck",
+"File": "Products/mobile-quillon-deck",
+"Triangles": 914,
+"SizeCm": [
+30.5,
+10.8,
+0.3
+]
+},
+{
+"Name": "monitor-lumeric-24",
+"File": "Products/monitor-lumeric-24",
+"Triangles": 2646,
+"SizeCm": [
+54.5,
+43.1,
+17.6
+]
+},
+{
+"Name": "monitor-lumeric-24g",
+"File": "Products/monitor-lumeric-24g",
+"Triangles": 3830,
+"SizeCm": [
+54.5,
+43.1,
+26.1
+]
+},
+{
+"Name": "monitor-lumeric-27g",
+"File": "Products/monitor-lumeric-27g",
+"Triangles": 3830,
+"SizeCm": [
+61.2,
+46.8,
+26.1
+]
+},
+{
+"Name": "monitor-lumeric-27u",
+"File": "Products/monitor-lumeric-27u",
+"Triangles": 2842,
+"SizeCm": [
+61.2,
+46.8,
+17.9
+]
+},
+{
+"Name": "monitor-lumeric-32o",
+"File": "Products/monitor-lumeric-32o",
+"Triangles": 2842,
+"SizeCm": [
+72.3,
+55.0,
+17.9
+]
+},
+{
+"Name": "monitor-lumeric-34",
+"File": "Products/monitor-lumeric-34",
+"Triangles": 3876,
+"SizeCm": [
+80.3,
+49.2,
+26.1
+]
+},
+{
+"Name": "motherboard-halden-a1",
+"File": "Products/motherboard-halden-a1",
+"Triangles": 18068,
+"SizeCm": [
+24.9,
+24.5,
+3.3
+]
+},
+{
+"Name": "motherboard-halden-a5",
+"File": "Products/motherboard-halden-a5",
+"Triangles": 22620,
+"SizeCm": [
+25.4,
+30.5,
+4.4
+]
+},
+{
+"Name": "motherboard-halden-a9",
+"File": "Products/motherboard-halden-a9",
+"Triangles": 26684,
+"SizeCm": [
+25.4,
+30.5,
+4.7
+]
+},
+{
+"Name": "motherboard-halden-ai",
+"File": "Products/motherboard-halden-ai",
+"Triangles": 16412,
+"SizeCm": [
+18.0,
+17.5,
+4.4
+]
+},
+{
+"Name": "motherboard-varnholt-b1",
+"File": "Products/motherboard-varnholt-b1",
+"Triangles": 18880,
+"SizeCm": [
+24.9,
+24.5,
+3.3
+]
+},
+{
+"Name": "motherboard-varnholt-b5",
+"File": "Products/motherboard-varnholt-b5",
+"Triangles": 24160,
+"SizeCm": [
+25.4,
+30.5,
+4.4
+]
+},
+{
+"Name": "motherboard-varnholt-e4",
+"File": "Products/motherboard-varnholt-e4",
+"Triangles": 19044,
+"SizeCm": [
+24.9,
+24.5,
+3.3
+]
+},
+{
+"Name": "motherboard-varnholt-z9",
+"File": "Products/motherboard-varnholt-z9",
+"Triangles": 27088,
+"SizeCm": [
+25.4,
+30.5,
+4.7
+]
+},
+{
+"Name": "mouse-quillon-m1",
+"File": "Products/mouse-quillon-m1",
+"Triangles": 7164,
+"SizeCm": [
+11.8,
+3.9,
+17.7
+]
+},
+{
+"Name": "mouse-quillon-m5",
+"File": "Products/mouse-quillon-m5",
+"Triangles": 7380,
+"SizeCm": [
+11.6,
+3.9,
+17.7
+]
+},
+{
+"Name": "mouse-quillon-m7",
+"File": "Products/mouse-quillon-m7",
+"Triangles": 6900,
+"SizeCm": [
+5.7,
+3.9,
+12.7
+]
+},
+{
+"Name": "mouse-quillon-m8",
+"File": "Products/mouse-quillon-m8",
+"Triangles": 3616,
+"SizeCm": [
+7.3,
+6.5,
+13.0
+]
+},
+{
+"Name": "mouse-quillon-m9",
+"File": "Products/mouse-quillon-m9",
+"Triangles": 6448,
+"SizeCm": [
+5.7,
+3.9,
+12.7
+]
+},
+{
+"Name": "mousepad-quillon-p1",
+"File": "Products/mousepad-quillon-p1",
+"Triangles": 1900,
+"SizeCm": [
+32.2,
+0.4,
+27.2
+]
+},
+{
+"Name": "mousepad-quillon-p3",
+"File": "Products/mousepad-quillon-p3",
+"Triangles": 4166,
+"SizeCm": [
+40.2,
+7.1,
+16.3
+]
+},
+{
+"Name": "networking-meridex-r5",
+"File": "Products/networking-meridex-r5",
+"Triangles": 3456,
+"SizeCm": [
+24.1,
+17.0,
+16.5
+]
+},
+{
+"Name": "networking-meridex-r9",
+"File": "Products/networking-meridex-r9",
+"Triangles": 4576,
+"SizeCm": [
+36.0,
+17.0,
+21.5
+]
+},
+{
+"Name": "networking-meridex-s8",
+"File": "Products/networking-meridex-s8",
+"Triangles": 2328,
+"SizeCm": [
+15.8,
+2.7,
+10.3
+]
+},
+{
+"Name": "networking-meridex-w1",
+"File": "Products/networking-meridex-w1",
+"Triangles": 1016,
+"SizeCm": [
+1.8,
+10.5,
+11.8
+]
+},
+{
+"Name": "paste-frostholm-p1",
+"File": "Products/paste-frostholm-p1",
+"Triangles": 2920,
+"SizeCm": [
+12.6,
+1.7,
+2.6
+]
+},
+{
+"Name": "psu-halden-1000",
+"File": "Products/psu-halden-1000",
+"Triangles": 28124,
+"SizeCm": [
+14.3,
+8.8,
+15.1
+]
+},
+{
+"Name": "psu-halden-1300",
+"File": "Products/psu-halden-1300",
+"Triangles": 28580,
+"SizeCm": [
+14.3,
+8.8,
+15.1
+]
+},
+{
+"Name": "psu-halden-450",
+"File": "Products/psu-halden-450",
+"Triangles": 26916,
+"SizeCm": [
+14.3,
+8.8,
+15.1
+]
+},
+{
+"Name": "psu-halden-600",
+"File": "Products/psu-halden-600",
+"Triangles": 26604,
+"SizeCm": [
+14.3,
+8.8,
+15.1
+]
+},
+{
+"Name": "psu-halden-750",
+"File": "Products/psu-halden-750",
+"Triangles": 26604,
+"SizeCm": [
+14.3,
+8.8,
+15.1
+]
+},
+{
+"Name": "ram-nyvane-16",
+"File": "Products/ram-nyvane-16",
+"Triangles": 5176,
+"SizeCm": [
+0.7,
+13.4,
+3.9
+]
+},
+{
+"Name": "ram-nyvane-16d4",
+"File": "Products/ram-nyvane-16d4",
+"Triangles": 7956,
+"SizeCm": [
+0.3,
+13.3,
+3.1
+]
+},
+{
+"Name": "ram-nyvane-32",
+"File": "Products/ram-nyvane-32",
+"Triangles": 5176,
+"SizeCm": [
+0.7,
+13.4,
+3.9
+]
+},
+{
+"Name": "ram-nyvane-32g",
+"File": "Products/ram-nyvane-32g",
+"Triangles": 5472,
+"SizeCm": [
+0.7,
+13.4,
+4.3
+]
+},
+{
+"Name": "ram-nyvane-64",
+"File": "Products/ram-nyvane-64",
+"Triangles": 5176,
+"SizeCm": [
+0.7,
+13.4,
+3.9
+]
+},
+{
+"Name": "ram-nyvane-8",
+"File": "Products/ram-nyvane-8",
+"Triangles": 7852,
+"SizeCm": [
+0.3,
+13.3,
+3.1
+]
+},
+{
+"Name": "speaker-sondry-s2",
+"File": "Products/speaker-sondry-s2",
+"Triangles": 14572,
+"SizeCm": [
+27.5,
+18.4,
+13.9
+]
+},
+{
+"Name": "ssd-brackwell-1t",
+"File": "Products/ssd-brackwell-1t",
+"Triangles": 6468,
+"SizeCm": [
+8.0,
+2.2,
+0.2
+]
+},
+{
+"Name": "ssd-brackwell-2t",
+"File": "Products/ssd-brackwell-2t",
+"Triangles": 6468,
+"SizeCm": [
+8.0,
+2.2,
+0.2
+]
+},
+{
+"Name": "ssd-brackwell-4t",
+"File": "Products/ssd-brackwell-4t",
+"Triangles": 7796,
+"SizeCm": [
+8.0,
+2.2,
+1.2
+]
+},
+{
+"Name": "ssd-brackwell-500",
+"File": "Products/ssd-brackwell-500",
+"Triangles": 6468,
+"SizeCm": [
+8.0,
+2.2,
+0.2
+]
+},
+{
+"Name": "ssd-brackwell-g2t",
+"File": "Products/ssd-brackwell-g2t",
+"Triangles": 7852,
+"SizeCm": [
+8.0,
+2.2,
+1.2
+]
+},
+{
+"Name": "ssd-brackwell-s2t",
+"File": "Products/ssd-brackwell-s2t",
+"Triangles": 8180,
+"SizeCm": [
+7.0,
+10.1,
+0.7
+]
+},
+{
+"Name": "ssd-brackwell-s500",
+"File": "Products/ssd-brackwell-s500",
+"Triangles": 8856,
+"SizeCm": [
+7.0,
+10.1,
+0.7
+]
+},
+{
+"Name": "ups-halden-u7",
+"File": "Products/ups-halden-u7",
+"Triangles": 5840,
+"SizeCm": [
+10.2,
+23.6,
+30.6
+]
+},
+{
+"Name": "webcam-sondry-w1",
+"File": "Products/webcam-sondry-w1",
+"Triangles": 2836,
+"SizeCm": [
+12.3,
+6.8,
+8.6
+]
+},
+{
+"Name": "BankCard",
+"File": "Props/BankCard",
+"Triangles": 7904,
+"SizeCm": [
+8.6,
+0.1,
+5.4
+]
+},
+{
+"Name": "Basket",
+"File": "Props/Basket",
+"Triangles": 2984,
+"SizeCm": [
+43.6,
+39.5,
+29.2
+]
+},
+{
+"Name": "BinCan",
+"File": "Props/BinCan",
+"Triangles": 3683,
+"SizeCm": [
+65.1,
+90.6,
+55.2
+]
+},
+{
+"Name": "Binders",
+"File": "Props/Binders",
+"Triangles": 3315,
+"SizeCm": [
+58.4,
+2.5,
+20.0
+]
+},
+{
+"Name": "BoardTester",
+"File": "Props/BoardTester",
+"Triangles": 7936,
+"SizeCm": [
+23.5,
+11.1,
+9.7
+]
+},
+{
+"Name": "BoxSealer",
+"File": "Props/BoxSealer",
+"Triangles": 6948,
+"SizeCm": [
+23.0,
+27.9,
+30.4
+]
+},
+{
+"Name": "Clipboard",
+"File": "Props/Clipboard",
+"Triangles": 1400,
+"SizeCm": [
+22.8,
+4.2,
+33.6
+]
+},
+{
+"Name": "CoffeeCart",
+"File": "Props/CoffeeCart",
+"Triangles": 17992,
+"SizeCm": [
+216.8,
+171.8,
+107.3
+]
+},
+{
+"Name": "Crate",
+"File": "Props/Crate",
+"Triangles": 4000,
+"SizeCm": [
+37.4,
+33.0,
+51.6
+]
+},
+{
+"Name": "DeskLamp",
+"File": "Props/DeskLamp",
+"Triangles": 6088,
+"SizeCm": [
+15.1,
+60.1,
+46.0
+]
+},
+{
+"Name": "DeskLampClamp",
+"File": "Props/DeskLampClamp",
+"Triangles": 912,
+"SizeCm": [
+1.9,
+9.6,
+4.9
+]
+},
+{
+"Name": "Duck",
+"File": "Props/Duck",
+"Triangles": 1500,
+"SizeCm": [
+5.3,
+7.1,
+7.5
+]
+},
+{
+"Name": "Extinguisher",
+"File": "Props/Extinguisher",
+"Triangles": 4500,
+"SizeCm": [
+23.8,
+56.0,
+31.2
+]
+},
+{
+"Name": "FireAlarm",
+"File": "Props/FireAlarm",
+"Triangles": 2705,
+"SizeCm": [
+9.9,
+14.4,
+2.6
+]
+},
+{
+"Name": "Frame",
+"File": "Props/Frame",
+"Triangles": 2586,
+"SizeCm": [
+59.4,
+84.1,
+1.6
+]
+},
+{
+"Name": "GamingChair",
+"File": "Props/GamingChair",
+"Triangles": 34880,
+"SizeCm": [
+70.0,
+131.2,
+76.6
+]
+},
+{
+"Name": "HandTruck",
+"File": "Props/HandTruck",
+"Triangles": 6000,
+"SizeCm": [
+59.3,
+140.3,
+69.2
+]
+},
+{
+"Name": "Multimeter",
+"File": "Props/Multimeter",
+"Triangles": 4311,
+"SizeCm": [
+17.3,
+22.3,
+16.2
+]
+},
+{
+"Name": "Note",
+"File": "Props/Note",
+"Triangles": 380,
+"SizeCm": [
+15.0,
+2.1,
+6.6
+]
+},
+{
+"Name": "Notepad",
+"File": "Props/Notepad",
+"Triangles": 790,
+"SizeCm": [
+15.5,
+2.1,
+21.2
+]
+},
+{
+"Name": "PaperBag",
+"File": "Props/PaperBag",
+"Triangles": 1252,
+"SizeCm": [
+32.2,
+52.4,
+13.7
+]
+},
+{
+"Name": "Phone",
+"File": "Props/Phone",
+"Triangles": 200,
+"SizeCm": [
+7.2,
+15.0,
+0.9
+]
+},
+{
+"Name": "Pillows",
+"File": "Props/Pillows",
+"Triangles": 3541,
+"SizeCm": [
+94.0,
+45.0,
+45.2
+]
+},
+{
+"Name": "PlantLow",
+"File": "Props/PlantLow",
+"Triangles": 14018,
+"SizeCm": [
+56.1,
+67.3,
+52.6
+]
+},
+{
+"Name": "Pliers",
+"File": "Props/Pliers",
+"Triangles": 1600,
+"SizeCm": [
+5.5,
+18.0,
+1.8
+]
+},
+{
+"Name": "PlugPower",
+"File": "Props/PlugPower",
+"Triangles": 1952,
+"SizeCm": [
+6.0,
+2.1,
+2.9
+]
+},
+{
+"Name": "PlugScreen",
+"File": "Props/PlugScreen",
+"Triangles": 1700,
+"SizeCm": [
+5.5,
+1.1,
+2.1
+]
+},
+{
+"Name": "PlugUsb",
+"File": "Props/PlugUsb",
+"Triangles": 1344,
+"SizeCm": [
+4.5,
+0.8,
+1.6
+]
+},
+{
+"Name": "PowerBox",
+"File": "Props/PowerBox",
+"Triangles": 4833,
+"SizeCm": [
+46.1,
+50.4,
+39.9
+]
+},
+{
+"Name": "PowerDriver",
+"File": "Props/PowerDriver",
+"Triangles": 8560,
+"SizeCm": [
+9.2,
+18.3,
+8.1
+]
+},
+{
+"Name": "ReceiptPrinter",
+"File": "Props/ReceiptPrinter",
+"Triangles": 4288,
+"SizeCm": [
+14.8,
+13.2,
+19.5
+]
+},
+{
+"Name": "Screwdriver",
+"File": "Props/Screwdriver",
+"Triangles": 898,
+"SizeCm": [
+2.7,
+20.9,
+2.7
+]
+},
+{
+"Name": "ServiceDrive",
+"File": "Props/ServiceDrive",
+"Triangles": 14772,
+"SizeCm": [
+23.2,
+9.4,
+13.1
+]
+},
+{
+"Name": "Stapler",
+"File": "Props/Stapler",
+"Triangles": 2208,
+"SizeCm": [
+20.9,
+9.5,
+4.7
+]
+},
+{
+"Name": "Stool",
+"File": "Props/Stool",
+"Triangles": 4000,
+"SizeCm": [
+30.3,
+75.9,
+30.5
+]
+},
+{
+"Name": "TapeMeasure",
+"File": "Props/TapeMeasure",
+"Triangles": 899,
+"SizeCm": [
+4.2,
+7.3,
+17.0
+]
+},
+{
+"Name": "TesterScreen",
+"File": "Props/TesterScreen",
+"Triangles": 2,
+"SizeCm": [
+6.2,
+3.7,
+2.3
+]
+},
+{
+"Name": "Thermos",
+"File": "Props/Thermos",
+"Triangles": 2399,
+"SizeCm": [
+14.1,
+32.1,
+10.9
+]
+},
+{
+"Name": "ToolChest",
+"File": "Props/ToolChest",
+"Triangles": 7633,
+"SizeCm": [
+58.3,
+55.4,
+34.6
+]
+},
+{
+"Name": "WetFloorSign",
+"File": "Props/WetFloorSign",
+"Triangles": 228,
+"SizeCm": [
+30.0,
+63.0,
+35.9
+]
+},
+{
+"Name": "Wrench",
+"File": "Props/Wrench",
+"Triangles": 1199,
+"SizeCm": [
+4.4,
+24.6,
+4.4
+]
+},
+{
+"Name": "charger",
+"File": "Props/charger",
+"Triangles": 11896,
+"SizeCm": [
+10.8,
+2.9,
+4.8
+]
+},
+{
+"Name": "Aircon",
+"File": "Street/Aircon",
+"Triangles": 4000,
+"SizeCm": [
+80.0,
+92.8,
+37.4
+]
+},
+{
+"Name": "Bench",
+"File": "Street/Bench",
+"Triangles": 6440,
+"SizeCm": [
+245.2,
+86.7,
+67.0
+]
+},
+{
+"Name": "Bicycle",
+"File": "Street/Bicycle",
+"Triangles": 5524,
+"SizeCm": [
+175.3,
+105.3,
+57.4
+]
+},
+{
+"Name": "Bicycle2",
+"File": "Street/Bicycle2",
+"Triangles": 5524,
+"SizeCm": [
+175.3,
+105.3,
+57.4
+]
+},
+{
+"Name": "BikeRack",
+"File": "Street/BikeRack",
+"Triangles": 712,
+"SizeCm": [
+82.8,
+85.0,
+11.0
+]
+},
+{
+"Name": "Bollard",
+"File": "Street/Bollard",
+"Triangles": 784,
+"SizeCm": [
+17.0,
+92.0,
+17.0
+]
+},
+{
+"Name": "CafeSet",
+"File": "Street/CafeSet",
+"Triangles": 7706,
+"SizeCm": [
+74.2,
+85.9,
+171.8
+]
+},
+{
+"Name": "Chalkboard",
+"File": "Street/Chalkboard",
+"Triangles": 2372,
+"SizeCm": [
+78.2,
+128.3,
+64.5
+]
+},
+{
+"Name": "CoveredCar",
+"File": "Street/CoveredCar",
+"Triangles": 9997,
+"SizeCm": [
+179.3,
+141.1,
+437.8
+]
+},
+{
+"Name": "Handcart",
+"File": "Street/Handcart",
+"Triangles": 1884,
+"SizeCm": [
+63.1,
+106.0,
+99.7
+]
+},
+{
+"Name": "Home",
+"File": "Street/Home",
+"Triangles": 5392,
+"SizeCm": [
+1834.0,
+1513.0,
+1024.7
+]
+},
+{
+"Name": "HousesAcross",
+"File": "Street/HousesAcross",
+"Triangles": 26474,
+"SizeCm": [
+6812.8,
+2048.0,
+1024.6
+]
+},
+{
+"Name": "HousesEnd",
+"File": "Street/HousesEnd",
+"Triangles": 16938,
+"SizeCm": [
+4201.0,
+1833.0,
+1024.6
+]
+},
+{
+"Name": "HousesLeft",
+"File": "Street/HousesLeft",
+"Triangles": 7678,
+"SizeCm": [
+2089.0,
+1833.0,
+1023.6
+]
+},
+{
+"Name": "HousesRight",
+"File": "Street/HousesRight",
+"Triangles": 11460,
+"SizeCm": [
+2889.0,
+1736.0,
+1024.4
+]
+},
+{
+"Name": "LampPost",
+"File": "Street/LampPost",
+"Triangles": 8000,
+"SizeCm": [
+78.9,
+433.5,
+43.2
+]
+},
+{
+"Name": "Manhole",
+"File": "Street/Manhole",
+"Triangles": 2127,
+"SizeCm": [
+69.1,
+6.8,
+69.1
+]
+},
+{
+"Name": "Parasol",
+"File": "Street/Parasol",
+"Triangles": 756,
+"SizeCm": [
+267.9,
+272.0,
+267.9
+]
+},
+{
+"Name": "ParkingSign",
+"File": "Street/ParkingSign",
+"Triangles": 5264,
+"SizeCm": [
+50.0,
+274.0,
+15.0
+]
+},
+{
+"Name": "Planter1",
+"File": "Street/Planter1",
+"Triangles": 2499,
+"SizeCm": [
+91.3,
+42.5,
+41.4
+]
+},
+{
+"Name": "Planter2",
+"File": "Street/Planter2",
+"Triangles": 2500,
+"SizeCm": [
+125.2,
+45.4,
+46.9
+]
+},
+{
+"Name": "TrashBag",
+"File": "Street/TrashBag",
+"Triangles": 2499,
+"SizeCm": [
+52.8,
+57.5,
+46.3
+]
+},
+{
+"Name": "Tree1",
+"File": "Street/Tree1",
+"Triangles": 3810,
+"SizeCm": [
+408.1,
+588.7,
+403.0
+]
+},
+{
+"Name": "Tree2",
+"File": "Street/Tree2",
+"Triangles": 3470,
+"SizeCm": [
+387.7,
+547.2,
+370.9
+]
+},
+{
+"Name": "TreeGrate",
+"File": "Street/TreeGrate",
+"Triangles": 232,
+"SizeCm": [
+150.0,
+1.7,
+150.0
+]
+},
+{
+"Name": "Umbrella1",
+"File": "Street/Umbrella1",
+"Triangles": 576,
+"SizeCm": [
+106.0,
+113.6,
+106.0
+]
+},
+{
+"Name": "Umbrella2",
+"File": "Street/Umbrella2",
+"Triangles": 576,
+"SizeCm": [
+106.0,
+113.6,
+106.0
+]
+},
+{
+"Name": "Umbrella3",
+"File": "Street/Umbrella3",
+"Triangles": 576,
+"SizeCm": [
+106.0,
+113.6,
+106.0
+]
+},
+{
+"Name": "UtilityBox1",
+"File": "Street/UtilityBox1",
+"Triangles": 2400,
+"SizeCm": [
+52.0,
+112.0,
+43.2
+]
+},
+{
+"Name": "UtilityBox2",
+"File": "Street/UtilityBox2",
+"Triangles": 2999,
+"SizeCm": [
+92.0,
+112.0,
+43.2
+]
+},
+{
+"Name": "Vacant",
+"File": "Street/Vacant",
+"Triangles": 112,
+"SizeCm": [
+773.0,
+274.0,
+6.4
+]
+},
+{
+"Name": "Van",
+"File": "Street/Van",
+"Triangles": 10052,
+"SizeCm": [
+239.0,
+246.5,
+554.8
+]
+},
+{
+"Name": "WallLamp",
+"File": "Street/WallLamp",
+"Triangles": 4999,
+"SizeCm": [
+30.8,
+134.0,
+64.5
+]
+}
+]

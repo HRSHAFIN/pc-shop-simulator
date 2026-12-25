@@ -1,0 +1,6 @@
+# Controller at the till: scan with the pointer and with "next", take money, count change; then a talk with a customer.
+start seed=5 days=1 ticks=60 ; wait 0.5 ; pad Guide ; wait 0.1
+do OpenShop ; mode till ; wait 0.5 ; until till ; wait 2.0
+pad Left ; wait 0.25 ; pad A ; wait 0.6 ; cashpay ; wait 0.1 ; pad Y ; wait 0.9 ; pad Down ; wait 0.3 ; shot p3_change
+pad Left ; wait 0.2 ; pad A ; wait 0.2 ; pad Left ; wait 0.2 ; pad A ; wait 0.2 ; shot p3_change2
+pad B ; wait 0.4 ; until help ; helpat ; wait 0.3 ; pad A ; wait 0.9 ; shot p3_talk

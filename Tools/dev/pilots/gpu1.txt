@@ -1,0 +1,12 @@
+load res://Data/showcase.json ; wait 1 ; hide hud ; preset High ; at -1.0 -1.2 40 -8 ; speed 0
+say all ; wait 3 ; shot all 2
+say nolampshadows ; hide lampshadows ; wait 3 ; show lampshadows
+say soft_low ; softness 2 ; wait 3 ; shot softlow 2
+say soft_verylow ; softness 1 ; wait 3 ; shot softverylow 2
+softness 3
+say range_5.5 ; lamprange 5.5 ; wait 3 ; shot range55 2
+say range_5.0 ; lamprange 5.0 ; wait 3 ; shot range50 2
+say range_5.0_softlow ; softness 2 ; wait 3
+lamprange 6.5 ; softness 3
+say nosun ; hide sun ; wait 3 ; show sun
+say all_again ; wait 3 ; quit

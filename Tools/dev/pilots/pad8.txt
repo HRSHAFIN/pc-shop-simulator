@@ -1,0 +1,2 @@
+# Typing a price with a controller.
+start seed=5 days=9 ticks=300 ; wait 0.6 ; pad Guide ; price ram-nyvane-32 ; wait 0.4 ; shot p8_price ; pad Up ; wait 0.1 ; pad Up ; wait 0.1 ; pad Up ; wait 0.1 ; pad Up ; wait 0.2 ; shot p8_up

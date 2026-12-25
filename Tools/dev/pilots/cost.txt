@@ -1,0 +1,14 @@
+start seed=5 days=9 ; wait 0.5
+hour 13.5
+at 3.0 -1.0 ; look -3 1.0 -7 ; wait 0.5
+shot c0_all 20
+hide people ; shot c1_nopeople 20 ; show people
+hide goods ; shot c2_nogoods 20 ; show goods
+hide lampshadows ; shot c3_nolampshadows 20 ; show lampshadows
+hide sunshadow ; shot c4_nosunshadow 20 ; show sunshadow
+hide ssao ; shot c5_nossao 20 ; show ssao
+hide ssil ; shot c6_nossil 20 ; show ssil
+hide ssr ; shot c7_nossr 20 ; show ssr
+hide glow ; shot c8_noglow 20 ; show glow
+hide lamps ; shot c9_nolamps 20 ; show lamps
+hide hud ; shot ca_nohud 20

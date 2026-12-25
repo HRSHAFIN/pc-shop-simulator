@@ -1,0 +1,11 @@
+# Somebody steals: the hand to the shelf, into the jacket, the alarm, the mark at the edge of the screen, and being stopped.
+start seed=5 days=5 ticks=2500; wait 1
+thief seen; helpat thief; wait 0.35; shot t0 3
+wait 0.05; shot t1 3
+wait 0.05; shot t2 3
+wait 0.05; shot t3 3
+wait 0.05; shot t4 3
+wait 0.05; shot t5 3
+wait 0.3; shot t6 3
+aim; look 4 1.5 3; wait 0.4; shot away
+helpat thief; wait 0.3; tap use; wait 0.5; shot stopped

@@ -1,0 +1,9 @@
+start seed=9 days=6 ticks=300 ; wait 0.6 ; level 5 ; tools ; hide hud
+repair virus ; mode bench ; wait 0.6 ; ui Connect ; wait 2.2 ; ui Switch on ; wait 1.6
+say bench_low ; preset Low ; wait 2.2
+say bench_medium ; preset Medium ; wait 2.2
+say bench_high ; preset High ; wait 2.2
+say bench_ultra ; preset Ultra ; wait 2.2
+preset High ; ui Switch off ; wait 0.4 ; ui Back on the shelf ; wait 0.3 ; mode off ; laptop deadbattery laptop-tesselax-l9 ; mode bench ; wait 1.2
+say laptop_high ; wait 2.2
+quit

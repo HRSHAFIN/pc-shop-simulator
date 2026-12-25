@@ -1,0 +1,8 @@
+# Playing together, the host: opens the shop, the automatic shopkeeper works, the friend helps (coop2).
+start seed=5 days=5 ticks=100 name=Harbour_PC ; wait 0.4
+host ; at 2.2 -6.4 ; look -1.6 1.0 -2.5 ; wait 9
+do OpenShop ; autoplay ; wait 7 ; tick host
+shot h1_friend
+wait 6 ; tick host ; chat Can you fill the shelf? ; wait 1.2
+shot h2_chat
+wait 6 ; tick host

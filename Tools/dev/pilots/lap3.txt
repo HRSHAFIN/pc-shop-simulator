@@ -1,0 +1,15 @@
+start seed=7 days=4 ticks=200 ; wait 0.5
+laptop virus
+mode bench ; wait 0.9
+next ; wait 3.0
+shot c1_virus
+next ; wait 1.5
+shot c2_scan
+mode off
+service repair ; wait 0.4
+page Workshop ; wait 0.4
+shot c3_workshop
+close
+mode service ; wait 0.6
+shot c4_counter
+quit

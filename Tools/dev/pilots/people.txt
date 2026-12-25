@@ -1,0 +1,23 @@
+# Advice, haggling, cash and change at the till.
+start seed=5 days=5 ticks=100 ; wait 0.4
+do OpenShop ; do DropCarton a=0 x=-3 z=-3
+until help ; helpat ; wait 0.6
+shot h1_help 14
+tap use ; wait 0.7
+shot h2_advice
+close
+until haggle 3000 ; helpat ; wait 0.6
+tap use ; wait 0.7
+shot h4_offer
+close
+mode till ; until till ; run 20 ; wait 0.5
+shot h5_goods
+cashpay
+next ; wait 0.5 ; next ; wait 0.5 ; cashpay
+shot h6_scanned
+space 6 0.3 ; cashpay ; next ; wait 0.5
+shot h7_money
+ui Count it ; wait 0.4
+shot h8_change
+ui Give the change ; wait 0.6
+shot h9_thanks

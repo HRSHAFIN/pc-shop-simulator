@@ -1,0 +1,3 @@
+load res://Data/showcase.json ; wait 1 ; hide hud ; speed 0
+at -1.0 -1.2 40 -8 ; wait 0.6 ; shot cove_a
+at -3.2 -5.7 ; look -4.75 0.6 -4.2 ; wait 0.6 ; shot rail

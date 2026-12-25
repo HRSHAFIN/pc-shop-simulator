@@ -1,0 +1,4 @@
+# The street bench in shade and in the sun.
+start seed=5 days=9 ticks=100 ; wait 0.4 ; do OpenShop ; hide hud ; at 2.4 11.0 ; look 1.8 0.5 8.75 ; wait 1.0 ; shot shade
+at 0.4 7.2 ; look 1.8 0.4 8.75 ; wait 0.6 ; shot front
+at -12 7.2 ; look -13.4 0.4 8.75 ; wait 0.6 ; shot other

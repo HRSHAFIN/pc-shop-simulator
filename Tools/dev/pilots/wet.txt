@@ -1,0 +1,8 @@
+# Weather close up.
+start seed=5 days=9 ticks=1500 ; wait 0.4 ; hide hud
+weather rain ; at -4.2 7.2 ; look -6.1 2.9 9.0 ; wait 7 ; shot w1_leaves
+look -4 0.0 10 ; wait 0.5 ; shot w2_ground
+at 3.4 11.6 ; look 3.6 1.5 16 ; wait 0.6 ; shot w3_cafe
+weather storm ; at 0 3.0 ; look -4 5 12 ; wait 5 ; shot w4_storm
+weather snow ; at 2.0 -2.5 ; look 2 1.6 6 ; wait 7 ; shot w5_snow_in
+at 1.0 4.0 ; look -5 2.0 12 ; wait 2 ; shot w6_snow_out

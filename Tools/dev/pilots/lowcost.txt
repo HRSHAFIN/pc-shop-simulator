@@ -1,0 +1,12 @@
+# What the Low preset still spends its time on.
+load res://Data/showcase.json ; wait 1 ; hide hud ; preset Low
+at -1.0 -1.2 40 -8 ; wait 1.0 ; shot l0_all 6
+hide people ; shot l1_nopeople 6 ; show people
+hide goods ; shot l2_nogoods 6 ; show goods
+hide lampshadows ; shot l3_nolampshadows 6 ; show lampshadows
+hide sunshadow ; shot l4_nosunshadow 6 ; show sunshadow
+hide lamps ; shot l5_nolamps 6 ; show lamps
+hide street ; shot l6_nostreet 6 ; show street
+hide furniture ; shot l7_nofurniture 6 ; show furniture
+hide shell ; shot l8_noshell 6 ; show shell
+shot l9_all 6

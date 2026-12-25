@@ -1,0 +1,5 @@
+# Low sun in the fully expanded shop: no line of light may creep in along ceilings and corners, and houses across the street keep the sun out.
+load res://Data/showcase.json ; wait 1 ; hide hud ; weather sun ; preset High
+sky 8.6 ; at 3.5 -1.2 40 6 ; wait 1.2 ; shot m1 ; at -11.5 -1.2 -40 6 ; wait 0.6 ; shot m2 ; at -9 -9.4 200 4 ; wait 0.6 ; shot m3
+sky 18.6 ; at 3.5 -1.2 40 6 ; wait 1.2 ; shot e1 ; at -11.5 -1.2 -40 6 ; wait 0.6 ; shot e2 ; at -4 -7.5 180 0 ; wait 0.6 ; shot e3
+sky 7.4 ; at -4 9 0 4 ; wait 1.2 ; shot s1 ; sky 13 ; wait 1.2 ; shot s2 ; sky 19.4 ; wait 1.2 ; shot s3

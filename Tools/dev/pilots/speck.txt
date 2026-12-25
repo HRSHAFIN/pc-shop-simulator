@@ -1,0 +1,10 @@
+load res://Data/showcase.json ; wait 1 ; hide hud ; preset High ; at -7.3 -8.1 180 -32 ; speed 0
+say soft3 ; softness 3 ; wait 2.5 ; shot a3 2
+say soft4 ; softness 4 ; wait 2.5 ; shot a4 2
+say soft5 ; softness 5 ; wait 2.5 ; shot a5 2
+at -1.0 -1.2 40 -8
+say wide3 ; softness 3 ; wait 2.5 ; shot w3 2
+say wide4 ; softness 4 ; wait 2.5 ; shot w4 2
+say wide5 ; softness 5 ; wait 2.5
+say wide3b ; softness 3 ; wait 2.5
+quit

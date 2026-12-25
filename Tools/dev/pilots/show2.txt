@@ -1,0 +1,2 @@
+start seed=8 days=22 ticks=100 mode=career ; wait 0.4 ; say stage ; furniture ; mode build ; wait 1.0
+shot top8

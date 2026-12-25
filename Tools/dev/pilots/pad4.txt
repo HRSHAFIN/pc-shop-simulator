@@ -1,0 +1,8 @@
+# Controller at the workbench: choose a part, put it in, turn the view, take a part out.
+start seed=5 days=3 ticks=200 ; wait 0.5 ; pad Guide ; wait 0.1
+do OpenShop ; mode bench ; wait 0.4 ; ui Start building ; wait 0.4
+part case-pellory-view motherboard-varnholt-b5 cpu-corvane-c5 cooler-frostholm-t1 ram-nyvane-32 ssd-brackwell-1t gpu-tesselax-tx70 psu-halden-750 ; wait 0.6
+space 5 ; wait 0.8 ; shot p4_middle ; pad Down ; wait 0.2 ; pad Down ; wait 0.3 ; pad A ; wait 0.3 ; shot p4_chosen
+pad Up ; wait 0.3 ; shot p4_slot ; pad A ; wait 0.5 ; shot p4_in
+space 6 ; wait 0.6 ; pad Up ; wait 0.2 ; pad Up ; wait 0.3 ; shot p4_part ; pad Left ; wait 0.3 ; shot p4_part2
+pad X ; wait 0.5 ; shot p4_out ; stick R 0.9 -0.4 0.5 ; wait 0.3 ; pad RT 0.3 ; wait 0.6 ; shot p4_turn

@@ -1,0 +1,13 @@
+menu ; wait 1.5
+shot a_menu
+start seed=5 ; wait 1
+aim
+shot b_start
+at 0.6 -11.6 ; look 1.0 0.9 -13.0 ; wait 0.5 ; aim
+shot d_rack
+tap take ; wait 0.5 ; aim
+shot e_carton
+at -3.6 -5.0 ; look -4.9 1.2 -5.0 ; wait 0.5 ; aim
+shot f_shelf
+tap take ; tap take ; tap take ; wait 0.4
+shot g_stocked

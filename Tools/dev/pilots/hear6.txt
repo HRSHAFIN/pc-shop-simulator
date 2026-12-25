@@ -1,0 +1,2 @@
+# The first minute of a new game: walking, opening and closing windows.
+start seed=5 ; wait 0.4 ; record ; at 1.4 -3.6 -20 ; wait 2 ; hold forward 2 ; wait 3 ; page Overview ; wait 2 ; close ; wait 1 ; page Products ; wait 1 ; close ; wait 1 ; page Suppliers ; wait 1 ; close ; wait 3 ; hold back 2 ; wait 24 ; record first

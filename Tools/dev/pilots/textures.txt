@@ -1,0 +1,1 @@
+load res://Data/showcase.json ; wait 3 ; textures ; quit

@@ -1,0 +1,5 @@
+# Pictures for the documents: the workbench, the till and the shop computer.
+start seed=9 days=6 ticks=300 ; wait 0.5 ; level 5 ; tools ; preset Ultra
+repair deadgpu ; mode bench ; wait 0.6 ; ui Open it ; wait 0.8 ; bench 0.55 0.24 0.80 ; wait 1.0 ; shot bench 20
+mode off ; wait 0.6 ; page Market ; wait 0.6 ; shot market 10 ; close ; page Suppliers ; wait 0.5 ; shot suppliers 10 ; close
+do OpenShop ; until till ; mode till ; wait 1.2 ; shot till 20

@@ -1,0 +1,5 @@
+# The light under the counter tops: sales counter and service counter by day, late in the evening, on a gaming evening and during a power cut.
+start seed=5 days=5 ticks=2500 ; wait 0.6 ; close ; hide hud people
+at 0.9 -3.0 -30 -10 ; wait 0.8 ; shot day
+sky 21 ; hour 20 ; wait 1.2 ; shot late
+strike ; wait 6 ; shot dark

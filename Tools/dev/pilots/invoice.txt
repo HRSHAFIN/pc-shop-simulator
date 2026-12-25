@@ -1,0 +1,6 @@
+# Service invoice and receipts at the service counter.
+start seed=5 days=5 ticks=100 ; wait 0.4
+do OpenShop
+service collect ; close ; mode service ; wait 1.0
+shot i1_collect
+ui Hand it over ; wait 0.45 ; shot i2_print ; wait 0.3 ; shot i3_print ; wait 0.2 ; shot i4_given

@@ -1,0 +1,14 @@
+# Dialogs at the counter that a day summary used to cover, stock overlay, play together.
+start seed=5 days=5 ticks=100 ; wait 0.4
+do OpenShop
+service collect ; close ; mode service ; wait 1.0
+shot n1_collect
+close ; mode off
+service return ; close ; mode service ; wait 1.0
+shot n2_return
+close ; mode off ; close
+at 2.2 -3.2 ; look -4.8 1.1 -6.2 ; wait 0.6 ; press map ; wait 0.5
+shot n3_levels
+release map
+menu ; wait 0.6 ; ui Play together ; wait 0.5
+shot n4_together

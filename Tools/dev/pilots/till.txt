@@ -1,0 +1,9 @@
+# A day at the till: wait for goods on the belt, scan them all, take the money.
+start seed=5 days=1 ticks=60 ; wait 0.5
+do OpenShop ; mode till ; wait 0.5
+until till ; wait 2.0 ; shot t1_goods
+key Space ; wait 0.5 ; shot t2_scan
+key Space ; wait 0.5 ; key Space ; wait 0.5 ; key Space ; wait 0.5 ; key Space ; wait 0.8 ; shot t3_pay
+key Space ; wait 0.6 ; key Space ; wait 0.8 ; shot t4_after
+until till ; wait 2.0 ; key Space ; wait 0.4 ; key Space ; wait 0.4 ; key Space ; wait 0.8 ; shot t5_next
+mode off ; at 1.4 -2.4 ; look -3 1.1 -6 ; wait 0.4 ; shot t6_shop

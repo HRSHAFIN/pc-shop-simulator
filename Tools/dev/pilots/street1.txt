@@ -1,0 +1,9 @@
+# The street by day: from inside, the shop front, both directions and the other side.
+start seed=5 days=3 ticks=60 ; wait 0.3
+do OpenShop ; weather sun ; sky 9.3 ; hide hud ; wait 1.5
+at 1.6 -6.5 ; look 0.8 1.4 4 ; wait 1.4 ; shot s1_morning 20
+at 0.6 9.6 ; look 0 2.6 0 ; wait 1.4 ; shot s2_front 20
+at -6 3.0 ; look 24 3.0 8.5 ; wait 0.4 ; shot s3_right 20
+sky 13.5 ; wait 1.2 ; at 3.0 1.6 ; look -20 2.4 7 ; wait 0.4 ; shot s4_noon 20
+at -2.0 3.4 ; look 3.0 2.2 14 ; wait 0.4 ; shot s5_across 20
+at -9 7.0 ; look -9.2 1.6 0 ; wait 0.4 ; shot s6_vacant 20

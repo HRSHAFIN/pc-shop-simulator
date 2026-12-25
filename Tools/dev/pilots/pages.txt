@@ -1,0 +1,17 @@
+start seed=5 days=12 ticks=2600 ; wait 0.6
+at 3.2 -10.9 ; look 4.6 1.0 -11.6
+page Overview ; shot p1_overview 10
+close ; page Products ; shot p2_products 10
+close ; page Suppliers ; shot p3_suppliers 10
+close ; page Market ; shot p4_market 10
+close ; page Online store ; shot p5_online 10
+close ; page Workshop ; shot p6_workshop 10
+close ; page Staff ; shot p7_staff 10
+close ; page Finance ; shot p8_finance 10
+close ; page Shop ; shot p9_shop 10
+close ; page Reviews ; shot pa_reviews 10
+close ; page Handbook ; shot pb_handbook 10
+close ; sheet gpu-orrin-s5 ; shot pc_product 10
+close ; sheet day ; shot pd_day 10
+close ; sheet endday ; shot pe_endday 10
+close ; sheet bankrupt ; shot pf_bankrupt 10

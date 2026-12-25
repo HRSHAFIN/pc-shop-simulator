@@ -1,0 +1,4 @@
+# The finished game: the menu with an older save, opened with Continue.
+menu ; wait 1.5 ; shot x1
+ui Continue ; wait 2 ; shot x2 ; page Overview ; wait 0.3 ; shot x3
+close ; menu ; wait 1 ; ui About ; wait 0.5 ; shot x4 ; ui Settings ; wait 0.4 ; shot x5

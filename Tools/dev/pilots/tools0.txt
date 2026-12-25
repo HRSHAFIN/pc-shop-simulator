@@ -1,0 +1,6 @@
+# Where new devices can stand: bench, counter, packing table.
+start seed=9 days=6 ticks=300 ; wait 0.5 ; level 5 ; hide hud
+repair deadgpu ; mode bench ; wait 0.6 ; ui Open it ; wait 0.6 ; shot bench
+bench 0.0 0.5 1.5 ; wait 0.8 ; shot benchfar
+mode off ; wait 0.5 ; mode till ; wait 1 ; shot till
+mode off ; wait 0.4 ; mode pack ; wait 1 ; shot pack

@@ -1,0 +1,1 @@
+load res://Data/showcase.json ; wait 1 ; preset High ; at -1.0 -1.2 40 -8 ; wait 3 ; at -4 8.4 0 0 ; wait 3 ; at -3 -11 0 0 ; wait 9 ; quit

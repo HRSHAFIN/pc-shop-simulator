@@ -1,0 +1,6 @@
+# Controller while moving furniture and packing.
+start seed=5 days=6 ticks=300 ; wait 0.5 ; at 0 -4 0 -10 ; pad Guide ; wait 0.1 ; cash 9000
+do DropCarton x=0 z=-4 ; pad Down ; wait 0.6 ; shot p5_build
+stick L -0.8 -0.3 0.30 ; wait 0.3 ; shot p5_over
+pad A ; wait 0.3 ; pad X ; wait 0.3 ; stick L 0.5 0.5 0.3 ; wait 0.3 ; shot p5_hold
+pad B ; wait 0.3 ; pad RB 0.4 ; wait 0.3 ; pad Right ; wait 0.2 ; pad Right ; wait 0.3 ; shot p5_shop

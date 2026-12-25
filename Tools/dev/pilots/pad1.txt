@@ -1,0 +1,6 @@
+# Controller: main menu, new game with the keyboard on the screen, settings.
+menu ; wait 0.6 ; pad Guide ; wait 0.4 ; pad Down ; wait 0.2 ; pad A ; wait 0.6
+pad Up ; wait 0.15 ; pad Up ; wait 0.15 ; pad Up ; wait 0.15 ; pad Up ; wait 0.15 ; pad Up ; wait 0.3
+pad A ; wait 0.4 ; pad X ; wait 0.05 ; pad X ; wait 0.05 ; pad X ; wait 0.05 ; pad Up ; wait 0.1 ; pad A ; wait 0.1 ; pad LB ; wait 0.1 ; pad Left ; wait 0.1 ; pad A ; wait 0.2 ; shot pad_type
+pad Start ; wait 0.4 ; pad B ; wait 0.4 ; pad Down ; wait 0.1 ; pad Down ; wait 0.1 ; pad Down ; wait 0.1 ; pad Down ; wait 0.1 ; pad A ; wait 0.5 ; pad RB ; wait 0.2 ; pad RB ; wait 0.4 ; shot pad_set
+pad RB ; wait 0.4 ; shot pad_keys ; stick R 0 1 1.5 ; wait 0.2 ; shot pad_keys2 ; maker Sony ; pad LB ; wait 0.2 ; pad RB ; wait 0.3 ; shot pad_keys_ps ; maker Nintendo ; pad LB ; wait 0.2 ; pad RB ; wait 0.3 ; shot pad_keys_sw

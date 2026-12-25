@@ -1,0 +1,7 @@
+start seed=6 days=5 ticks=200 ; wait 0.5
+laptop looseram
+mode bench ; wait 0.9
+pad Down ; wait 0.3 ; pad A ; wait 1.6
+shot b1
+pad Right ; wait 0.3 ; shot b2 ; pad Right ; wait 0.3 ; shot b3 ; pad Right ; wait 0.3 ; shot b4 ; pad Down ; wait 0.3 ; shot b5 ; pad Left ; wait 0.3 ; shot b6
+quit

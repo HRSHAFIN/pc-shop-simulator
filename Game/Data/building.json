@@ -1,0 +1,61 @@
+{
+  "Height": 3.0,
+  "Comment": "Metres, game axes: x east, z south (street side positive). The shop is at negative z. Used by the game, the rules and the Blender scripts.",
+  "Stages": [
+    {
+      "Rooms": [
+        { "Id": "sales", "Zone": "sales", "X0": -5.0, "X1": 5.0, "Z0": -8.5, "Z1": 0.0 },
+        { "Id": "workshop", "Zone": "back", "X0": -5.0, "X1": 0.0, "Z0": -13.5, "Z1": -8.65 },
+        { "Id": "stock", "Zone": "back", "X0": 0.15, "X1": 5.0, "Z0": -13.5, "Z1": -8.65 }
+      ],
+      "Openings": [
+        { "Id": "front", "Kind": "glazing", "Axis": "x", "At": 0.0, "A0": -4.9, "A1": 4.9, "Y0": 0.0, "Y1": 2.7 },
+        { "Id": "staffdoor", "Kind": "doorway", "Axis": "x", "At": -8.575, "A0": 3.0, "A1": 4.2, "Y0": 0.0, "Y1": 2.3 },
+        { "Id": "workshopwindow", "Kind": "window", "Axis": "x", "At": -8.575, "A0": -4.0, "A1": -1.2, "Y0": 1.0, "Y1": 2.2 },
+        { "Id": "backpass", "Kind": "doorway", "Axis": "z", "At": 0.075, "A0": -12.2, "A1": -10.0, "Y0": 0.0, "Y1": 2.3 }
+      ],
+      "Lamps": [
+        [-3.0, -1.85, "sales"], [0.0, -1.85, "sales"], [3.0, -1.85, "sales"],
+        [-3.0, -4.25, "sales"], [0.0, -4.25, "sales"], [3.0, -4.25, "sales"],
+        [-3.0, -6.65, "sales"], [0.0, -6.65, "sales"], [3.0, -6.65, "sales"],
+        [-3.7, -11.075, "back"], [-1.3, -11.075, "back"], [1.375, -11.075, "back"], [3.775, -11.075, "back"]
+      ],
+      "Fixtures": [
+        { "Kind": "extinguisher", "Name": "fire extinguisher", "X": 4.70, "Z": -8.5, "Rot": 0, "W": 0.36, "D": 0.45 },
+        { "Kind": "fusebox", "Name": "fuse box", "X": 4.64, "Z": -8.65, "Rot": 2, "W": 0.48, "D": 0.55 },
+        { "Kind": "firstaid", "Name": "first aid box", "X": 0.0, "Z": -9.3, "Rot": 3, "W": 0.34, "D": 0.40 },
+        { "Kind": "keypad", "X": 5.0, "Z": -0.32, "Rot": 3 },
+        { "Kind": "exit", "X": 1.6, "Z": -0.6, "Rot": 2 },
+        { "Kind": "BenchChart", "X": -4.18, "Y": 1.56, "Z": -13.5, "Rot": 0 },
+        { "Kind": "StaticPoster", "X": -0.92, "Y": 1.62, "Z": -13.5, "Rot": 0 },
+        { "Kind": "NoticeBoard", "X": 5.0, "Y": 1.78, "Z": -11.6, "Rot": 3 },
+        { "Kind": "PackingGuide", "X": 4.36, "Y": 1.66, "Z": -13.5, "Rot": 0 }
+      ]
+    },
+    {
+      "Rooms": [ { "Id": "sales2", "Zone": "sales", "X0": -13.0, "X1": -5.15, "Z0": -8.5, "Z1": 0.0 } ],
+      "Openings": [
+        { "Id": "front2", "Kind": "glazing", "Axis": "x", "At": 0.0, "A0": -12.9, "A1": -5.25, "Y0": 0.0, "Y1": 2.7 },
+        { "Id": "join", "Kind": "wideopening", "Axis": "z", "At": -5.075, "A0": -7.7, "A1": -0.8, "Y0": 0.0, "Y1": 2.7 }
+      ],
+      "Lamps": [
+        [-11.475, -1.85, "sales"], [-9.075, -1.85, "sales"], [-6.675, -1.85, "sales"],
+        [-11.475, -4.25, "sales"], [-9.075, -4.25, "sales"], [-6.675, -4.25, "sales"],
+        [-11.475, -6.65, "sales"], [-9.075, -6.65, "sales"], [-6.675, -6.65, "sales"]
+      ],
+      "Fixtures": [ { "Kind": "extinguisher", "Name": "fire extinguisher", "X": -5.15, "Z": -0.4, "Rot": 3, "W": 0.36, "D": 0.35 } ]
+    },
+    {
+      "Rooms": [ { "Id": "workshop2", "Zone": "back", "X0": -13.0, "X1": -5.15, "Z0": -13.5, "Z1": -8.65 } ],
+      "Openings": [
+        { "Id": "backjoin", "Kind": "wideopening", "Axis": "z", "At": -5.075, "A0": -12.9, "A1": -9.2, "Y0": 0.0, "Y1": 2.5 }
+      ],
+      "Lamps": [ [-10.875, -11.075, "back"], [-7.275, -11.075, "back"] ],
+      "Fixtures": [
+        { "Kind": "extinguisher", "Name": "fire extinguisher", "X": -5.15, "Z": -8.93, "Rot": 3, "W": 0.36, "D": 0.35 },
+        { "Kind": "BenchChart", "X": -10.1, "Y": 1.56, "Z": -13.5, "Rot": 0 },
+        { "Kind": "StaticPoster", "X": -9.4, "Y": 1.62, "Z": -8.65, "Rot": 2 }
+      ]
+    }
+  ]
+}

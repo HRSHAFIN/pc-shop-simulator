@@ -1,0 +1,5 @@
+# The two street corners with the parked cars.
+start seed=9 days=6 ticks=300 ; wait 0.5 ; hide hud ; at 24.5 6 ; look 41 1.0 4 ; wait 1.5 ; shot right
+at 26 11 ; look 41 1.0 -3 ; wait 0.6 ; shot right2
+at -24.5 6 ; look -41 1.0 4 ; wait 1.0 ; shot left
+at 2 3.5 ; look 41 1.2 7 ; wait 1.0 ; shot far

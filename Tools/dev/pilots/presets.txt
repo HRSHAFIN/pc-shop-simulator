@@ -1,0 +1,10 @@
+# What each graphics preset costs, in the big shop and on the street.
+load res://Data/showcase.json ; wait 1 ; hide hud
+preset Low ; at -1.0 -1.2 40 -8 ; wait 1.5 ; shot low_in
+at -4 8.4 0 0 ; wait 1.2 ; shot low_out
+preset Medium ; at -1.0 -1.2 40 -8 ; wait 1.5 ; shot medium_in
+at -4 8.4 0 0 ; wait 1.2 ; shot medium_out
+preset High ; at -1.0 -1.2 40 -8 ; wait 1.5 ; shot high_in
+at -4 8.4 0 0 ; wait 1.2 ; shot high_out
+preset Ultra ; at -1.0 -1.2 40 -8 ; wait 1.5 ; shot ultra_in
+at -4 8.4 0 0 ; wait 1.2 ; shot ultra_out

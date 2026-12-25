@@ -1,0 +1,6 @@
+# A company collects its order.
+start seed=5 days=9 ticks=100 ; wait 0.4
+do OpenShop
+service order ; close ; mode service ; wait 1.0
+shot o1_order
+ui Hand it over ; wait 0.45 ; shot o2_print

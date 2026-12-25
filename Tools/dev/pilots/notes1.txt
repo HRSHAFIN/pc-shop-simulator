@@ -1,0 +1,6 @@
+# The notepads and lamps on the service counter and the office desk, from close by.
+menu ; wait 1.5
+eye -7.0 1.72 -8.0  -7.35 1.02 -7.1 ; shot n1
+eye -6.75 1.42 -7.55  -6.9 1.02 -7.38 ; shot n2
+eye 3.75 1.45 -11.6  4.75 0.80 -11.7 ; shot n3
+eye 4.15 1.15 -12.0  4.75 0.74 -12.2 ; shot n4

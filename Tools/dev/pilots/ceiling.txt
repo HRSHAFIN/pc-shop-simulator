@@ -1,0 +1,6 @@
+# White things on and under the ceiling must have the colour of the ceiling, not of the floor.
+menu ; preset High ; hide people ; wait 1.5
+eye 0.5 1.6 -5.0 -1.4 3.0 -4.0 ; wait 1 ; shot c1
+eye -6.9 1.6 -4.6 -4.2 2.75 -5.4 ; wait 1 ; shot c2
+eye -9.8 1.6 -5.4 -10.4 3.0 -4.0 ; wait 1 ; shot c3
+eye 1.0 1.6 -11.6 2.6 3.0 -10.4 ; wait 1 ; shot c4

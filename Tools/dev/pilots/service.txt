@@ -1,0 +1,17 @@
+# Everyone who can stand at the counter.
+start seed=5 days=5 ticks=100 ; wait 0.4
+do OpenShop
+service repair ; mode service ; wait 0.8
+shot s1_repair
+close ; mode off
+service build ; mode service ; wait 0.8
+shot s2_build
+close ; mode off
+service collect ; mode service ; wait 0.8
+shot s3_collect
+close ; mode off
+service return ; mode service ; wait 0.8
+shot s4_return
+close ; mode off
+service pickup ; mode service ; wait 0.8
+shot s5_pickup

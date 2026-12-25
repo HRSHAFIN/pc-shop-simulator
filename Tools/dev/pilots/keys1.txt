@@ -1,0 +1,4 @@
+# The sound of keys and clicks at a demo PC (recorded).
+load res://Data/showcase.json ; wait 0.6 ; hide hud
+at -7.0 -2.2 ; look -7.6 0.85 -0.5 ; until demo ; wait 3.0
+record ; wait 9 ; record keys ; shot k1

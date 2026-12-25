@@ -1,0 +1,8 @@
+# Playing together, the friend: joins through the menu, carries cartons and stocks shelves.
+wait 3 ; menu ; wait 0.5 ; ui Play together ; wait 0.4 ; type 127.0.0.1 ; ui Join ; wait 4.5 ; tick guest
+at -0.5 -3.0 ; look 1.0 1.0 -13.0 ; wait 0.6 ; look 3.5 1.2 -5 ; wait 2.5 ; tick guest
+shot g1_host
+at -0.2 -3.4 ; press forward ; wait 0.8 ; release forward ; tick guest
+grab ; wait 0.8 ; stock 4 ; wait 0.6 ; at -0.4 -2.6 ; look -1.6 0.9 -4.6 ; wait 2 ; tick guest
+shot g2_carton
+stock 3 ; wait 2 ; tick guest ; chat On it! ; wait 4 ; tick guest

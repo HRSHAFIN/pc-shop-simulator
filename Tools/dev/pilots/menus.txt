@@ -1,0 +1,20 @@
+# Menus and settings.
+menu ; wait 1.0
+shot m1_menu
+ui New game ; wait 0.6
+shot m2_new
+key Escape ; wait 0.4 ; ui Settings ; wait 0.6
+shot m3_settings
+ui Controls ; wait 0.4
+shot m4_controls
+ui Sound ; wait 0.4
+shot m5_sound
+key Escape ; wait 0.4 ; ui Load ; wait 0.6
+shot m6_load
+key Escape ; wait 0.4 ; ui Play together ; wait 0.6
+shot m7_friends
+start seed=5 days=2 ticks=1500 ; wait 0.6
+at 0.0 -2.5 ; look -4 1.0 -6 ; hold map 0.6
+shot m8_levels 10
+sheet pause ; wait 0.4
+shot m9_pause

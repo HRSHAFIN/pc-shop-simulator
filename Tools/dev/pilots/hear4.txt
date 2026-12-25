@@ -1,0 +1,2 @@
+# The main menu as one hears it: the music leads, the shop murmurs behind it.
+menu ; record ; wait 45 ; record menu

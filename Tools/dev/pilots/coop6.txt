@@ -1,0 +1,4 @@
+# The friend accepts the company order and pays for the door.
+wait 3 ; menu ; wait 0.5 ; ui Play together ; wait 0.4 ; type 127.0.0.1 ; ui Join ; wait 4.5 ; tick guest
+page Companies ; wait 0.4 ; shot g5_before 10 ; ui Accept ; wait 0.8 ; shot g5_companies 10 ; close
+page Overview ; wait 0.4 ; shot g5_letters 10 ; ui Replace ; wait 0.8 ; shot g5_after 10 ; close ; wait 4 ; tick guest

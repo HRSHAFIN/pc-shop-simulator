@@ -1,0 +1,9 @@
+start seed=5 days=1 ticks=600 ; wait 0.5
+closer chair-pellory-p1 ; shot c1 ; close
+closer chair-pellory-p5 ; shot c2 ; close
+closer chair-pellory-p9 ; shot c3 ; close
+closer chair-pellory-p5 box ; shot c4 ; close
+closer mouse-quillon-m9 ; shot c5 ; close
+closer controller-quillon-c2 ; shot c6 ; close
+closer gpu-orrin-s8 ; shot c7 ; close
+closer keyboard-quillon-k8 ; shot c8 ; close

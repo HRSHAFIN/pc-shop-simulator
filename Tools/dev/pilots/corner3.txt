@@ -1,0 +1,5 @@
+# The keys that always work, bottom right: over a white box in the hand, with very large texts, with a controller, and on a narrow window.
+start seed=9 days=6 ticks=300 ; wait 0.5 ; close
+give gpu-orrin-s5 ; wait 0.7 ; shot normal
+at 1.9 -2.6 -90 -8 ; wait 0.7 ; uiscale 1.25 ; wait 0.5 ; shot large
+uiscale 1 ; pad Guide 0.1 ; wait 0.3 ; wait 0.5 ; shot pad

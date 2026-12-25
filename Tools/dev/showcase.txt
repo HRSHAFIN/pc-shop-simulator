@@ -1,0 +1,66 @@
+# The shop behind the main menu. Build it with Tools/dev/showcase.sh, look at it with the pilot "menuviews".
+seed 11
+name Testbench
+cash 600000
+stage 3
+finish wall:grey
+# ---- the new room: shelves along the far wall, islands, service counter, demo stations and a place to wait at the window
+move 102 -12.75 -7.9 1
+move 103 -12.75 -6.7 1
+move 104 -12.75 -5.5 1
+buy WallShelf -12.75 -4.3 1
+buy BulkShelf -11.3 -8.2 0
+buy BulkShelf -10.1 -8.2 0
+buy ServiceCounter -7.4 -7.2 0
+buy Gondola -10.2 -4.8 0
+buy Gondola -9.0 -4.8 0
+buy DemoStation -8.0 -0.7 2
+buy DemoStation -6.4 -0.7 2
+buy Rug -10.9 -1.6 0
+buy Sofa -10.9 -0.5 2
+buy CoffeeTable -10.9 -2.2 0
+buy ArmChair -12.4 -2.0 1
+buy PlantTall -12.5 -0.5 0
+buy WaterCooler -12.75 -3.3 1
+buy WallScreen -7.4 -8.45 0
+buy Poster1 -5.7 -8.45 0
+# ---- the first room
+buy DisplayTable -2.6 -7.95 0
+buy GlassCabinet -0.55 -8.25 0
+buy GlassCabinet 0.4 -8.25 0
+buy WallShelf 1.5 -8.25 0
+buy Poster3 2.55 -8.45 0
+buy Gondola -1.6 -3.4 1
+buy DisplayTable -3.2 -0.7 2
+buy Rug -3.2 -1.6 0
+buy NeonSign 4.95 -5.0 3
+buy WallScreen 4.95 -3.0 3
+buy PlantTall 4.5 -0.6 0
+# ---- the back rooms
+buy PackingTable 2.9 -13.1 0
+buy Workbench -8.4 -13.1 0
+buy JobShelf -6.4 -13.2 0
+buy StockRack -12.7 -10.4 1
+buy StockRack -12.7 -12.0 1
+# ---- goods
+shelf -12.75 -7.9 psu motherboard gpu motherboard
+shelf -12.75 -6.7 gpu cooler gpu cpu,paste-frostholm-p1
+shelf -12.75 -5.5 psu cooler,fan ram,ssd,hdd ram,ssd
+shelf -12.75 -4.3 monitor networking headset,speaker cpu,networking
+shelf -11.3 -8.2 case desktop,ups case
+shelf -10.1 -8.2 monitor case monitor
+shelf -10.2 -4.8 keyboard mouse,mousepad headset gpu cooler ssd,ram
+shelf -9.0 -4.8 keyboard controller,webcam mouse psu fan,paste cable,adapter
+shelf -1.6 -4.6 laptop keyboard mouse psu ram,ssd cable,accessory
+shelf -1.6 -3.4 laptop keyboard headset motherboard cooler,fan mouse,mousepad
+shelf 1.5 -8.25 speaker headset,webcam controller,microphone cable,adapter
+shelf -0.55 -8.25 gpu cpu gpu cpu
+shelf 0.4 -8.25 laptop gpu cpu laptop
+shelf -3.2 -0.7 desktop,laptop
+shelf -2.6 -7.95 laptop
+furniture
+days 10
+full
+hour 11.3
+hands
+minutes 10

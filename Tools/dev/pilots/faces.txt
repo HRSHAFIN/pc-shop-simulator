@@ -1,0 +1,7 @@
+# Customers close up in the shop, in the street and at the till, at three qualities.
+start seed=9 days=3 ticks=100 ; wait 0.5 ; hide hud
+do OpenShop ; until help ; helpat ; wait 0.8
+preset 2 ; wait 1.2 ; shot f1_high ; preset 1 ; wait 1.2 ; shot f2_medium ; preset 3 ; wait 1.2 ; shot f3_ultra
+preset 2 ; until help ; run 60 ; until help ; helpat ; wait 1.0 ; shot f4_next
+until till ; at 3.9 -4.0 -90 ; mode till ; wait 2.5 ; shot f6_till ; wait 3 ; shot f7_till ; wait 3 ; shot f8_till
+key Space ; wait 0.5 ; key Space ; wait 0.5 ; key Space ; wait 0.5 ; key Space ; wait 0.8 ; key Space ; wait 1.0 ; shot f9_paid
