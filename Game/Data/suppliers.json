@@ -1,0 +1,16 @@
+{
+  "Suppliers": [
+    { "Id": "cityparts", "Name": "City Parts Depot", "Price": 0.945, "DaysMin": 0, "DaysMax": 0, "MinOrder": 0, "Fee": 300, "Faulty": 0.010, "Late": 0.01, "Careless": 0.012, "Pays": 1.0, "Level": 1 },
+    { "Id": "nordhall", "Name": "Nordhall Distribution", "Price": 0.905, "DaysMin": 1, "DaysMax": 2, "MinOrder": 40000, "Fee": 800, "Faulty": 0.015, "Late": 0.03, "Careless": 0.020, "Pays": 1.0, "Level": 2 },
+    { "Id": "secondlife", "Name": "Second Life Refurb", "Price": 0.55, "DaysMin": 2, "DaysMax": 3, "MinOrder": 25000, "Fee": 600, "Faulty": 0.090, "Late": 0.04, "Careless": 0.030, "Pays": 0.8, "Level": 3, "Used": true, "Only": ["cpu", "gpu", "ram", "ssd", "hdd", "monitor", "laptop", "psu"] },
+    { "Id": "farport", "Name": "Farport Import", "Price": 0.845, "DaysMin": 4, "DaysMax": 6, "MinOrder": 100000, "Fee": 2500, "Faulty": 0.060, "Late": 0.12, "Careless": 0.065, "Pays": 0.6, "Level": 4 },
+    { "Id": "signature", "Name": "Signature Partners", "Price": 0.87, "DaysMin": 2, "DaysMax": 2, "MinOrder": 120000, "Fee": 0, "Faulty": 0.004, "Late": 0.01, "Careless": 0.005, "Pays": 1.0, "Level": 6, "Premium": true }
+  ],
+  "Wholesale": {
+    "cpu": 0.97, "gpu": 0.97, "laptop": 0.97, "desktop": 0.965,
+    "motherboard": 0.94, "ram": 0.94, "ssd": 0.94, "hdd": 0.94, "monitor": 0.94,
+    "psu": 0.91, "case": 0.91, "cooler": 0.91, "networking": 0.91, "ups": 0.91,
+    "keyboard": 0.86, "mouse": 0.86, "headset": 0.86, "speaker": 0.86, "microphone": 0.86, "webcam": 0.86, "controller": 0.86, "chair": 0.86,
+    "fan": 0.76, "paste": 0.68, "mousepad": 0.72, "cable": 0.66, "adapter": 0.68, "accessory": 0.70, "mobile": 0.80
+  }
+}

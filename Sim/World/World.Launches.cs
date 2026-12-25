@@ -21,12 +21,10 @@ public sealed partial class World
     public int Allotment(ProductDef p) => p.Launch > 0 && S.Day < LaunchDay(p) + FreshDays && !S.Sandbox ? 2 + S.Level / 3 : 0;
 
     /// <summary>What a new model costs before the market has had its say: a little more than it is worth.</summary>
-    private static long LaunchPrice(ProductDef p) => (long)Math.Round(p.BasePriceCents * 1.05 / 10) * 10;
+    private static Taka LaunchPrice(ProductDef p) => (p.Price * 1.05).Shop();
 
     /// <summary>A newer model that takes the place of this one and is on sale, or null.</summary>
     public ProductDef? Newer(ProductDef p) { foreach (var q in Data.Products) if (q.Replaces == p.Id && Launched(q)) return q; return null; }
-
-    private static string InSentence(string category) { string one = GameData.One(category); return one[(one.IndexOf(' ') + 1)..]; }
 
     private void LaunchNews()
     {
@@ -38,14 +36,14 @@ public sealed partial class World
             if (S.Day == day - ShownAhead)
                 AddNews(new NewsItem
                 {
-                    Kind = "soon", Products = p.Replaces, Demand = 0.7, Day = S.Day, EndDay = day - 1, Shows = p.Id, Title = $"{p.Brand} shows the {p.Model}",
-                    Text = $"{p.Tagline}. On sale from {Weekdays[(day - 1) % 7]}, day {day}. Suppliers take orders already{(old != null ? $", and many now wait instead of buying the {old.Model}" : "")}.",
+                    Kind = "soon", Products = p.Replaces, Demand = 0.7, Day = S.Day, EndDay = day - 1, Shows = p.Id, Title = T("launch.shows-the", p.Brand, p.Model),
+                    Text = T("launch.on-sale-from-day-suppliers", p.Tagline, WeekdayOf(day), day, old != null ? T("launch.and-many-now-wait-instead", old.Model) : ""),
                 });
             else if (S.Day == day)
                 AddNews(new NewsItem
                 {
-                    Kind = "launch", Products = p.Id, Demand = 1.8, Supply = 0.65, Visitors = p.UnlockLevel <= S.Level + 1 ? 1.12 : 1, Day = S.Day, EndDay = S.Day + FreshDays - 1, Shows = p.Id, Title = $"The {p.Name} is here",
-                    Text = $"Everybody asks for the new {InSentence(p.Category)}. There are not enough of them yet, so the price is high at first{(old != null ? $". The {old.Model} gets cheaper" : "")}.",
+                    Kind = "launch", Products = p.Id, Demand = 1.8, Supply = 0.65, Visitors = p.UnlockLevel <= S.Level + 1 ? 1.12 : 1, Day = S.Day, EndDay = S.Day + FreshDays - 1, Shows = p.Id, Title = T("launch.the-is-here", p.Name),
+                    Text = T("launch.everybody-asks-for-the-new", T($"category.{p.Category}.bare"), old != null ? T("launch.the-gets-cheaper", old.Model) : ""),
                 });
         }
     }

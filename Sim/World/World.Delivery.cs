@@ -3,8 +3,6 @@ namespace PCShop.Sim;
 // Local deliveries by an employee of the shop.
 public sealed partial class World
 {
-    public const long LocalCharge = 690;
-
     /// <summary>Whether somebody who delivers in town works today.</summary>
     public bool HasDriver() { foreach (var s in S.Staff) if (s.Role == "driver" && !OffOn(s, S.Day)) return true; return false; }
 
@@ -16,11 +14,11 @@ public sealed partial class World
         switch (s.Task)
         {
             case "leave":
-                s.Status = "On the way to customers";
+                s.Status = T("delivery.on-the-way-to-customers");
                 if (s.Path.Count < 2 && s.Z < 1 && !Send(s, Nav.WayRight, Nav.WayZ)) { s.Task = "out"; return; }
                 if (!Walk(s)) return;
                 s.Task = "out";
-                s.Status = "Delivering in town";
+                s.Status = T("delivery.delivering-in-town");
                 s.Timer = (30 + 9 * S.WebOrders.Count(o => o.Driver == s.Id && o.Status == "out")) * 10;
                 return;
             case "out":
@@ -30,11 +28,11 @@ public sealed partial class World
                 return;
         }
         var ready = S.WebOrders.Where(o => o.Status == "packed" && o.Method == "local").OrderBy(o => o.Id).Take(4).ToList();
-        if (ready.Count == 0 || Minute > CloseMinute - 40) { Idle(s, "Waiting for local orders"); return; }
+        if (ready.Count == 0 || Minute > CloseMinute - 40) { Idle(s, T("delivery.waiting-for-local-orders")); return; }
         var table = FurnitureById(ready[0].Table) ?? S.Furniture.Find(f => Data.F(f.Def).Kind == "packing");
-        if (table == null) { Idle(s, "Waiting for local orders"); return; }
+        if (table == null) { Idle(s, T("delivery.waiting-for-local-orders")); return; }
         s.Task = "fetch";
-        s.Status = "Collecting parcels";
+        s.Status = T("delivery.collecting-parcels");
         if (!Be(s, WorkSpot(table))) return;
         foreach (var o in ready) { o.Status = "out"; o.Driver = s.Id; }
         Say("driver", s.Id, ready.Count);
@@ -50,9 +48,9 @@ public sealed partial class World
             if (o.Status != "out" || o.Driver != s.Id) continue;
             o.Status = "delivered";
             o.Driver = 0;
-            EarnTaxed(o.Total - o.Lines.Sum(l => l.Cost * l.Qty), "shipping", "Delivery charge");
+            EarnTaxed(o.Total - o.Lines.Sum(l => l.Cost * l.Qty), "shipping", T("common.delivery-charge"));
             bool broken = _rWeb.Chance(o.Damage * 0.4);
-            long goods = o.Lines.Sum(l => l.Cost * l.Qty);
+            var goods = o.Lines.Sum(l => l.Cost * l.Qty);
             foreach (int id in o.Units.ToArray())
             {
                 var u = U(id);
@@ -66,8 +64,8 @@ public sealed partial class World
             AddXp(8);
             if (broken)
             {
-                Pay(goods, "refunds", "Damaged in transit: " + o.Name);
-                Note($"A parcel for {o.Name} arrived damaged. You refunded {Det.Money(goods)}.", "bad");
+                Pay(goods, "refunds", T("common.damaged-in-transit", o.Name));
+                Note(T("common.a-parcel-for-arrived-damaged", o.Name, goods), "bad");
                 AddReview(o.Name, 24, Words(o.Padding ? WebBroken : WebLoose, o.Id), true);
             }
             else if (_rWeb.Chance(0.40)) AddReview(o.Name, 82 + (o.Paper ? 6 : 0) + s.Skill - (S.Day > o.ShipBy ? 30 : 0), Words(S.Day > o.ShipBy ? WebLate : WebLocal, o.Id, Data.P(o.Lines[0].Product).Category), true);

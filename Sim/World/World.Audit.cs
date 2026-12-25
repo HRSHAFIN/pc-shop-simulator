@@ -57,7 +57,7 @@ public sealed partial class World
     /// <summary>For automated checks only: a new item appears on a workbench, or in someone's hands when no bench is given.</summary>
     public int Conjure(string product, int actor, int bench = 0)
     {
-        var u = NewUnit(product, Market(product).Price * 7 / 10, "check");
+        var u = NewUnit(product, Market(product).Price * 0.7, "check");
         if (bench != 0) Move(u, Place.Tray, bench); else Move(u, Place.Hand, actor);
         return u.Id;
     }
@@ -67,7 +67,7 @@ public sealed partial class World
     {
         var k = new Carton { Id = NewId(), Product = product, Supplier = "cityparts", Rot = rot };
         S.Cartons.Add(k); _cartons.Add(k.Id, k); Stand(k, x, z);
-        for (int i = 0; i < Data.P(product).PackSize; i++) Move(NewUnit(product, Market(product).Price * 7 / 10, "check"), Place.Carton, k.Id);
+        for (int i = 0; i < Data.P(product).PackSize; i++) Move(NewUnit(product, Market(product).Price * 0.7, "check"), Place.Carton, k.Id);
         return k;
     }
 
@@ -75,10 +75,10 @@ public sealed partial class World
     public WebOrder ConjureParcel(string product, string method, string box)
     {
         var table = S.Furniture.Find(f => Data.F(f.Def).Kind == "packing") ?? throw new InvalidOperationException("There is no packing table.");
-        var o = new WebOrder { Id = NewId(), Day = S.Day, Name = Person(_rWeb).Name, Town = _rWeb.Pick(Streets), Method = method, Status = "packed", Box = box, Padding = true, Taped = true, Table = table.Id, ShipBy = S.Day, Damage = 0.02 };
+        var o = new WebOrder { Id = NewId(), Day = S.Day, Name = Person(_rWeb).Name, Town = _rWeb.Pick(Data.Names.Streets), Method = method, Status = "packed", Box = box, Padding = true, Taped = true, Table = table.Id, ShipBy = S.Day, Damage = 0.02 };
         o.Label = $"{o.Name}, {o.Town}";
         o.Lines.Add(new OrderLine { Product = product, Qty = 1, Cost = PriceOf(product) });
-        o.Total = o.Lines[0].Cost + LocalCharge;
+        o.Total = o.Lines[0].Cost + ShipMethod(method).Charge;
         S.WebOrders.Add(o);
         var u = U(Conjure(product, 1));
         u.Reserved = o.Id;

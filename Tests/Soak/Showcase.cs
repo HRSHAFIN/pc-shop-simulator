@@ -32,10 +32,10 @@ internal static class Showcase
                 case "seed":
                     w = World.Create(data, new NewGame { Seed = ulong.Parse(a[1]) });
                     bot = new World.Bot(w) { EagerToHire = true, Furnishes = false };
-                    w.S.Level = World.MaxLevel; w.S.Xp = World.LevelXp[World.MaxLevel];
+                    w.S.Level = World.MaxLevel; w.S.Xp = w.LevelXp[World.MaxLevel];
                     break;
                 case "name": w.S.ShopName = line[5..]; break;
-                case "cash": w.S.Cash = long.Parse(a[1]) * 100; break;
+                case "cash": w.S.Cash = new(long.Parse(a[1])); break;
                 case "stage": while (w.S.Stage < int.Parse(a[1])) { int s = w.S.Stage; Do(line, new Cmd(Op.Expand)); if (w.S.Stage == s) break; } break;
                 case "buy": Do(line, new Cmd(Op.BuyFurniture, a.Length > 4 ? int.Parse(a[4]) : 0, X: F(a[2]), Z: F(a[3]), S: a[1])); break;
                 case "move": Do(line, new Cmd(Op.MoveFurniture, int.Parse(a[1]), int.Parse(a[4]), X: F(a[2]), Z: F(a[3]))); break;

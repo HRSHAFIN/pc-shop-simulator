@@ -30,21 +30,6 @@ public static class Det
 
     public static double Clamp01(double v) => v < 0 ? 0 : v > 1 ? 1 : v;
 
-    /// <summary>Rounds a price the way shops do: 4.99, 12.99, 549, 1499.</summary>
-    public static long ShopPrice(double cents)
-    {
-        if (cents < 2000) return Math.Max(99, (long)Math.Round(cents / 100) * 100 - 1);
-        if (cents < 10000) return (long)Math.Round(cents / 100) * 100 - 1;
-        if (cents < 50000) return (long)Math.Round(cents / 500) * 500 - 100;
-        return (long)Math.Round(cents / 1000) * 1000 - 100;
-    }
-
-    /// <summary>Money for people to read: $1,249 or $4.99.</summary>
-    public static string Money(long cents)
-    {
-        string sign = cents < 0 ? "-" : "";
-        long a = Math.Abs(cents);
-        string whole = (a / 100).ToString("#,0", System.Globalization.CultureInfo.InvariantCulture);
-        return a % 100 == 0 ? $"{sign}${whole}" : $"{sign}${whole}.{a % 100:00}";
-    }
+    /// <summary>For the conversion to language tables only.</summary>
+    public static string Money(Taka t) => t.Write(false);
 }

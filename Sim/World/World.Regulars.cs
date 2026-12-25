@@ -35,7 +35,7 @@ public sealed partial class World
             if (r.Love >= 22) return;
             S.Regulars.Remove(r);
             Count("lostregulars");
-            Note($"{r.Name} was a regular customer. After today they will not come back.", "bad");
+            Note(T("regulars.was-a-regular-customer-after", r.Name), "bad");
             return;
         }
         if (!c.Bought || c.Visit is not ("" or "collect") || score < 73 || S.Regulars.Count >= MaxRegulars || !_rLife.Chance(S.Loyalty ? 0.11 : 0.055) || S.Regulars.Exists(x => x.Name == c.Name)) return;
@@ -46,52 +46,50 @@ public sealed partial class World
         });
         Count("regulars");
         Say("regular", S.Regulars[^1].Id, c.Id, c.X, c.Z, c.Name);
-        if (S.Regulars.Count is 1 or 2 or 5 or 10 or 20 or 30 or MaxRegulars) Note(S.Regulars.Count <= 2 ? $"{c.Name} likes it here and will come again." : $"{c.Name} likes it here. You now have {S.Regulars.Count} regular customers.", "good");
+        if (S.Regulars.Count is 1 or 2 or 5 or 10 or 20 or 30 or MaxRegulars) Note(S.Regulars.Count <= 2 ? T("regulars.likes-it-here-and-will", c.Name) : T("regulars.likes-it-here-you-now", c.Name, S.Regulars.Count), "good");
     }
 
     /// <summary>Switches a house rule. S: loyalty or insurance; in free play also tax, visitors, market, theft and power. A: the value.</summary>
-    private string? SetPolicy(in Cmd c, bool apply)
+    private Msg? SetPolicy(in Cmd c, bool apply)
     {
         switch (c.S)
         {
             case "loyalty":
-                if (c.A == 1 && S.Level < LoyaltyLevel && !S.Sandbox) return $"Unlocks at level {LoyaltyLevel}.";
-                if ((c.A == 1) == S.Loyalty) return S.Loyalty ? "The cards are already in use." : "There are no loyalty cards.";
+                if (c.A == 1 && S.Level < LoyaltyLevel && !S.Sandbox) return T("common.unlocks-at-level", LoyaltyLevel);
+                if ((c.A == 1) == S.Loyalty) return S.Loyalty ? T("regulars.the-cards-are-already-in") : T("regulars.there-are-no-loyalty-cards");
                 bool first = Counted("loyaltycards") == 0;
-                if (c.A == 1 && first && S.Cash < LoyaltyPrice) return $"You need {Det.Money(LoyaltyPrice)}.";
+                if (c.A == 1 && first && S.Cash < Economy.LoyaltyCards) return T("common.you-need", Economy.LoyaltyCards);
                 if (!apply) return null;
-                if (c.A == 1 && first) { Pay(LoyaltyPrice, "marketing", "Loyalty cards"); Count("loyaltycards"); }
+                if (c.A == 1 && first) { Pay(Economy.LoyaltyCards, "marketing", T("common.loyalty-cards")); Count("loyaltycards"); }
                 S.Loyalty = c.A == 1;
                 return null;
             case "insurance":
-                if (c.A == 1) return S.Insured ? "You are insured." : "Wait for the insurance company to write to you.";
-                if (!S.Insured) return "You have no insurance.";
+                if (c.A == 1) return S.Insured ? T("regulars.you-are-insured") : T("regulars.wait-for-the-insurance-company");
+                if (!S.Insured) return T("regulars.you-have-no-insurance");
                 if (apply) S.Insured = false;
                 return null;
         }
-        if (!S.Sandbox) return "This is fixed for the whole game.";
+        if (!S.Sandbox) return T("regulars.this-is-fixed-for-the");
         switch (c.S)
         {
-            case "tax": if (c.A is < 0 or > 25) return "Choose 0 to 25 percent."; if (apply) S.TaxPercent = c.A; return null;
-            case "visitors": if (c.A is < 50 or > 200) return "Choose 50 to 200 percent."; if (apply) S.DemandSetting = c.A / 100.0; return null;
-            case "market": if (c.A is < 0 or > 200) return "Choose 0 to 200 percent."; if (apply) S.VolatilitySetting = c.A / 100.0; return null;
+            case "tax": if (c.A is < 0 or > 25) return T("regulars.choose-0-to-25-percent"); if (apply) S.TaxPercent = c.A; return null;
+            case "visitors": if (c.A is < 50 or > 200) return T("regulars.choose-50-to-200-percent"); if (apply) S.DemandSetting = c.A / 100.0; return null;
+            case "market": if (c.A is < 0 or > 200) return T("regulars.choose-0-to-200-percent"); if (apply) S.VolatilitySetting = c.A / 100.0; return null;
             case "theft": if (apply) S.Theft = c.A == 1; return null;
             case "power": if (apply) S.PowerCuts = c.A == 1; return null;
         }
-        return "Unknown rule.";
+        return T("regulars.unknown-rule");
     }
-
-    public const long LoyaltyPrice = 4_000;
 
     // ---- used parts
 
-    private static readonly string[] TradeSound = ["I bought a better one last month. This one still runs fine.", "It was in my old PC. I used it until yesterday.", "A present I never needed. It has hardly been used.", "I'm switching to a laptop, so I don't need it any more.", "It ran every evening for two years without a problem."];
-    private static readonly string[] TradeDoubtful = ["I think it works. I haven't tried it for a while.", "It was in a box in the cellar. It should be fine.", "My cousin gave it to me. No idea how old it is.", "It got a bit hot sometimes, but that's normal, isn't it?", "I'd rather sell it today than tomorrow."];
+    private static readonly Msg[] TradeSound = [T("regulars.i-bought-a-better-one"), T("regulars.it-was-in-my-old"), T("regulars.a-present-i-never-needed"), T("regulars.im-switching-to-a-laptop"), T("regulars.it-ran-every-evening-for")];
+    private static readonly Msg[] TradeDoubtful = [T("regulars.i-think-it-works-i"), T("regulars.it-was-in-a-box"), T("regulars.my-cousin-gave-it-to"), T("regulars.it-got-a-bit-hot"), T("regulars.id-rather-sell-it-today")];
 
     /// <summary>Somebody brings a used part to sell.</summary>
     private void OfferTrade()
     {
-        var pool = Data.Products.Where(p => p.Category is "gpu" or "cpu" or "ram" or "ssd" or "hdd" or "psu" or "monitor" or "keyboard" or "headset" or "motherboard" && Around(p, S.Level) && !Fresh(p) && p.BasePriceCents >= 3_000).ToList();
+        var pool = Data.Products.Where(p => p.Category is "gpu" or "cpu" or "ram" or "ssd" or "hdd" or "psu" or "monitor" or "keyboard" or "headset" or "motherboard" && Around(p, S.Level) && !Fresh(p) && p.Price.N >= 3_500).ToList();
         var p = _rLife.Pick(pool);
         var c = Make(Archetypes[_rLife.Range(0, 4)]);
         c.Type = CustomerType.Visitor;
@@ -100,74 +98,76 @@ public sealed partial class World
         c.Hidden = roll < 0.12 ? Defect.Dead : roll < 0.24 ? Defect.Unstable : roll < 0.36 ? Defect.Cosmetic : Defect.None;
         // What they say is often, but not always, a hint.
         bool doubtful = _rLife.Chance(c.Hidden is Defect.Dead or Defect.Unstable ? 0.75 : 0.22);
-        long market = _market[p.Id].Price;
+        var market = _market[p.Id].Price;
         c.Offer = Rounded(market * _rLife.Between(0.40, 0.66));
-        c.Floor = Math.Min(c.Offer, Rounded(c.Offer * _rLife.Between(0.68, 0.94)));
-        c.Wants.Add(new Want { Category = p.Category, Brand = p.Id, Fits = _rLife.Pick(doubtful ? TradeDoubtful : TradeSound) });
+        c.Floor = Taka.Min(c.Offer, Rounded(c.Offer * _rLife.Between(0.68, 0.94)));
+        c.Wants.Add(new Want { Category = p.Category, Brand = p.Id, Story = _rLife.Pick(doubtful ? TradeDoubtful : TradeSound) });
         Spawn(c);
     }
 
-    private static long Rounded(double cents) => Math.Max(100, (long)Math.Round(cents / 100) * 100);
+    /// <summary>An amount two people agree on: tens for small things, then fifties and hundreds.</summary>
+    private static Taka Rounded(Taka t) => Taka.Max(new(10), t.To(t.N < 1_000 ? 10 : t.N < 5_000 ? 50 : 100));
 
-    /// <summary>Answers somebody who sells a used part. A customer; B: 0 no, 1 pay what they ask, 2 offer N cents, 3 test it first.</summary>
-    private string? TradeIn(int actor, in Cmd c, bool apply)
+    /// <summary>Answers somebody who sells a used part. A customer; B: 0 no, 1 pay what they ask, 2 offer N Taka, 3 test it first.</summary>
+    private Msg? TradeIn(int actor, in Cmd c, bool apply)
     {
-        var k = Visitor(c.A, "sell", out string? bad);
+        var k = Visitor(c.A, "sell", out var bad);
         if (k == null || bad != null) return bad;
         var p = Data.P(k.Wants[0].Brand);
         switch (c.B)
         {
             case 0:
                 if (!apply) return null;
-                Speak(k, _rLife.Pick(["All right, I'll keep it then.", "No problem. I'll ask around.", "Pity. Bye!"]));
+                Speak(k, _rLife.Pick([T("regulars.all-right-ill-keep-it"), T("regulars.no-problem-ill-ask-around"), T("regulars.pity-bye")]));
                 Served(k, 0.7);
                 return null;
             case 1:
-                if (S.Cash < k.Offer) return "You cannot pay that much.";
+                if (S.Cash < k.Offer) return T("regulars.you-cannot-pay-that-much");
                 if (apply) BuyUsed(actor, k, p, k.Offer);
                 return null;
             case 2:
-                if (c.N < 100 || c.N >= k.Offer) return "Offer less than they ask.";
-                if (S.Cash < c.N) return "You cannot pay that much.";
+                var bid = new Taka(c.N);
+                if (c.N < 10 || bid >= k.Offer) return T("regulars.offer-less-than-they-ask");
+                if (S.Cash < bid) return T("regulars.you-cannot-pay-that-much");
                 if (!apply) return null;
-                if (c.N >= k.Floor) { BuyUsed(actor, k, p, c.N); return null; }
-                if (c.N < k.Floor * 0.7 || ++k.Rounds >= 3)
+                if (bid >= k.Floor) { BuyUsed(actor, k, p, bid); return null; }
+                if (bid < k.Floor * 0.7 || ++k.Rounds >= 3)
                 {
-                    Speak(k, c.N < k.Floor * 0.7 ? "Are you joking? I'd rather keep it." : "Then we have no deal. Bye.");
+                    Speak(k, bid < k.Floor * 0.7 ? T("regulars.are-you-joking-id-rather") : T("regulars.then-we-have-no-deal"));
                     Served(k, 0.3);
                     return null;
                 }
-                k.Offer = Math.Max(k.Floor, Rounded(k.Offer - (k.Offer - k.Floor) * 0.5));
+                k.Offer = Taka.Max(k.Floor, Rounded(k.Offer - (k.Offer - k.Floor) * 0.5));
                 k.Patience -= 10;
-                Speak(k, $"Hmm. I could go down to {Det.Money(k.Offer)}.");
+                Speak(k, T("regulars.hmm-i-could-go-down", k.Offer));
                 return null;
             case 3:
-                if (k.Checked) return "You have tested it already.";
+                if (k.Checked) return T("regulars.you-have-tested-it-already");
                 if (S.PowerOut) return NoPower;
                 if (!apply) return null;
                 k.Checked = true;
                 k.Patience -= 14;
                 k.Found = k.Hidden == Defect.Unstable && _rLife.Chance(0.35) ? Defect.None : k.Hidden;
-                if (k.Found == Defect.Dead) { k.Offer = Rounded(k.Offer * 0.2); k.Floor = Rounded(k.Floor * 0.12); Speak(k, "But... last week it worked! Do you want it for parts?"); }
-                else if (k.Found == Defect.Unstable) { k.Offer = Rounded(k.Offer * 0.55); k.Floor = Rounded(k.Floor * 0.45); Speak(k, "Oh. I'd let it go for less, then."); }
-                else Speak(k, "See? It works.");
+                if (k.Found == Defect.Dead) { k.Offer = Rounded(k.Offer * 0.2); k.Floor = Rounded(k.Floor * 0.12); Speak(k, T("regulars.but-last-week-it-worked")); }
+                else if (k.Found == Defect.Unstable) { k.Offer = Rounded(k.Offer * 0.55); k.Floor = Rounded(k.Floor * 0.45); Speak(k, T("regulars.oh-id-let-it-go")); }
+                else Speak(k, T("regulars.see-it-works"));
                 Say("tested", k.Id, (int)k.Found, k.X, k.Z, p.Id);
                 return null;
         }
-        return "Choose what to do.";
+        return T("common.choose-what-to-do");
     }
 
-    private void BuyUsed(int actor, Customer k, ProductDef p, long price)
+    private void BuyUsed(int actor, Customer k, ProductDef p, Taka price)
     {
         Pay(price, "tradein", p.Name);
         var u = NewUnit(p.Id, price, "tradein");
-        u.Used = true;
+        u.Condition = Condition.Used;
         u.Defect = k.Hidden;
         var h = HandOf(actor);
         if (actor <= MaxPlayers && h.Carton == 0 && CanCarry(actor, h, Data.P(u.Product))) Move(u, Place.Hand, actor); else PutAwaySomewhere(u);
         k.Bought = true;
-        k.Fit = 0.9; k.PriceFeel = Det.Clamp01(0.55 + (double)price / Math.Max(1, _market[p.Id].Price) * 0.7);
-        Speak(k, _rLife.Pick(["Deal. Thank you!", "Great, that pays for my groceries.", "Good to know it goes to someone who needs it."]));
+        k.Fit = 0.9; k.PriceFeel = Det.Clamp01(0.55 + price / _market[p.Id].Price * 0.7);
+        Speak(k, _rLife.Pick([T("regulars.deal-thank-you"), T("regulars.great-that-pays-for-my"), T("regulars.good-to-know-it-goes")]));
         Say("bought", k.Id, u.Id, k.X, k.Z, p.Id, price);
         Count("tradeins");
         AddXp(6);

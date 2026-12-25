@@ -25,7 +25,7 @@ public enum Op : byte
 public readonly record struct Cmd(Op Op, int A = 0, int B = 0, int C = 0, float X = 0, float Z = 0, string S = "", long N = 0);
 
 /// <summary>Something that happened, for the view to show or play.</summary>
-public readonly record struct SimEvent(string Kind, int A = 0, int B = 0, float X = 0, float Z = 0, string Text = "", long Cents = 0);
+public readonly record struct SimEvent(string Kind, int A = 0, int B = 0, float X = 0, float Z = 0, Msg Text = default, Taka Amount = default);
 
 public sealed class NewGame
 {
@@ -33,8 +33,8 @@ public sealed class NewGame
     public string Mode { get; set; } = "career";
     public ulong Seed { get; set; } = 1;
     public string Player { get; set; } = "Owner";
-    /// <summary>Starting money in cents. 0: what the mode gives.</summary>
-    public long Cash { get; set; }
+    /// <summary>Starting money. Nothing: what the mode gives.</summary>
+    public Taka Cash { get; set; }
     public int TaxPercent { get; set; } = 5;
     public double Visitors { get; set; } = 1;
     public double MarketMoves { get; set; } = 1;
@@ -84,7 +84,7 @@ public sealed partial class World
 
     public static World Load(GameData data, string json)
     {
-        var w = new World(data, JsonSerializer.Deserialize<ShopState>(json) ?? throw new InvalidDataException("The save file is empty"));
+        var w = new World(data, JsonSerializer.Deserialize<ShopState>(Upgrade.Bring(json, data)) ?? throw new InvalidDataException("The save file is empty"));
         w.CatchUp();
         return w;
     }
@@ -95,7 +95,7 @@ public sealed partial class World
         foreach (var p in Data.Products)
         {
             if (_market.ContainsKey(p.Id)) continue;
-            var m = new MarketItem { Product = p.Id, Price = p.BasePriceCents, Rival = p.BasePriceCents, History = [.. Enumerable.Repeat((int)p.BasePriceCents, 30)] };
+            var m = new MarketItem { Product = p.Id, Price = p.Price, Rival = p.Price, History = [.. Enumerable.Repeat((int)p.Price.N, 30)] };
             S.Market.Add(m);
             _market.Add(p.Id, m);
         }
@@ -114,7 +114,7 @@ public sealed partial class World
     {
         uint h = 2166136261;
         void Mix(long v) { unchecked { for (int i = 0; i < 8; i++) { h ^= (byte)(v >> (i * 8)); h *= 16777619; } } }
-        Mix(S.Tick); Mix(S.Cash); Mix(S.Clock); Mix(S.NextId); Mix(S.Units.Count); Mix(S.Xp); Mix(S.Complaints.Count); Mix(S.Tools.Count); Mix((long)_rCust.State); Mix((long)_rJobs.State); Mix((long)_rStaff.State); Mix((long)_rWeb.State); Mix((long)_rLife.State); Mix(S.PowerOut ? 1 : 0);
+        Mix(S.Tick); Mix(S.Cash.N); Mix(S.Clock); Mix(S.NextId); Mix(S.Units.Count); Mix(S.Xp); Mix(S.Complaints.Count); Mix(S.Tools.Count); Mix((long)_rCust.State); Mix((long)_rJobs.State); Mix((long)_rStaff.State); Mix((long)_rWeb.State); Mix((long)_rLife.State); Mix(S.PowerOut ? 1 : 0);
         foreach (var c in S.Customers) { Mix(c.Id); Mix(BitConverter.SingleToInt32Bits(c.X)); Mix(BitConverter.SingleToInt32Bits(c.Z)); Mix((int)c.Doing); }
         foreach (var s in S.Staff) { Mix(BitConverter.SingleToInt32Bits(s.X)); Mix(BitConverter.SingleToInt32Bits(s.Z)); }
         return h;
@@ -139,17 +139,20 @@ public sealed partial class World
     private void LayoutChanged() { LayoutVersion++; StockVersion++; Nav.Rebuild(S, Data); }
 
     private int NewId() => ++S.NextId;
-    private void Say(string kind, int a = 0, int b = 0, float x = 0, float z = 0, string text = "", long cents = 0) => Events.Add(new SimEvent(kind, a, b, x, z, text, cents));
+    private void Say(string kind, int a = 0, int b = 0, float x = 0, float z = 0, Msg text = default, Taka amount = default) => Events.Add(new SimEvent(kind, a, b, x, z, text, amount));
+    /// <summary>With a name or an id instead of a sentence, for example a product or a slot.</summary>
+    private void Say(string kind, int a, int b, float x, float z, string about, Taka amount = default) => Say(kind, a, b, x, z, Msg.Plain(about), amount);
     /// <summary>A message for the players' notification list. Tone: info, good, bad or warn.</summary>
-    private void Note(string text, string tone = "info") => Events.Add(new SimEvent("note:" + tone, Text: text));
+    private void Note(Msg text, string tone = "info") => Events.Add(new SimEvent("note:" + tone, Text: text));
     private void Count(string key, int by = 1) => S.Counters[key] = S.Counters.GetValueOrDefault(key) + by;
     public int Counted(string key) => S.Counters.GetValueOrDefault(key);
     private static string Clean(string s, string fallback) { s = new string((s ?? "").Where(c => !char.IsControl(c)).ToArray()).Trim(); return s.Length == 0 ? fallback : s.Length > 24 ? s[..24].Trim() : s; }
 
     public int Minute => S.Clock / 10;
     public string ClockText => $"{Minute / 60:00}:{Minute % 60:00}";
-    public static readonly string[] Weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-    public string Weekday => Weekdays[(S.Day - 1) % 7];
+    /// <summary>The name of a weekday, counted from 0 for Monday.</summary>
+    public static Msg Weekday(int n) => T($"weekday.{n % 7}");
+    public static Msg WeekdayOf(int day) => Weekday(day - 1);
 
     public Unit U(int id) => _units[id];
     public bool HasUnit(int id) => _units.ContainsKey(id);
@@ -179,7 +182,7 @@ public sealed partial class World
     }
 
     /// <summary>Tries an action. Returns null when it was done, or the reason it was refused.</summary>
-    public string? Do(int actor, in Cmd c)
+    public Msg? Do(int actor, in Cmd c)
     {
         if (Run(actor, c, false) is { } no) return no;
         GiveHands(actor);
@@ -189,10 +192,10 @@ public sealed partial class World
     }
 
     /// <summary>The reason an action would be refused, or null. Changes nothing.</summary>
-    public string? Check(int actor, in Cmd c) => Run(actor, c, false);
+    public Msg? Check(int actor, in Cmd c) => Run(actor, c, false);
 
     // Each handler first checks, returning a reason in plain words, and changes things only when apply is true.
-    private string? Run(int actor, in Cmd c, bool apply) => c.Op switch
+    private Msg? Run(int actor, in Cmd c, bool apply) => c.Op switch
     {
         Op.OpenShop => OpenShop(apply), Op.CloseShop => CloseShop(apply), Op.EndDay => EndDay(apply),
         Op.PickCarton => PickCarton(actor, c, apply), Op.DropCarton => DropCarton(actor, c, apply), Op.RackCarton => RackCarton(actor, c, apply), Op.StockUnit => StockUnit(actor, c, apply), Op.BinCarton => BinCarton(actor, c, apply),
@@ -211,7 +214,7 @@ public sealed partial class World
         Op.TakeLoan => TakeLoan(c, apply), Op.RepayLoan => RepayLoan(c, apply), Op.StartAds => StartAds(c, apply), Op.Rename => Rename(c, apply), Op.Join => Join(actor, c, apply), Op.Part => PartWays(actor, apply), Op.SkipGoals => SkipGoals(apply),
         Op.Confront => Confront(actor, c, apply), Op.ResetPower => ResetPower(apply), Op.TradeIn => TradeIn(actor, c, apply), Op.AnswerContract => AnswerContract(c, apply), Op.SetAside => SetAside(c, apply),
         Op.AnswerLetter => AnswerLetter(c, apply), Op.SetDayOff => SetDayOff(c, apply), Op.SetPolicy => SetPolicy(c, apply), Op.SetRole => SetRole(c, apply),
-        _ => "Unknown action",
+        _ => T("shop.unknown-action"),
     };
 
     /// <summary>One tenth of a second.</summary>
@@ -245,22 +248,22 @@ public sealed partial class World
         ClaimMinute();
     }
 
-    private string? OpenShop(bool apply)
+    private Msg? OpenShop(bool apply)
     {
-        if (S.Phase == Phase.Open) return "The shop is already open.";
-        if (S.Phase != Phase.Morning) return "The day is over. End the day first.";
+        if (S.Phase == Phase.Open) return T("shop.the-shop-is-already-open");
+        if (S.Phase != Phase.Morning) return T("shop.the-day-is-over-end");
         if (!apply) return null;
         S.Phase = Phase.Open;
         S.Clock = OpenMinute * 10;
         S.NextVisitor = 0.3;
         Say("open");
-        Note("The shop is open.", "good");
+        Note(T("shop.the-shop-is-open"), "good");
         return null;
     }
 
-    private string? CloseShop(bool apply)
+    private Msg? CloseShop(bool apply)
     {
-        if (S.Phase != Phase.Open) return "The shop is not open.";
+        if (S.Phase != Phase.Open) return T("shop.the-shop-is-not-open");
         if (!apply) return null;
         BeginClosing();
         return null;
@@ -272,20 +275,20 @@ public sealed partial class World
         foreach (var c in S.Customers)
             if (c.Doing is Doing.Arrive or Doing.Browse or Doing.Walk or Doing.Demo or Doing.Sit && c.Basket.Count == 0 && (c.Visit == "" || c.Doing == Doing.Arrive)) GoHome(c, "");
         Say("close");
-        Note("Closed. The last customers are finishing up.");
+        Note(T("shop.closed-the-last-customers-are"));
     }
 
     private void EnterNight()
     {
         S.Phase = Phase.Night;
         Say("night");
-        Note("Everyone has left. End the day when you are ready.");
+        Note(T("shop.everyone-has-left-end-the"));
         CountStock();
     }
 
-    private string? Join(int actor, in Cmd c, bool apply)
+    private Msg? Join(int actor, in Cmd c, bool apply)
     {
-        if (actor < 1 || actor > MaxPlayers) return "The shop is full.";
+        if (actor < 1 || actor > MaxPlayers) return T("shop.the-shop-is-full");
         if (!apply) return null;
         string name = Clean(c.S, "Player " + actor);
         if (S.Hands.Exists(h => h.Actor != actor && h.Actor <= MaxPlayers && h.Name == name)) name += " " + actor;
@@ -294,7 +297,7 @@ public sealed partial class World
     }
 
     /// <summary>A player leaves: whatever they carried stays in the shop.</summary>
-    private string? PartWays(int actor, bool apply)
+    private Msg? PartWays(int actor, bool apply)
     {
         if (!apply) return null;
         var h = HandOf(actor);
@@ -305,9 +308,9 @@ public sealed partial class World
         return null;
     }
 
-    private string? Rename(in Cmd c, bool apply)
+    private Msg? Rename(in Cmd c, bool apply)
     {
-        if (string.IsNullOrWhiteSpace(c.S)) return "A shop needs a name.";
+        if (string.IsNullOrWhiteSpace(c.S)) return T("shop.a-shop-needs-a-name");
         if (apply) { S.ShopName = Clean(c.S, S.ShopName); Say("renamed"); }
         return null;
     }

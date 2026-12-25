@@ -1,0 +1,32 @@
+{
+  "News": [
+    { "Id": "memoryplant", "Kind": "shortage", "Category": "ram", "Supply": 0.45, "Days": 9 },
+    { "Id": "gpudelay", "Kind": "shortage", "Category": "gpu", "Demand": 1.15, "Supply": 0.50, "Days": 8 },
+    { "Id": "flash", "Kind": "shortage", "Category": "ssd,hdd", "Supply": 0.55, "Days": 7 },
+    { "Id": "chipfactory", "Kind": "shortage", "Category": "cpu,motherboard", "Supply": 0.60, "Days": 7 },
+    { "Id": "monitorglut", "Kind": "glut", "Category": "monitor", "Supply": 1.9, "Days": 8 },
+    { "Id": "storageglut", "Kind": "glut", "Category": "ssd", "Supply": 2.0, "Days": 8 },
+    { "Id": "orrinsale", "Kind": "glut", "Category": "gpu", "Brand": "Orrin", "Supply": 1.8, "Days": 7 },
+    { "Id": "starfall", "Kind": "hype", "Category": "gpu,monitor,ram", "Demand": 1.75, "Visitors": 1.12, "Days": 6 },
+    { "Id": "esports", "Kind": "hype", "Category": "headset,controller,mouse,keyboard,mousepad", "Demand": 1.8, "Visitors": 1.12, "Days": 5 },
+    { "Id": "streaming", "Kind": "hype", "Category": "microphone,webcam,headset", "Demand": 1.9, "Visitors": 1.05, "Days": 6 },
+    { "Id": "homeoffice", "Kind": "hype", "Category": "laptop,monitor,networking,webcam", "Demand": 1.6, "Visitors": 1.05, "Days": 7 },
+    { "Id": "term", "Kind": "school", "Category": "laptop,accessory,adapter,mouse,ssd", "Demand": 1.6, "Visitors": 1.15, "Days": 8 },
+    { "Id": "festival", "Kind": "fair", "Visitors": 1.35, "Days": 2 },
+    { "Id": "megabyte", "Kind": "rival", "Visitors": 0.84, "Days": 3 },
+    { "Id": "roadworks", "Kind": "roadworks", "Visitors": 0.78, "Days": 3 },
+    { "Id": "heatwave", "Kind": "heat", "Category": "cooler,fan,paste", "Demand": 2.1, "Supply": 0.9, "Days": 5 },
+    { "Id": "storms", "Kind": "storm", "Category": "ups,networking", "Demand": 2.0, "Supply": 0.9, "Visitors": 0.95, "Days": 4 }
+  ],
+  "BigSale": { "Id": "bigfriday", "Kind": "sale", "Demand": 1.25, "Visitors": 1.65, "Days": 3 },
+  "CompanyWishes": [
+    { "Id": "hiring", "A": "laptop", "MinA": 2, "MaxA": 6, "B": "mouse", "MinB": 2, "MaxB": 6 },
+    { "Id": "tinyscreens", "A": "monitor", "MinA": 4, "MaxA": 12, "B": "cable", "MinB": 4, "MaxB": 12 },
+    { "Id": "keyboards", "A": "keyboard", "MinA": 6, "MaxA": 16, "B": "mouse", "MinB": 6, "MaxB": 16 },
+    { "Id": "newoffice", "A": "desktop", "MinA": 2, "MaxA": 6, "B": "monitor", "MinB": 2, "MaxB": 6 },
+    { "Id": "meetings", "A": "headset", "MinA": 6, "MaxA": 16, "B": "webcam", "MinB": 6, "MaxB": 16 },
+    { "Id": "powercut", "A": "ups", "MinA": 3, "MaxA": 8, "B": "networking", "MinB": 3, "MaxB": 8 },
+    { "Id": "upgrade", "A": "ssd", "MinA": 8, "MaxA": 24, "B": "ram", "MinB": 8, "MaxB": 24 },
+    { "Id": "recording", "A": "speaker", "MinA": 3, "MaxA": 8, "B": "microphone", "MinB": 3, "MaxB": 8 }
+  ]
+}

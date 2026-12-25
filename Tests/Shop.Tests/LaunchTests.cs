@@ -13,7 +13,7 @@ public class Launch_From_the_first_picture_to_the_first_sale
         int day = w.LaunchDay(p);
         string Order(string supplier, int cartons) => $"{supplier}|{p.Id}*{cartons}";
         Assert.False(w.Announced(p));
-        Assert.DoesNotContain(World.Suppliers, s => w.Offers(s, p));
+        Assert.DoesNotContain(w.Suppliers, s => w.Offers(s, p));
         Assert.Contains("does not exist", w.Check(1, new Cmd(Op.PlaceOrder, S: Order("cityparts", 1))));
 
         Quiet.NextDay(w);
@@ -43,7 +43,7 @@ public class Launch_The_older_model_loses_value
     {
         var p = DataTests.Data.P("cpu-corvane-c5p");
         var w = Quiet.Shop(5, World.Create(DataTests.Data, new NewGame { Seed = 77 }).LaunchDay(p) - 1);
-        double before = w.Market(p.Replaces).Price, like = w.Market("cpu-orrin-a6").Price;
+        Taka before = w.Market(p.Replaces).Price, like = w.Market("cpu-orrin-a6").Price;
         Assert.Null(w.Newer(w.Data.P(p.Replaces)));
         while (w.S.Day < w.LaunchDay(p) + 16) { Quiet.NextDay(w); Assert.Null(w.Do(1, new Cmd(Op.OpenShop))); }
         Assert.Equal(p.Id, w.Newer(w.Data.P(p.Replaces))!.Id);
@@ -114,7 +114,7 @@ public class Goods_Hands_hold_one_chair_or_two_monitors
     {
         var w = Quiet.Shop();
         var lane = w.S.Furniture.SelectMany(f => f.Lanes).First();
-        string? Take(string id)
+        Msg? Take(string id)
         {
             int u = w.Conjure(id, 1);
             w.HandOf(1).Units.Remove(u); lane.Units.Add(u); w.U(u).At = Place.Lane; w.U(u).AtId = lane.Id;
@@ -142,7 +142,7 @@ public class Goods_Who_wants_a_chair_sits_down_first
             Assert.Null(w.Do(1, new Cmd(Op.BuyFurniture, 0, X: -2.6f, Z: -8.1f, S: "BulkShelf")));
             int shelf = w.S.Furniture[^1].Id;
             for (int i = 0; i < 4; i++) { w.Conjure("chair-pellory-p5", 1); Assert.Null(w.Do(1, new Cmd(Op.PutUnit, shelf, i / 2, X: 0.42f))); }
-            Assert.Null(w.Do(1, new Cmd(Op.SetPrice, S: "chair-pellory-p5", N: w.Market("chair-pellory-p5").Price)));
+            Assert.Null(w.Do(1, new Cmd(Op.SetPrice, S: "chair-pellory-p5", N: w.Market("chair-pellory-p5").Price.N)));
         });
         for (int i = 0; i < 4; i++)
         {

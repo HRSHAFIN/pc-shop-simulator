@@ -1,6 +1,6 @@
 namespace PCShop.Sim;
 
-public sealed record LetterText(string From, string Title, string Text, string Yes, string No);
+public sealed record LetterText(Msg From, Msg Title, Msg Text, Msg Yes, Msg No);
 
 // Letters that ask for a decision, and what follows from the answer.
 public sealed partial class World
@@ -9,19 +9,19 @@ public sealed partial class World
     public bool Active(string effect) { foreach (var e in S.Effects) if (e.Kind == effect && e.From <= S.Day && e.Until >= S.Day) return true; return false; }
 
     /// <summary>What the insurance costs each day.</summary>
-    public long InsuranceFee() => 900 + 600 * S.Stage;
+    public Taka InsuranceFee() => Economy.Insurance.Base + Economy.Insurance.PerStage * S.Stage;
 
     /// <summary>A letter in words.</summary>
     public LetterText Read(Letter l) => l.Kind switch
     {
-        "door" => new("Halden Building Service", "Your sliding door is wearing out", $"At our check-up the motor made a bad noise. We can replace it for {Det.Money(l.Cost)}. If it jams one day, shoppers will walk past until it is repaired.", "Replace it", "Wait and see"),
-        "aircon" => new("Halden Building Service", "The air conditioning is dripping", $"A service costs {Det.Money(l.Cost)}. Without it the system may stop, and nobody likes to stand in line in stuffy air.", "Order the service", "Wait and see"),
-        "school" => new("Northgate School", "Would you sponsor our coding club?", $"With {Det.Money(l.Cost)} we could buy ten small computers. We would gladly tell our students and their parents who helped us.", "Sponsor the club", "Not this time"),
-        "blog" => new("Pixelpost, the hardware blog", "We would like to write about you", $"We visit small shops that deserve it. For a test package worth {Det.Money(l.Cost)} our readers will hear about you. We cannot promise that the story will be printed.", "Send the package", "No, thank you"),
-        "inspection" => new("City fire department", "Fire safety inspection tomorrow", $"We will come by tomorrow at 14:00. No more than two cartons may stand on the pavement in front of your shop. Otherwise the fine is {Det.Money(l.Cost)}.", "All right", "All right"),
-        "insurance" => new("Harbourline Insurance", "Is your shop covered?", $"For {Det.Money(l.Cost)} a day we pay 80 percent of stolen goods and of repairs to the building. You can cancel on any day.", "Insure the shop", "No insurance"),
-        "pallet" => new(SupplierById("nordhall").Name, "Remaining stock, today only", $"We have {l.Amount} cartons of {Data.P(l.About).Name} left, {l.Amount * Data.P(l.About).PackSize} pieces. You can have them for {Det.Money(l.Cost)}, which is {Det.Money(l.Cost / Math.Max(1, l.Amount * Data.P(l.About).PackSize))} each. Delivery is tomorrow morning.", "Buy them all", "No, thank you"),
-        _ => new("", l.Kind, "", "Yes", "No"),
+        "door" => new(T("letters.halden-building-service"), T("letters.your-sliding-door-is-wearing"), T("letters.at-our-check-up-the", l.Cost), T("letters.replace-it"), T("letters.wait-and-see")),
+        "aircon" => new(T("letters.halden-building-service"), T("letters.the-air-conditioning-is-dripping"), T("letters.a-service-costs-without-it", l.Cost), T("letters.order-the-service"), T("letters.wait-and-see")),
+        "school" => new(T("letters.northgate-school"), T("letters.would-you-sponsor-our-coding"), T("letters.with-we-could-buy-ten", l.Cost), T("letters.sponsor-the-club"), T("letters.not-this-time")),
+        "blog" => new(T("letters.pixelpost-the-hardware-blog"), T("letters.we-would-like-to-write"), T("letters.we-visit-small-shops-that", l.Cost), T("letters.send-the-package"), T("letters.no-thank-you")),
+        "inspection" => new(T("letters.city-fire-department"), T("letters.fire-safety-inspection-tomorrow"), T("letters.we-will-come-by-tomorrow", l.Cost), T("letters.all-right"), T("letters.all-right")),
+        "insurance" => new(T("common.harbourline-insurance"), T("letters.is-your-shop-covered"), T("letters.for-a-day-we-pay", l.Cost, (int)Math.Round(Economy.Insurance.Pays * 100)), T("letters.insure-the-shop"), T("letters.no-insurance")),
+        "pallet" => new(Msg.Plain(SupplierById("nordhall").Name), T("letters.remaining-stock-today-only"), T("letters.we-have-cartons-of-left", l.Amount, Data.P(l.About).Name, l.Amount * Data.P(l.About).PackSize, l.Cost, l.Cost / Math.Max(1, l.Amount * Data.P(l.About).PackSize)), T("letters.buy-them-all"), T("letters.no-thank-you")),
+        _ => throw new InvalidOperationException("Unknown letter " + l.Kind),
     };
 
     private void LettersMorning()
@@ -30,19 +30,19 @@ public sealed partial class World
         {
             if (e.From == S.Day)
             {
-                string start = e.Kind switch
+                Msg start = e.Kind switch
                 {
-                    "door" => "The sliding door is stuck half open. Shoppers hesitate to come in until it is repaired.", "stuffy" => "The air conditioning has stopped. People lose their patience faster until it is repaired.",
-                    "school" => "Northgate School thanks you in its newsletter. More students are on their way.", "blog" => "Pixelpost has written about your shop! Many readers want to see it.", "noblog" => "Pixelpost has printed a story about another shop. Bad luck.",
-                    "inspection" => "The fire department comes today at 14:00. Keep the pavement clear.", _ => "",
+                    "door" => T("letters.the-sliding-door-is-stuck"), "stuffy" => T("letters.the-air-conditioning-has-stopped"),
+                    "school" => T("letters.northgate-school-thanks-you-in"), "blog" => T("letters.pixelpost-has-written-about-your"), "noblog" => T("letters.pixelpost-has-printed-a-story"),
+                    "inspection" => T("letters.the-fire-department-comes-today"), _ => default,
                 };
-                if (start != "") Note(start, e.Kind is "school" or "blog" ? "good" : e.Kind == "inspection" ? "warn" : "bad");
+                if (!start.Empty) Note(start, e.Kind is "school" or "blog" ? "good" : e.Kind == "inspection" ? "warn" : "bad");
             }
             if (e.Until == S.Day - 1 && e.Kind is "door" or "stuffy" && e.Until == S.Day - 1)
             {
-                long own = S.Insured ? e.Cost / 5 : e.Cost;
-                Pay(own, "repairs", e.Kind == "door" ? "Sliding door" : "Air conditioning");
-                Note($"{(e.Kind == "door" ? "The sliding door" : "The air conditioning")} works again. The emergency repair cost {Det.Money(own)}{(S.Insured ? ", the insurance paid the rest" : "")}.");
+                var own = S.Insured ? e.Cost * (1 - Economy.Insurance.Pays) : e.Cost;
+                Pay(own, "repairs", e.Kind == "door" ? T("letters.sliding-door") : T("letters.air-conditioning"));
+                Note(T("letters.works-again-the-emergency-repair", e.Kind == "door" ? T("letters.the-sliding-door") : T("letters.the-air-conditioning"), own, S.Insured ? T("letters.the-insurance-paid-the-rest") : ""));
             }
         }
         S.Effects.RemoveAll(e => e.Until < S.Day);
@@ -66,19 +66,19 @@ public sealed partial class World
         double size = 0.8 + 0.2 * S.Level;
         switch (kind)
         {
-            case "door": l.Cost = Rounded(24_000 * size); break;
-            case "aircon": l.Cost = Rounded(16_000 * size); break;
-            case "school": l.Cost = Rounded(12_000 * size); break;
-            case "blog": l.Cost = Rounded(9_000 * size); break;
+            case "door": l.Cost = Rounded(Economy.Letters.Door * size); break;
+            case "aircon": l.Cost = Rounded(Economy.Letters.Aircon * size); break;
+            case "school": l.Cost = Rounded(Economy.Letters.School * size); break;
+            case "blog": l.Cost = Rounded(Economy.Letters.Blog * size); break;
             case "insurance": l.Cost = InsuranceFee(); break;
-            case "inspection": l.Cost = Rounded(12_000 * size); S.Effects.Add(new Effect { Kind = kind, From = S.Day + 1, Until = S.Day + 1, Cost = l.Cost }); break;
+            case "inspection": l.Cost = Rounded(Economy.Letters.Fine * size); S.Effects.Add(new Effect { Kind = kind, From = S.Day + 1, Until = S.Day + 1, Cost = l.Cost }); break;
             case "pallet":
-                var pool = Data.Products.Where(p => Around(p, S.Level) && p.BasePriceCents is >= 1_500 and < 40_000 && Sells(p.Category)).ToList();
+                var pool = Data.Products.Where(p => Around(p, S.Level) && p.Price.N is >= 1_500 and < 48_000 && Sells(p.Category)).ToList();
                 if (pool.Count == 0) return;
                 var p = _rLife.Pick(pool);
                 l.About = p.Id;
-                l.Amount = Math.Clamp((int)(_rLife.Between(60_000, 160_000) * size / (_market[p.Id].Price * p.PackSize * 0.5)), 2, 8);
-                l.Cost = Rounded(SupplierPrice(SupplierById("nordhall"), p.Id) * p.PackSize * l.Amount * _rLife.Between(0.68, 0.80));
+                l.Amount = Math.Clamp((int)(_rLife.Between(72_000, 192_000) * size / (_market[p.Id].Price.N * p.PackSize * 0.75)), 2, 8);
+                l.Cost = Rounded(SupplierPrice(SupplierById("nordhall"), p.Id) * p.PackSize * l.Amount * _rLife.Between(0.82, 0.90));
                 break;
         }
         S.Letters.Add(l);
@@ -86,15 +86,15 @@ public sealed partial class World
         if (S.LetterLog.Count > 4) S.LetterLog.RemoveAt(0);
         var text = Read(l);
         Say("letter", l.Id, 0, 0, 0, text.Title);
-        Note($"A letter from {text.From}: \"{text.Title}\". Read it on the shop computer.");
+        Note(T("letters.a-letter-from-read-it", text.From, text.Title));
     }
 
     /// <summary>Answers a letter. A letter, B 1 yes or 0 no.</summary>
-    private string? AnswerLetter(in Cmd c, bool apply)
+    private Msg? AnswerLetter(in Cmd c, bool apply)
     {
         int id = c.A;
-        if (S.Letters.Find(x => x.Id == id) is not { } l) return "This letter has been answered.";
-        if (c.B == 1 && l.Kind is not ("insurance" or "inspection") && S.Cash < l.Cost) return $"You need {Det.Money(l.Cost)}.";
+        if (S.Letters.Find(x => x.Id == id) is not { } l) return T("letters.this-letter-has-been-answered");
+        if (c.B == 1 && l.Kind is not ("insurance" or "inspection") && S.Cash < l.Cost) return T("common.you-need", l.Cost);
         if (!apply) return null;
         S.Letters.Remove(l);
         Resolve(l, c.B == 1);
@@ -103,37 +103,37 @@ public sealed partial class World
 
     private void Resolve(Letter l, bool yes)
     {
-        void Later(string kind, int from, int days, long cost = 0) => S.Effects.Add(new Effect { Kind = kind, From = from, Until = from + days - 1, Cost = cost });
+        void Later(string kind, int from, int days, Taka cost = default) => S.Effects.Add(new Effect { Kind = kind, From = from, Until = from + days - 1, Cost = cost });
         switch (l.Kind)
         {
             case "door":
-                if (yes) { Pay(l.Cost, "repairs", "Sliding door"); AddXp(4); }
-                else if (_rLife.Chance(0.55)) Later("door", S.Day + _rLife.Range(1, 4), 3, l.Cost * 16 / 10);
+                if (yes) { Pay(l.Cost, "repairs", T("letters.sliding-door")); AddXp(4); }
+                else if (_rLife.Chance(0.55)) Later("door", S.Day + _rLife.Range(1, 4), 3, l.Cost * 1.6);
                 break;
             case "aircon":
-                if (yes) { Pay(l.Cost, "repairs", "Air conditioning"); AddXp(4); }
-                else if (_rLife.Chance(0.5)) Later("stuffy", S.Day + _rLife.Range(1, 3), 4, l.Cost * 16 / 10);
+                if (yes) { Pay(l.Cost, "repairs", T("letters.air-conditioning")); AddXp(4); }
+                else if (_rLife.Chance(0.5)) Later("stuffy", S.Day + _rLife.Range(1, 3), 4, l.Cost * 1.6);
                 break;
             case "school":
                 if (!yes) break;
-                Pay(l.Cost, "marketing", "Northgate School");
+                Pay(l.Cost, "marketing", T("letters.northgate-school"));
                 Later("school", S.Day + 1, 7);
                 S.Rating = Math.Min(5, S.Rating + 0.04);
                 AddXp(10);
                 break;
             case "blog":
                 if (!yes) break;
-                Pay(l.Cost, "marketing", "Test package for Pixelpost");
+                Pay(l.Cost, "marketing", T("letters.test-package-for-pixelpost"));
                 if (_rLife.Chance(0.65)) Later("blog", S.Day + _rLife.Range(1, 3), 4); else Later("noblog", S.Day + 3, 1);
                 break;
-            case "insurance": if (yes) { S.Insured = true; Note("Your shop is insured from today.", "good"); } break;
+            case "insurance": if (yes) { S.Insured = true; Note(T("letters.your-shop-is-insured-from"), "good"); } break;
             case "pallet":
                 if (!yes) break;
                 var p = Data.P(l.About);
                 var o = new PurchaseOrder { Id = NewId(), Supplier = "nordhall", Total = l.Cost, Day = S.Day, DueDay = S.Day + 1, DueMinute = MorningMinute };
                 o.Lines.Add(new OrderLine { Product = p.Id, Qty = l.Amount * p.PackSize, Cost = l.Cost / (l.Amount * p.PackSize) });
                 S.Orders.Add(o);
-                Pay(l.Cost, "stock", "Remaining stock");
+                Pay(l.Cost, "stock", T("letters.remaining-stock"));
                 break;
         }
     }
@@ -144,12 +144,12 @@ public sealed partial class World
         int outside = S.Cartons.Count(k => k.Holder == 0 && k.Rack == 0 && k.Z > 0);
         if (outside > 2)
         {
-            Pay(visit.Cost, "penalty", "Fire safety");
-            Note($"Fire inspection: {outside} cartons stand on the pavement. The fine is {Det.Money(visit.Cost)}.", "bad");
+            Pay(visit.Cost, "penalty", T("letters.fire-safety"));
+            Note(T("letters.fire-inspection-cartons-stand-on", outside, visit.Cost), "bad");
         }
         else
         {
-            Note("Fire inspection: everything is in order. The inspector recommends your shop.", "good");
+            Note(T("letters.fire-inspection-everything-is-in"), "good");
             S.Rating = Math.Min(5, S.Rating + 0.03);
             AddXp(15);
         }

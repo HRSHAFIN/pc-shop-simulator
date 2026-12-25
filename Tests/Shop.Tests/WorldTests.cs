@@ -10,7 +10,7 @@ public static class Lab
     public static World Play(ulong seed, int days, Action<World, World.Bot>? each = null, bool staffed = false)
     {
         var w = Lab.New(seed);
-        if (staffed) { w.S.Cash += 2_000_000; w.S.Level = 6; w.S.Xp = World.LevelXp[6]; }
+        if (staffed) { w.S.Cash += new Taka(2_400_000); w.S.Level = 6; w.S.Xp = w.LevelXp[6]; }
         var bot = new World.Bot(w) { EagerToHire = staffed };
         while (w.S.Day <= days) { bot.Step(); w.Step(); each?.Invoke(w, bot); w.Events.Clear(); }
         Assert.True(bot.Refused.Count == 0, string.Join("; ", bot.Refused.Select(r => r.Value + "x " + r.Key)));
@@ -82,9 +82,12 @@ public class World_Good_play_earns_money_levels_and_stars
     [Fact]
     public void Good_play_earns_money_levels_and_stars()
     {
+        // Everything the shop owns at what it cost.
+        static Taka Worth(World w) => w.S.Cash + w.S.Units.Where(u => u.Supplier != "customer").Sum(u => u.Cost) + w.S.Furniture.Sum(f => w.Data.F(f.Def).Price) + w.S.Orders.Where(o => !o.Arrived).Sum(o => o.Total)
+            + w.Economy.Expansions.Where(e => e.Stage <= w.S.Stage).Sum(e => e.Price) + w.Economy.Tools.Where(t => w.S.Tools.Contains(t.Id)).Sum(t => t.Price) - w.S.Loans.Sum(l => l.Left);
+        var begin = Worth(Lab.New(5));
         var w = Lab.Play(5, 12);
-        long worth = w.S.Cash + w.S.Units.Where(u => u.Supplier != "customer").Sum(u => u.Cost);
-        Assert.True(worth > 700_000, $"after 12 days the shop is worth {worth / 100}");
+        Assert.True(Worth(w) > begin * 1.2, $"the shop was worth {begin} and is worth {Worth(w)} after 12 days");
         Assert.InRange(w.S.Level, 4, 8);
         Assert.InRange(w.S.Rating, 3.6, 5);
     }
@@ -108,7 +111,7 @@ public class World_Loading_a_save_continues_exactly_where_it_was_1
     public void Loading_a_save_continues_exactly_where_it_was(int tick)
     {
         var a = Lab.New(21);
-        a.S.Cash += 2_000_000; a.S.Level = 6; a.S.Xp = World.LevelXp[6];
+        a.S.Cash += new Taka(2_400_000); a.S.Level = 6; a.S.Xp = a.LevelXp[6];
         var bot = new World.Bot(a) { EagerToHire = true };
         while (a.S.Tick < tick) { bot.Step(); a.Step(); a.Events.Clear(); }
         var b = World.Load(DataTests.Data, a.Save());
@@ -124,7 +127,7 @@ public class World_Loading_a_save_continues_exactly_where_it_was_2
     public void Loading_a_save_continues_exactly_where_it_was(int tick)
     {
         var a = Lab.New(21);
-        a.S.Cash += 2_000_000; a.S.Level = 6; a.S.Xp = World.LevelXp[6];
+        a.S.Cash += new Taka(2_400_000); a.S.Level = 6; a.S.Xp = a.LevelXp[6];
         var bot = new World.Bot(a) { EagerToHire = true };
         while (a.S.Tick < tick) { bot.Step(); a.Step(); a.Events.Clear(); }
         var b = World.Load(DataTests.Data, a.Save());
@@ -140,7 +143,7 @@ public class World_Loading_a_save_continues_exactly_where_it_was_3
     public void Loading_a_save_continues_exactly_where_it_was(int tick)
     {
         var a = Lab.New(21);
-        a.S.Cash += 2_000_000; a.S.Level = 6; a.S.Xp = World.LevelXp[6];
+        a.S.Cash += new Taka(2_400_000); a.S.Level = 6; a.S.Xp = a.LevelXp[6];
         var bot = new World.Bot(a) { EagerToHire = true };
         while (a.S.Tick < tick) { bot.Step(); a.Step(); a.Events.Clear(); }
         var b = World.Load(DataTests.Data, a.Save());
@@ -164,7 +167,7 @@ public class World_Refused_actions_change_nothing
         {
             var c = new Cmd(rng.Pick(ops), rng.Pick(ids), rng.Range(-1, 9), rng.Range(-1, 4), (float)rng.Between(-14, 6), (float)rng.Between(-14, 3), rng.Pick(texts), rng.Range(-10, 90000));
             string before = w.Save();
-            string? no = w.Check(1, c);
+            var no = w.Check(1, c);
             Assert.Equal(before, w.Save());
             if (no == null && w.Do(1, c) is { } late) Assert.Fail($"{c} was allowed, then refused: {late}");
             if (i % 40 == 0) { w.Step(); Assert.Empty(w.Audit()); }
@@ -205,7 +208,7 @@ public class World_Entrance_and_counter_cannot_be_blocked
     public void Entrance_and_counter_cannot_be_blocked()
     {
         var w = Lab.New();
-        w.S.Cash = 10_000_000; w.S.Level = 10;
+        w.S.Cash = new Taka(12_000_000); w.S.Level = 10;
         Assert.NotNull(w.PlaceProblem("Gondola", 1.6f, -0.6f, 0));
         var counter = w.S.Furniture.First(f => f.Def == "Counter");
         var spot = w.WorkSpot(counter);
@@ -224,7 +227,7 @@ public class World_Prices_steer_demand
         int Sold(double factor)
         {
             var w = Lab.New(31);
-            foreach (var p in w.Data.Products) w.S.Prices[p.Id] = (long)(p.BasePriceCents * factor);
+            foreach (var p in w.Data.Products) w.S.Prices[p.Id] = p.Price * factor;
             var bot = new World.Bot(w) { Workshop = false };
             while (w.S.Day <= 3) { bot.Step(); w.Step(); w.Events.Clear(); }
             return w.S.Days.Sum(d => d.UnitsSold);
@@ -247,7 +250,7 @@ public class World_A_save_from_before_a_product_existed
         foreach (var p in DataTests.Data.Products.Where(p => p.Category is "mobile" or "ups")) if (a.S.Units.TrueForAll(u => u.Product != p.Id)) a.S.Market.RemoveAll(m => m.Product == p.Id);
         Assert.NotEqual(DataTests.Data.Products.Count, a.S.Market.Count);
         var b = World.Load(DataTests.Data, a.Save());
-        Assert.All(DataTests.Data.Products, p => Assert.InRange(b.Market(p.Id).Price, 1, p.BasePriceCents * 3L));
+        Assert.All(DataTests.Data.Products, p => Assert.InRange(b.Market(p.Id).Price.N, 1, p.Price.N * 3));
         bot = new World.Bot(b) { EagerToHire = true };
         for (int i = 0; i < 9000; i++) { bot.Step(); b.Step(); b.Events.Clear(); }
         Assert.Empty(b.Audit());
@@ -259,6 +262,6 @@ public class World_A_save_from_before_a_product_existed
         var w = World.Load(DataTests.Data, DataTests.Read("showcase.json"));
         for (int i = 0; i < 3000; i++) { w.Step(); w.Events.Clear(); }
         Assert.Empty(w.Audit());
-        Assert.All(DataTests.Data.Products, p => Assert.True(w.Market(p.Id).Price > 0));
+        Assert.All(DataTests.Data.Products, p => Assert.True(w.Market(p.Id).Price > Taka.Zero));
     }
 }

@@ -52,10 +52,12 @@ public sealed class ProductDef
     public string Category { get; set; } = "";
     public string Brand { get; set; } = "";
     public string Model { get; set; } = "";
-    public string Tagline { get; set; } = "";
+    /// <summary>One line about it, in English. For people to read there is <see cref="Tagline"/>.</summary>
+    [JsonPropertyName("Tagline")] public string TaglineSource { get; set; } = "";
     /// <summary>Retail box size in centimetres: width, height, depth.</summary>
     public float[] BoxSizeCm { get; set; } = [];
-    public long BasePriceCents { get; set; }
+    /// <summary>What it usually costs in shops.</summary>
+    public Taka Price { get; set; }
     public int WarrantyDays { get; set; }
     public string AccentHex { get; set; } = "";
     public int UnlockLevel { get; set; } = 1;
@@ -70,6 +72,7 @@ public sealed class ProductDef
     /// <summary>How it is packed in a delivery carton.</summary>
     [JsonIgnore] public Packing Pack { get; internal set; }
     [JsonIgnore] public string Name => Brand + " " + Model;
+    [JsonIgnore] public Msg Tagline => T($"product.{Id}");
     [JsonIgnore] public float W => BoxSizeCm[0] / 100f;
     [JsonIgnore] public float H => BoxSizeCm[1] / 100f;
     [JsonIgnore] public float D => BoxSizeCm[2] / 100f;
@@ -88,16 +91,17 @@ public sealed class ShelfLevel
 public sealed class FurnitureDef
 {
     public string Id { get; set; } = "";
-    public string Name { get; set; } = "";
+    /// <summary>Name and description in English. For people to read there are <see cref="Name"/>, <see cref="InText"/> and <see cref="Text"/>.</summary>
+    [JsonPropertyName("Name")] public string NameSource { get; set; } = "";
     public string Model { get; set; } = "";
     /// <summary>shelf, cabinet, table, rack, counter, service, bench, packing, jobs, desk, seat, demo or decor.</summary>
     public string Kind { get; set; } = "";
     public string Group { get; set; } = "";
-    public string Text { get; set; } = "";
+    [JsonPropertyName("Text")] public string TextSource { get; set; } = "";
     public float W { get; set; }
     public float D { get; set; }
     public float H { get; set; }
-    public long PriceCents { get; set; }
+    public Taka Price { get; set; }
     public int UnlockLevel { get; set; } = 1;
     /// <summary>Adds to how pleasant the shop is.</summary>
     public int Appeal { get; set; }
@@ -112,6 +116,10 @@ public sealed class FurnitureDef
     public List<ShelfLevel> Levels { get; set; } = [];
 
     [JsonIgnore] public bool HoldsStock => Kind is "shelf" or "cabinet" or "table";
+    [JsonIgnore] public Msg Name => T($"furniture.{Id}.name");
+    /// <summary>The name inside a sentence.</summary>
+    [JsonIgnore] public Msg InText => T($"furniture.{Id}.in-text");
+    [JsonIgnore] public Msg Text => T($"furniture.{Id}.text");
 }
 
 public sealed class GameData
@@ -119,6 +127,11 @@ public sealed class GameData
     public required IReadOnlyList<ProductDef> Products { get; init; }
     public required IReadOnlyList<FurnitureDef> Furniture { get; init; }
     public required Building Building { get; init; }
+    public required Economy Economy { get; init; }
+    public required StaffTable Staff { get; init; }
+    public required SupplierTable Trade { get; init; }
+    public required MarketTable Stories { get; init; }
+    public required Names Names { get; init; }
     private readonly Dictionary<string, ProductDef> _p = [];
     private readonly Dictionary<string, FurnitureDef> _f = [];
 
@@ -128,40 +141,41 @@ public sealed class GameData
         "controller", "networking", "ups", "cable", "adapter", "accessory", "chair", "laptop", "mobile", "desktop",
     ];
 
-    public static string CategoryName(string c) => c switch
-    {
-        "cpu" => "Processors", "gpu" => "Graphics cards", "motherboard" => "Motherboards", "ram" => "Memory", "ssd" => "SSD storage", "hdd" => "Hard drives", "psu" => "Power supplies", "case" => "Cases",
-        "cooler" => "CPU cooling", "fan" => "Fans", "paste" => "Thermal paste", "monitor" => "Monitors", "keyboard" => "Keyboards", "mouse" => "Mice", "mousepad" => "Mouse pads", "headset" => "Headsets",
-        "speaker" => "Speakers", "microphone" => "Microphones", "webcam" => "Webcams", "controller" => "Controllers", "networking" => "Networking", "ups" => "Battery backup", "cable" => "Cables",
-        "adapter" => "Adapters", "accessory" => "Accessories", "chair" => "Chairs", "laptop" => "Laptops", "mobile" => "Laptop parts", "desktop" => "Desktop PCs", "custompc" => "Custom PCs", "service" => "Services", _ => c,
-    };
-
+    public static Msg CategoryName(string c) => T($"category.{c}.name");
     /// <summary>The name of a category inside a sentence: "power supplies", but "SSD storage" and "desktop PCs".</summary>
-    public static string InText(string c) => string.Join(' ', CategoryName(c).Split(' ').Select(w => w.Count(char.IsUpper) > 1 ? w : w.ToLowerInvariant()));
-
+    public static Msg InText(string c) => T($"category.{c}.in-text");
     /// <summary>The thing itself in a sentence: "a graphics card".</summary>
-    public static string One(string c) => c switch
-    {
-        "cpu" => "a processor", "gpu" => "a graphics card", "motherboard" => "a motherboard", "ram" => "some memory", "ssd" => "an SSD", "hdd" => "a hard drive", "psu" => "a power supply", "case" => "a PC case",
-        "cooler" => "a CPU cooler", "fan" => "some fans", "paste" => "thermal paste", "monitor" => "a monitor", "keyboard" => "a keyboard", "mouse" => "a mouse", "mousepad" => "a mouse pad", "headset" => "a headset",
-        "speaker" => "speakers", "microphone" => "a microphone", "webcam" => "a webcam", "controller" => "a controller", "networking" => "network gear", "ups" => "a battery backup", "cable" => "a cable",
-        "adapter" => "an adapter", "accessory" => "an accessory", "chair" => "a chair", "laptop" => "a laptop", "mobile" => "a part for a laptop", "desktop" => "a ready-made PC", "custompc" => "a custom PC", _ => c,
-    };
+    public static Msg One(string c) => T($"category.{c}.one");
 
     public ProductDef P(string id) => _p.TryGetValue(id, out var p) ? p : throw new KeyNotFoundException("Unknown product " + id);
     public bool HasProduct(string id) => _p.ContainsKey(id);
     public FurnitureDef F(string id) => _f.TryGetValue(id, out var f) ? f : throw new KeyNotFoundException("Unknown furniture " + id);
 
-    public static GameData Load(string products, string furniture, string building)
+    /// <summary>Reads all tables. The function gives the text of a file by its name, for example "products".</summary>
+    public static GameData Load(Func<string, string> read)
     {
         var o = new JsonSerializerOptions { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
+        X Table<X>(string name) => JsonSerializer.Deserialize<X>(read(name), o) ?? throw new InvalidDataException($"The table {name} is empty");
         var d = new GameData
         {
-            Products = JsonSerializer.Deserialize<List<ProductDef>>(products, o)!, Furniture = JsonSerializer.Deserialize<List<FurnitureDef>>(furniture, o)!, Building = Building.Parse(building),
+            Products = Table<List<ProductDef>>("products"), Furniture = Table<List<FurnitureDef>>("furniture"), Building = Building.Parse(read("building")), Economy = Table<Economy>("economy"), Staff = Table<StaffTable>("staff"),
+            Trade = Table<SupplierTable>("suppliers"), Stories = Table<MarketTable>("market"), Names = Table<Names>("names"),
         };
         foreach (var p in d.Products) { d._p.Add(p.Id, p); p.Pack = Packing.Of(p); }
         foreach (var f in d.Furniture) d._f.Add(f.Id, f);
         return d;
+    }
+
+    /// <summary>Adds the texts that stand in the tables of goods and furniture to the English language table, so that every text has an id and can be translated.</summary>
+    public void AddTexts(Lang english)
+    {
+        foreach (var p in Products) english.Add($"product.{p.Id}", p.TaglineSource);
+        foreach (var f in Furniture)
+        {
+            english.Add($"furniture.{f.Id}.name", f.NameSource);
+            english.Add($"furniture.{f.Id}.in-text", string.Join(' ', f.NameSource.Split(' ').Select(w => w.Count(char.IsUpper) > 1 ? w : w.ToLowerInvariant())));
+            english.Add($"furniture.{f.Id}.text", f.TextSource);
+        }
     }
 
     /// <summary>Plain-language list of mistakes in the product table. Empty when it is fine.</summary>
@@ -178,7 +192,7 @@ public sealed class GameData
             if (!Categories.Contains(p.Category)) bad.Add($"{name}: unknown category '{p.Category}'");
             if (string.IsNullOrWhiteSpace(p.Brand)) bad.Add($"{name}: missing brand");
             if (string.IsNullOrWhiteSpace(p.Model)) bad.Add($"{name}: missing model");
-            if (p.BasePriceCents <= 0) bad.Add($"{name}: price must be positive");
+            if (p.Price <= Taka.Zero) bad.Add($"{name}: price must be positive");
             if (p.WarrantyDays < 0) bad.Add($"{name}: warranty cannot be negative");
             if (p.Launch < 0 || p.Launch is > 0 and < 5) bad.Add($"{name}: comes too early to be shown first");
             if (p.Replaces != "" && (p.Launch == 0 || products.FirstOrDefault(q => q.Id == p.Replaces) is not { } old || old.Category != p.Category)) bad.Add($"{name}: takes the place of something that does not fit");

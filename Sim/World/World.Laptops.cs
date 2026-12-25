@@ -18,31 +18,32 @@ public sealed partial class World
     private static bool Flat(ProductDef p) => p.Category == "ssd" && p.Spec.Kind == "M2" && !(p.Look.TryGetProperty("Sink", out var sink) && sink.GetInt32() > 0);
 
     /// <summary>What a spare part is called in a sentence: "a laptop battery".</summary>
-    public static string PartWord(ProductDef p) => p.Category != "mobile" ? GameData.One(p.Category) : p.Spec.Kind switch { "SODIMM" => "laptop memory", "BATTERY" => "a laptop battery", "PANEL" => "a laptop screen", "KEYS" => "a laptop keyboard", _ => "a laptop fan" };
+    public static Msg PartWord(ProductDef p) => p.Category != "mobile" ? GameData.One(p.Category) : p.Spec.Kind switch { "SODIMM" => T("laptop.laptop-memory"), "BATTERY" => T("laptop.a-laptop-battery"), "PANEL" => T("laptop.a-laptop-screen"), "KEYS" => T("laptop.a-laptop-keyboard"), _ => T("laptop.a-laptop-fan") };
 
-    private string? LaptopFit(Pc pc, string slot, ProductDef p)
+    private Msg? LaptopFit(Pc pc, string slot, ProductDef p)
     {
-        if (p.Category == "ram") return "That is memory for desktop PCs. Laptops take the short kind.";
-        if (p.Category != "mobile" && !(p.Category == "ssd" && p.Spec.Kind == "M2")) return $"{p.Model} does not fit into a laptop.";
-        if (p.Category == "ssd" && !Flat(p)) return "Its heatsink is too tall for a laptop.";
-        if (p.Category == "ssd" && slot != "m2a") return "A laptop has only one M.2 slot.";
+        if (p.Category == "ram") return T("laptop.that-is-memory-for-desktop");
+        if (p.Category != "mobile" && !(p.Category == "ssd" && p.Spec.Kind == "M2")) return T("laptop.does-not-fit-into-a", p.Model);
+        if (p.Category == "ssd" && !Flat(p)) return T("laptop.its-heatsink-is-too-tall");
+        if (p.Category == "ssd" && slot != "m2a") return T("laptop.a-laptop-has-only-one");
         return null;
     }
 
     private PowerResult SimulateLaptop(Pc pc, ProductDef body)
     {
-        static PowerResult Dark(string code, string text, int temp = 0) => new(true, false, false, false, code, text, temp, 0, 0);
-        if (!Alive(pc, "ramA")) return Dark("55", "The power light blinks three times. The screen stays dark.");
-        if (!pc.Has("display") || !pc.Cables.Contains("screen")) return Dark("d6", "You can hear it start, but the screen stays dark.");
-        if (!pc.Has("cooler") || !Alive(pc, "cooler") || !pc.Cables.Contains("cpufan")) return Dark("A0", "It starts, gets very hot within seconds and switches itself off.", 104);
+        static PowerResult Dark(string code, Msg text, int temp = 0) => new(true, false, false, false, code, text, temp, 0, 0);
+        if (!Alive(pc, "ramA")) return Dark("55", T("laptop.the-power-light-blinks-three"));
+        if (!pc.Has("display") || !pc.Cables.Contains("screen")) return Dark("d6", T("laptop.you-can-hear-it-start"));
+        if (!pc.Has("cooler") || !Alive(pc, "cooler") || !pc.Cables.Contains("cpufan")) return Dark("A0", T("laptop.it-starts-gets-very-hot"), 104);
         double paste = pc.PasteOld ? 1.45 : pc.Paste < 0.05 ? 2.4 : pc.Paste < 0.6 ? 1.25 : pc.Paste <= 1.6 ? 1.0 : 1.15, load = 0.55 + body.Spec.Perf / 650.0;
         int temp = (int)Math.Min(104, 40 + 46 * load * paste * (1 + pc.Dust * 0.62));
         if (DriveProblem(pc) is { } no) return new(true, true, false, false, "A2", no, temp, 0, 0);
         bool hot = temp > 95;
         int score = (int)(body.Spec.Perf * 44 * Math.Min(1.06, 0.62 + 0.055 * Math.Sqrt(RamOf(pc) * 2)) * (hot ? 0.72 : 1) * (pc.Os == "virus" ? 0.55 : 1));
-        string text = pc.Os == "virus" ? "It starts, but it is terribly slow and strange windows pop up." : !Alive(pc, "display") ? "It runs, but the screen is cracked." : !Alive(pc, "keyboard") ? "It runs, but half of the keys do nothing."
-            : !Alive(pc, "battery") || !pc.Cables.Contains("batt") ? "It runs, but only while the charger is plugged in." : pc.Parts.Exists(p => U(p.Unit).Defect == Defect.Unstable) ? "It runs, but crashes after a while." : hot ? $"It runs, but gets very hot: {temp} °C." : "Everything works.";
-        return new(true, true, true, text == "Everything works.", "FF", text, temp, 0, score);
+        bool whole = Alive(pc, "display") && Alive(pc, "keyboard") && Alive(pc, "battery") && pc.Cables.Contains("batt"), shaky = pc.Parts.Exists(p => U(p.Unit).Defect == Defect.Unstable);
+        Msg text = pc.Os == "virus" ? T("common.it-starts-but-it-is") : !Alive(pc, "display") ? T("laptop.it-runs-but-the-screen") : !Alive(pc, "keyboard") ? T("laptop.it-runs-but-half-of")
+            : !Alive(pc, "battery") || !pc.Cables.Contains("batt") ? T("laptop.it-runs-but-only-while") : shaky ? T("common.it-runs-but-crashes-after") : hot ? T("common.it-runs-but-gets-very", temp) : T("common.everything-works");
+        return new(true, true, true, whole && !shaky && !hot && pc.Os != "virus", "FF", text, temp, 0, score, hot && whole && !shaky && pc.Os != "virus");
     }
 
     // ---- what customers bring
@@ -51,7 +52,7 @@ public sealed partial class World
     private Pc UsedLaptop(int job, string model = "")
     {
         // Small ones are more common than big ones.
-        var models = Data.Products.Where(p => p.Category == "laptop").OrderBy(p => p.BasePriceCents).ToList();
+        var models = Data.Products.Where(p => p.Category == "laptop").OrderBy(p => p.Price).ToList();
         int draw = _rJobs.Range(0, models.Count * (models.Count + 1) / 2), at = 0;
         while (draw >= models.Count - at) draw -= models.Count - at++;
         var body = model == "" ? models[at] : Data.P(model);
@@ -59,7 +60,7 @@ public sealed partial class World
         ProductDef Own(string kind) => Data.Products.First(p => p.Category == "mobile" && p.Spec.Kind == kind);
         var ram = Data.Products.Where(p => p.Category == "mobile" && p.Spec.Kind == "SODIMM" && Around(p, level) && p.Spec.SizeGb <= Math.Max(8, body.Spec.SizeGb)).MaxBy(p => p.Spec.SizeGb)!;
         var ssd = Data.Products.Where(p => Flat(p) && Around(p, level) && p.Spec.SizeGb <= Math.Max(500, body.Spec.Ssd)).MaxBy(p => p.Spec.SizeGb)!;
-        var pc = new Pc { Id = NewId(), Job = job, Name = "Customer's laptop", PanelOn = true, Os = "ok", Paste = 1, Dust = _rJobs.Between(0.05, 0.30) };
+        var pc = new Pc { Id = NewId(), Job = job, Name = T("laptop.customers-laptop"), PanelOn = true, Os = "ok", Paste = 1, Dust = _rJobs.Between(0.05, 0.30) };
         S.Pcs.Add(pc);
         Equip(pc, [("case", body), ("battery", Own("BATTERY")), ("cooler", Own("FAN")), ("display", Own("PANEL")), ("keyboard", Own("KEYS")), ("m2a", ssd), ("ramA", ram)]);
         return pc;
@@ -83,7 +84,7 @@ public sealed partial class World
         if (fault == "upgrade") { while (!LaptopUpgrade(job, pc)) { } } else BreakLaptop(job, pc, fault);
         S.Jobs.Add(job);
         (pc.Shelf, pc.Slot) = FreeJobSlot()!.Value;
-        pc.Name = "Mina's laptop";
+        pc.Name = NameFor(job, pc);
         Say("job", job.Id);
         return pc;
     }
@@ -95,11 +96,11 @@ public sealed partial class World
         bool memory = _rJobs.Chance(0.5);
         if (!Data.Products.Any(p => Around(p, S.Level) && (memory ? p.Spec.Kind == "SODIMM" && p.Spec.SizeGb >= ram : Flat(p) && p.Spec.SizeGb >= ssd))) return false;
         job.Kind = "upgrade";
-        job.Labour = 3900;
-        job.Budget = 25_000 + 5_000 * S.Level;
+        job.Labour = Economy.Labour.Upgrade;
+        job.Budget = Economy.Budgets.LaptopUpgrade.At(S.Level);
         job.Fault = "none";
-        if (memory) { job.NeedRam = ram; job.Title = $"Laptop: upgrade to {ram} GB of memory"; job.Story = $"With twenty tabs open it crawls. Could you put {ram} GB of memory into my laptop?"; }
-        else { job.NeedSsd = ssd; job.Title = $"Laptop: bigger drive, {SizeText(ssd)}"; job.Story = $"It's full of photos and I have a backup of everything. I'd like {SizeText(ssd)} in it."; }
+        if (memory) { job.NeedRam = ram; job.Title = T("laptop.laptop-upgrade-to-gb-of", ram); job.Story = T("laptop.with-twenty-tabs-open-it", ram); }
+        else { job.NeedSsd = ssd; job.Title = T("laptop.laptop-bigger-drive", SizeText(ssd)); job.Story = T("laptop.its-full-of-photos-and", SizeText(ssd)); }
         return true;
     }
 
@@ -120,25 +121,26 @@ public sealed partial class World
             default: U(pc.Part(slot)!.Unit).Defect = Defect.Dead; if (f == "deaddrive") pc.Os = "none"; break;
         }
         var r = Simulate(pc);
-        (job.Title, job.Story) = r switch
+        (Msg Title, Msg Story) said = r switch
         {
-            { Code: "55" } => ("Laptop only blinks", "The little light blinks three times, and that's all it does."),
-            { Code: "d6" } => ("Laptop without a picture", "I can hear it start, even the login sound, but the screen stays black."),
-            { Code: "A0" } => ("Laptop switches itself off", "It gets so hot that I can't keep it on my lap, and then it just goes off."),
-            { Boots: false } => ("Laptop does not start up", "It turns on, but it never gets to my desktop."),
+            { Code: "55" } => (T("laptop.laptop-only-blinks"), T("laptop.the-little-light-blinks-three")),
+            { Code: "d6" } => (T("laptop.laptop-without-a-picture"), T("laptop.i-can-hear-it-start")),
+            { Code: "A0" } => (T("laptop.laptop-switches-itself-off"), T("laptop.it-gets-so-hot-that")),
+            { Boots: false } => (T("laptop.laptop-does-not-start-up"), T("common.it-turns-on-but-it")),
             _ => f switch
             {
-                "virus" => ("Laptop full of pop-ups", "I only wanted a free film. Now there are windows everywhere and it crawls."),
-                "deaddisplay" => ("Cracked laptop screen", "It slid off the sofa. Somewhere behind the cracks there is still a picture."),
-                "deadkeyboard" => ("Tea in the keyboard", "My tea went right over it. Half of the keys do nothing now."),
-                "deadbattery" => ("Laptop dies without the charger", "The moment I pull the charger out, it's off."),
-                _ => ("Hot and loud laptop", "It sounds like a hair dryer, and it gets slow after a few minutes."),
+                "virus" => (T("laptop.laptop-full-of-pop-ups"), T("laptop.i-only-wanted-a-free")),
+                "deaddisplay" => (T("laptop.cracked-laptop-screen"), T("laptop.it-slid-off-the-sofa")),
+                "deadkeyboard" => (T("laptop.tea-in-the-keyboard"), T("laptop.my-tea-went-right-over")),
+                "deadbattery" => (T("laptop.laptop-dies-without-the-charger"), T("laptop.the-moment-i-pull-the")),
+                _ => (T("laptop.hot-and-loud-laptop"), T("laptop.it-sounds-like-a-hair")),
             },
         };
+        (job.Title, job.Story) = said;
         job.Kind = "repair";
         job.Fault = f; job.FaultSlot = slot;
         if (slot != "") job.OldPart = U(pc.Part(slot)!.Unit).Product;
-        job.Labour = f switch { "virus" or "corrupt" => 4900, "dust" or "paste" => 6500, _ when f.StartsWith("dead") => 6900, _ => 4900 };
-        job.Budget = 22_000 + 4_000 * S.Level;
+        job.Labour = LabourFor(f);
+        job.Budget = Economy.Budgets.LaptopRepair.At(S.Level);
     }
 }

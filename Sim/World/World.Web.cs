@@ -1,33 +1,28 @@
 namespace PCShop.Sim;
 
-public sealed record ShipBox(string Id, string Name, float W, float H, float D, long Cost);
-public sealed record ShipMethod(string Id, string Name, long Charge, long Cost, int DaysMin, int DaysMax);
-
 // The online store: orders, packing, courier, delivery.
 public sealed partial class World
 {
     public const int WebLevel = 3;
     public static readonly int[] CourierMinutes = [12 * 60, 17 * 60];
-    public static readonly ShipBox[] ShipBoxes = [new("S", "Small", 0.26f, 0.12f, 0.20f, 40), new("M", "Medium", 0.42f, 0.24f, 0.32f, 90), new("L", "Large", 0.60f, 0.34f, 0.46f, 180), new("XL", "Extra large", 0.96f, 0.56f, 0.56f, 350)];
-    public static readonly ShipMethod[] ShipMethods = [new("standard", "Standard", 590, 450, 2, 4), new("express", "Express", 1290, 950, 1, 1), new("pickup", "Pick-up in shop", 0, 0, 0, 0), new("local", "Local delivery", LocalCharge, 450, 1, 1)];
-    private static readonly string[] Streets = ["Elm Street", "Station Road", "Mill Lane", "Park Row", "Canal Street", "Church Square", "Tanner's Yard", "Rosewood Avenue", "Market Street", "Bridge Street"];
-    private static readonly string[] Towns = ["Ashford", "Briar Hill", "Cinderford", "Dunmoor", "Eastwick", "Fernley", "Glenrock", "Harrowgate", "Ivybridge", "Kingsmere", "Larkfield", "Marlow", "Northwell", "Oakhaven", "Penrose", "Ridgeway", "Stonebridge", "Thornbury", "Westbrook"];
+    public ShipBox[] ShipBoxes => Economy.Boxes;
+    public ShipMethod ShipMethod(string id) => Array.Find(Economy.Shipping, m => m.Id == id) ?? throw new KeyNotFoundException("Unknown shipping method " + id);
 
-    private string? OpenWeb(in Cmd c, bool apply)
+    private Msg? OpenWeb(in Cmd c, bool apply)
     {
-        if (S.WebOpen && c.A == 1) return "The online store is already open.";
-        if (c.A == 1 && S.Level < WebLevel && !S.Sandbox) return $"Unlocks at level {WebLevel}.";
-        if (c.A == 1 && !S.Furniture.Exists(f => Data.F(f.Def).Kind == "packing")) return "You need a packing table first.";
+        if (S.WebOpen && c.A == 1) return T("web.the-online-store-is-already");
+        if (c.A == 1 && S.Level < WebLevel && !S.Sandbox) return T("common.unlocks-at-level", WebLevel);
+        if (c.A == 1 && !S.Furniture.Exists(f => Data.F(f.Def).Kind == "packing")) return T("web.you-need-a-packing-table-2");
         if (!apply) return null;
         S.WebOpen = c.A == 1;
         S.NextWeb = 0.4;
-        if (S.WebOpen) { Count("webopen"); Note("Your online store is live.", "good"); }
+        if (S.WebOpen) { Count("webopen"); Note(T("web.your-online-store-is-live"), "good"); }
         return null;
     }
 
-    private string? HideWeb(in Cmd c, bool apply)
+    private Msg? HideWeb(in Cmd c, bool apply)
     {
-        if (!Data.HasProduct(c.S)) return "Unknown product.";
+        if (!Data.HasProduct(c.S)) return T("common.unknown-product");
         if (apply) { if (c.A == 1) S.WebHidden[c.S] = true; else S.WebHidden.Remove(c.S); }
         return null;
     }
@@ -57,25 +52,24 @@ public sealed partial class World
         var pool = Data.Products.Where(p => !S.WebHidden.ContainsKey(p.Id) && S.Prices.ContainsKey(p.Id) && WebStock(p.Id) > 0).ToList();
         if (pool.Count == 0) return;
         var w = new double[pool.Count];
-        for (int i = 0; i < w.Length; i++) w[i] = Wanted(pool[i]) * Det.Pow((double)PriceOf(pool[i].Id) / _market[pool[i].Id].Price, -3.2) / (1 + pool[i].BasePriceCents / 60000.0);
-        var o = new WebOrder { Id = NewId(), Day = S.Day, Name = Person(_rWeb).Name, Town = _rWeb.Pick(Towns), Method = _rWeb.Chance(0.22) ? "express" : _rWeb.Chance(0.15) ? "pickup" : HasDriver() && _rWeb.Chance(0.5) ? "local" : "standard" };
-        if (o.Method == "local") o.Town = _rWeb.Pick(Streets);
+        for (int i = 0; i < w.Length; i++) w[i] = Wanted(pool[i]) * Det.Pow(PriceOf(pool[i].Id) / _market[pool[i].Id].Price, -3.2) / (1 + pool[i].Price.N / 72_000.0);
+        var o = new WebOrder { Id = NewId(), Day = S.Day, Name = Person(_rWeb).Name, Town = _rWeb.Pick(Data.Names.Towns), Method = _rWeb.Chance(0.22) ? "express" : _rWeb.Chance(0.15) ? "pickup" : HasDriver() && _rWeb.Chance(0.5) ? "local" : "standard" };
+        if (o.Method == "local") o.Town = _rWeb.Pick(Data.Names.Streets);
         int lines = _rWeb.Chance(0.28) ? 2 : 1;
         for (int i = 0; i < lines; i++)
         {
             var p = pool[_rWeb.PickWeighted(w)];
             if (o.Lines.Exists(l => l.Product == p.Id)) continue;
             // Shoppers online see the price at once; a high one means no order.
-            if (!_rWeb.Chance(Math.Min(1, Det.Pow((double)PriceOf(p.Id) / _market[p.Id].Price, -3.2) * 1.05))) continue;
-            int qty = p.BasePriceCents < 2000 && _rWeb.Chance(0.3) ? 2 : 1;
+            if (!_rWeb.Chance(Math.Min(1, Det.Pow(PriceOf(p.Id) / _market[p.Id].Price, -3.2) * 1.05))) continue;
+            int qty = p.Price.N < 2_400 && _rWeb.Chance(0.3) ? 2 : 1;
             qty = Math.Min(qty, WebStock(p.Id));
             if (qty == 0) continue;
             o.Lines.Add(new OrderLine { Product = p.Id, Qty = qty, Cost = PriceOf(p.Id) });
             Reserve(o.Id, p.Id, qty);
         }
         if (o.Lines.Count == 0) return;
-        var m = Array.Find(ShipMethods, x => x.Id == o.Method)!;
-        o.Total = o.Lines.Sum(l => l.Cost * l.Qty) + m.Charge;
+        o.Total = o.Lines.Sum(l => l.Cost * l.Qty) + ShipMethod(o.Method).Charge;
         o.ShipBy = o.Method is "express" or "local" ? (Minute < 15 * 60 + 30 ? S.Day : S.Day + 1) : S.Day + 1;
         S.WebOrders.Add(o);
         S.Today.WebOrders++;
@@ -97,34 +91,34 @@ public sealed partial class World
 
     // ---- packing
 
-    private WebOrder? Packing(int id, out string? bad)
+    private WebOrder? Packing(int id, out Msg? bad)
     {
         var o = WebById(id);
-        bad = o == null ? "That order is gone." : o.Status != "packing" ? "This order is not on the packing table." : null;
+        bad = o == null ? T("web.that-order-is-gone") : o.Status != "packing" ? T("web.this-order-is-not-on") : null;
         return o;
     }
 
-    private string? StartPacking(in Cmd c, bool apply)
+    private Msg? StartPacking(in Cmd c, bool apply)
     {
-        if (WebById(c.A) is not { } o || o.Status != "new") return "This order is not waiting.";
-        if (FurnitureById(c.B) is not { } f || Data.F(f.Def).Kind != "packing") return "You need a packing table.";
+        if (WebById(c.A) is not { } o || o.Status != "new") return T("web.this-order-is-not-waiting");
+        if (FurnitureById(c.B) is not { } f || Data.F(f.Def).Kind != "packing") return T("web.you-need-a-packing-table");
         int table = c.B;
-        if (S.WebOrders.Exists(x => x.Table == table && x.Status == "packing")) return "Finish the parcel on this table first.";
+        if (S.WebOrders.Exists(x => x.Table == table && x.Status == "packing")) return T("web.finish-the-parcel-on-this");
         if (apply) { o.Status = "packing"; o.Table = c.B; Say("packing", o.Id, c.B); }
         return null;
     }
 
     /// <summary>Puts an item from the hand into the parcel. A order, B unit (0: whatever fits).</summary>
-    private string? PackUnit(int actor, in Cmd c, bool apply)
+    private Msg? PackUnit(int actor, in Cmd c, bool apply)
     {
-        var o = Packing(c.A, out string? bad);
+        var o = Packing(c.A, out var bad);
         if (o == null || bad != null) return bad;
-        if (o.Taped) return "The box is already taped.";
+        if (o.Taped) return T("web.the-box-is-already-taped");
         var h = HandOf(actor);
         int unit = 0;
         foreach (int id in h.Units)
             if ((c.B == 0 || c.B == id) && !U(id).Used && o.Lines.Exists(l => l.Product == U(id).Product && o.Units.Count(x => U(x).Product == l.Product) < l.Qty)) { unit = id; break; }
-        if (unit == 0) return h.Units.Count == 0 ? "Fetch the items first." : h.Units.Exists(id => U(id).Used && o.Lines.Exists(l => l.Product == U(id).Product)) ? "They ordered a new one, not a used one." : "That is not part of this order.";
+        if (unit == 0) return h.Units.Count == 0 ? T("web.fetch-the-items-first") : h.Units.Exists(id => U(id).Used && o.Lines.Exists(l => l.Product == U(id).Product)) ? T("web.they-ordered-a-new-one") : T("web.that-is-not-part-of");
         if (!apply) return null;
         var u = U(unit);
         // Taking a different box of the same product frees the one that was reserved.
@@ -156,46 +150,46 @@ public sealed partial class World
         return volume <= b.W * b.H * b.D * 0.92;
     }
 
-    private string? ChooseBox(in Cmd c, bool apply)
+    private Msg? ChooseBox(in Cmd c, bool apply)
     {
-        var o = Packing(c.A, out string? bad);
+        var o = Packing(c.A, out var bad);
         if (o == null || bad != null) return bad;
-        if (o.Taped) return "The box is already taped.";
+        if (o.Taped) return T("web.the-box-is-already-taped");
         string id = c.S;
         var b = Array.Find(ShipBoxes, x => x.Id == id);
-        if (b == null) return "Unknown box.";
-        if (!BoxFits(o, b)) return "The items do not fit in this box.";
+        if (b == null) return T("web.unknown-box");
+        if (!BoxFits(o, b)) return T("web.the-items-do-not-fit");
         if (apply) { o.Box = b.Id; Say("box", o.Id); }
         return null;
     }
 
-    private string? AddPadding(in Cmd c, bool apply)
+    private Msg? AddPadding(in Cmd c, bool apply)
     {
-        var o = Packing(c.A, out string? bad);
+        var o = Packing(c.A, out var bad);
         if (o == null || bad != null) return bad;
-        if (o.Box == "") return "Choose a box first.";
-        if (o.Taped) return "The box is already taped.";
+        if (o.Box == "") return T("web.choose-a-box-first");
+        if (o.Taped) return T("web.the-box-is-already-taped");
         if (apply) { o.Padding = !o.Padding; Say("padding", o.Id); }
         return null;
     }
 
-    private string? AddPaper(in Cmd c, bool apply)
+    private Msg? AddPaper(in Cmd c, bool apply)
     {
-        var o = Packing(c.A, out string? bad);
+        var o = Packing(c.A, out var bad);
         if (o == null || bad != null) return bad;
-        if (o.Taped) return "The box is already taped.";
+        if (o.Taped) return T("web.the-box-is-already-taped");
         if (apply) { o.Paper = !o.Paper; Say("paper", o.Id); }
         return null;
     }
 
-    private string? TapeBox(int actor, in Cmd c, bool apply)
+    private Msg? TapeBox(int actor, in Cmd c, bool apply)
     {
-        var o = Packing(c.A, out string? bad);
+        var o = Packing(c.A, out var bad);
         if (o == null || bad != null) return bad;
-        if (o.Box == "") return "Choose a box first.";
-        if (o.Taped) return "It is already taped.";
+        if (o.Box == "") return T("web.choose-a-box-first");
+        if (o.Taped) return T("web.it-is-already-taped");
         int need = o.Lines.Sum(l => l.Qty);
-        if (o.Units.Count < need) return $"{need - o.Units.Count} {(need - o.Units.Count == 1 ? "item is" : "items are")} still missing.";
+        if (o.Units.Count < need) return T("web.still-missing", need - o.Units.Count);
         if (!apply) return null;
         o.Taped = true;
         Say("tape", o.Id);
@@ -203,12 +197,12 @@ public sealed partial class World
         return null;
     }
 
-    private string? PrintLabel(in Cmd c, bool apply)
+    private Msg? PrintLabel(in Cmd c, bool apply)
     {
-        var o = Packing(c.A, out string? bad);
+        var o = Packing(c.A, out var bad);
         if (o == null || bad != null) return bad;
-        if (!o.Taped) return "Tape the box first.";
-        if (S.PowerOut) return "The label printer has no power.";
+        if (!o.Taped) return T("web.tape-the-box-first");
+        if (S.PowerOut) return T("web.the-label-printer-has-no");
         if (!apply) return null;
         o.Label = $"{o.Name}, {o.Town}";
         o.Status = "packed";
@@ -216,20 +210,20 @@ public sealed partial class World
         double fill = o.Lines.Sum(l => (double)Data.P(l.Product).W * Data.P(l.Product).H * Data.P(l.Product).D * l.Qty) / (b.W * b.H * b.D);
         o.Damage = o.Padding ? 0.008 : 0.07 + 0.16 * (1 - Math.Min(1, fill));
         if (o.Lines.Exists(l => Data.P(l.Product).Category is "monitor" or "case" or "hdd" or "laptop" or "desktop")) o.Damage *= 1.7;
-        Pay(b.Cost + (o.Padding ? 35 : 0) + (o.Paper ? 5 : 0), "shipping", "Packaging");
+        Pay(b.Cost + (o.Padding ? Economy.Padding : Taka.Zero) + (o.Paper ? Economy.WrapPaper : Taka.Zero), "shipping", T("web.packaging"));
         Say("label", o.Id);
         AddXp(4);
         return null;
     }
 
-    private string? CancelWeb(in Cmd c, bool apply)
+    private Msg? CancelWeb(in Cmd c, bool apply)
     {
-        if (WebById(c.A) is not { } o || o.Status is not ("new" or "packing")) return "This order can no longer be cancelled.";
+        if (WebById(c.A) is not { } o || o.Status is not ("new" or "packing")) return T("web.this-order-can-no-longer");
         if (!apply) return null;
         foreach (int id in o.Units.ToArray()) PutAwaySomewhere(U(id));
         Unreserve(o.Id);
         o.Status = "cancelled";
-        AddReview(o.Name, 30, "My order was cancelled.", true);
+        AddReview(o.Name, 30, T("web.my-order-was-cancelled"), true);
         return null;
     }
 
@@ -243,11 +237,11 @@ public sealed partial class World
         foreach (var o in S.WebOrders)
         {
             if (o.Status != "packed" || !ByCourier(o)) continue;
-            var m = Array.Find(ShipMethods, x => x.Id == o.Method)!;
+            var m = ShipMethod(o.Method);
             o.Status = "sent";
             o.ArriveDay = S.Day + _rWeb.Range(m.DaysMin, m.DaysMax + 1) + (_rWeb.Chance(0.03) ? 1 : 0);
-            Pay(m.Cost, "shipping", "Courier");
-            EarnTaxed(o.Total - o.Lines.Sum(l => l.Cost * l.Qty), "shipping", "Delivery charge");
+            Pay(m.Cost, "shipping", T("web.courier"));
+            EarnTaxed(o.Total - o.Lines.Sum(l => l.Cost * l.Qty), "shipping", T("common.delivery-charge"));
             foreach (int id in o.Units.ToArray())
             {
                 var u = U(id);
@@ -265,27 +259,27 @@ public sealed partial class World
             if (o.Status == "sent" && o.ArriveDay <= S.Day)
             {
                 bool late = o.ArriveDay - o.Day > (o.Method == "express" ? 2 : 5), broken = _rWeb.Chance(o.Damage);
-                long goods = o.Lines.Sum(l => l.Cost * l.Qty);
+                var goods = o.Lines.Sum(l => l.Cost * l.Qty);
                 if (broken)
                 {
                     o.Status = "returned";
-                    Pay(goods, "refunds", "Damaged in transit: " + o.Name);
-                    Note($"A parcel for {o.Name} arrived damaged. You refunded {Det.Money(goods)}.", "bad");
+                    Pay(goods, "refunds", T("common.damaged-in-transit", o.Name));
+                    Note(T("common.a-parcel-for-arrived-damaged", o.Name, goods), "bad");
                     AddReview(o.Name, 22, Words(o.Padding ? WebBroken : WebLoose, o.Id), true);
                 }
                 else
                 {
                     o.Status = "delivered";
                     AddXp(6);
-                    double ratio = o.Lines.Average(l => (double)l.Cost / _market[l.Product].Price);
+                    double ratio = o.Lines.Average(l => l.Cost / _market[l.Product].Price);
                     double score = 62 + (o.Paper ? 8 : 0) + (o.Padding ? 6 : -6) + (late ? -30 : 8) + (1 - ratio) * 60;
                     if (_rWeb.Chance(0.34)) AddReview(o.Name, score, Words(late ? WebLate : o.Paper ? WebCard : WebGood, o.Id, Data.P(o.Lines[0].Product).Category), true);
                 }
             }
             else if (o.Status is "new" or "packing" && S.Day > o.ShipBy)
             {
-                if (S.Day > o.ShipBy + 2) { foreach (int id in o.Units.ToArray()) PutAwaySomewhere(U(id)); Unreserve(o.Id); o.Status = "cancelled"; AddReview(o.Name, 12, Words(WebNever, o.Id), true); Note($"{o.Name} cancelled an online order that was never sent.", "bad"); }
-                else Note($"The online order for {o.Name} is late.", "warn");
+                if (S.Day > o.ShipBy + 2) { foreach (int id in o.Units.ToArray()) PutAwaySomewhere(U(id)); Unreserve(o.Id); o.Status = "cancelled"; AddReview(o.Name, 12, Words(WebNever, o.Id), true); Note(T("web.cancelled-an-online-order-that", o.Name), "bad"); }
+                else Note(T("web.the-online-order-for-is", o.Name), "warn");
             }
             else if (o.Status == "packed" && o.Method == "pickup" && S.Day > o.Day + 6)
             {

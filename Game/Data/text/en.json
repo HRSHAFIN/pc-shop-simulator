@@ -1,0 +1,1480 @@
+{
+ "box": {
+  "l": "Large",
+  "m": "Medium",
+  "s": "Small",
+  "xl": "Extra large"
+ },
+ "busy": {
+  "bench": "Running the benchmark",
+  "install": "Installing the operating system",
+  "scan": "Scanning for malware"
+ },
+ "cable": {
+  "atx": "24-pin board power",
+  "batt": "Battery plug",
+  "cpufan": "CPU fan plug",
+  "drive": "Power and data for drive bay {0}",
+  "eps": "8-pin processor power",
+  "fan": "Case fan plug {0}",
+  "front": "Front panel buttons",
+  "gpu": "Graphics card power",
+  "screen": "Screen cable"
+ },
+ "campaign": {
+  "billboard": {
+   "name": "Billboard",
+   "text": "You cannot miss it at the ring road."
+  },
+  "evening": {
+   "name": "Gaming evening",
+   "text": "Gamers from all over town come to play at your demo stations from 17:00. They are in the mood to buy."
+  },
+  "flyers": {
+   "name": "Flyers",
+   "text": "Handed out at the station."
+  },
+  "radio": {
+   "name": "Local radio",
+   "text": "A cheerful spot every morning."
+  },
+  "social": {
+   "name": "Social media",
+   "text": "Short films from the workshop."
+  }
+ },
+ "career": {
+  "can-be-promoted-after-days": "Can be promoted after {0} days in your shop.",
+  "can-hardly-keep-up-a": "Can hardly keep up. A second {0} would help.",
+  "does-good-steady-work": "Does good, steady work.",
+  "has-little-to-do": "Has little to do.",
+  "has-worked-days-without-a": "Has worked {0} days without a break and gets tired.",
+  "is-already": "{0} is {1} already.",
+  "needs-a-skill-of-for": "Needs a skill of {0} for a promotion.",
+  "one-of-the-best-in": "One of the best in town.",
+  "others-with-this-skill-earn": "Others with this skill earn {0} a day.",
+  "ready-to-become": "Ready to become {0}.",
+  "still-learning": "Still learning.",
+  "thinks-about-leaving-a-raise": "Thinks about leaving. A raise or more free days would help.",
+  "works-well-and-quickly": "Works well and quickly."
+ },
+ "category": {
+  "accessory": {
+   "bare": "accessory",
+   "in-text": "accessories",
+   "name": "Accessories",
+   "one": "an accessory"
+  },
+  "adapter": {
+   "bare": "adapter",
+   "in-text": "adapters",
+   "name": "Adapters",
+   "one": "an adapter"
+  },
+  "cable": {
+   "bare": "cable",
+   "in-text": "cables",
+   "name": "Cables",
+   "one": "a cable"
+  },
+  "case": {
+   "bare": "PC case",
+   "in-text": "cases",
+   "name": "Cases",
+   "one": "a PC case"
+  },
+  "chair": {
+   "bare": "chair",
+   "in-text": "chairs",
+   "name": "Chairs",
+   "one": "a chair"
+  },
+  "controller": {
+   "bare": "controller",
+   "in-text": "controllers",
+   "name": "Controllers",
+   "one": "a controller"
+  },
+  "cooler": {
+   "bare": "CPU cooler",
+   "in-text": "CPU cooling",
+   "name": "CPU cooling",
+   "one": "a CPU cooler"
+  },
+  "cpu": {
+   "bare": "processor",
+   "in-text": "processors",
+   "name": "Processors",
+   "one": "a processor"
+  },
+  "custompc": {
+   "bare": "custom PC",
+   "in-text": "custom PCs",
+   "name": "Custom PCs",
+   "one": "a custom PC"
+  },
+  "desktop": {
+   "bare": "ready-made PC",
+   "in-text": "desktop PCs",
+   "name": "Desktop PCs",
+   "one": "a ready-made PC"
+  },
+  "fan": {
+   "bare": "fans",
+   "in-text": "fans",
+   "name": "Fans",
+   "one": "some fans"
+  },
+  "gpu": {
+   "bare": "graphics card",
+   "in-text": "graphics cards",
+   "name": "Graphics cards",
+   "one": "a graphics card"
+  },
+  "hdd": {
+   "bare": "hard drive",
+   "in-text": "hard drives",
+   "name": "Hard drives",
+   "one": "a hard drive"
+  },
+  "headset": {
+   "bare": "headset",
+   "in-text": "headsets",
+   "name": "Headsets",
+   "one": "a headset"
+  },
+  "keyboard": {
+   "bare": "keyboard",
+   "in-text": "keyboards",
+   "name": "Keyboards",
+   "one": "a keyboard"
+  },
+  "laptop": {
+   "bare": "laptop",
+   "in-text": "laptops",
+   "name": "Laptops",
+   "one": "a laptop"
+  },
+  "microphone": {
+   "bare": "microphone",
+   "in-text": "microphones",
+   "name": "Microphones",
+   "one": "a microphone"
+  },
+  "mobile": {
+   "bare": "part for a laptop",
+   "in-text": "laptop parts",
+   "name": "Laptop parts",
+   "one": "a part for a laptop"
+  },
+  "monitor": {
+   "bare": "monitor",
+   "in-text": "monitors",
+   "name": "Monitors",
+   "one": "a monitor"
+  },
+  "motherboard": {
+   "bare": "motherboard",
+   "in-text": "motherboards",
+   "name": "Motherboards",
+   "one": "a motherboard"
+  },
+  "mouse": {
+   "bare": "mouse",
+   "in-text": "mice",
+   "name": "Mice",
+   "one": "a mouse"
+  },
+  "mousepad": {
+   "bare": "mouse pad",
+   "in-text": "mouse pads",
+   "name": "Mouse pads",
+   "one": "a mouse pad"
+  },
+  "networking": {
+   "bare": "network gear",
+   "in-text": "networking",
+   "name": "Networking",
+   "one": "network gear"
+  },
+  "none": {
+   "bare": "thing",
+   "in-text": "things",
+   "name": "Other",
+   "one": "something"
+  },
+  "paste": {
+   "bare": "thermal paste",
+   "in-text": "thermal paste",
+   "name": "Thermal paste",
+   "one": "thermal paste"
+  },
+  "psu": {
+   "bare": "power supply",
+   "in-text": "power supplies",
+   "name": "Power supplies",
+   "one": "a power supply"
+  },
+  "ram": {
+   "bare": "memory",
+   "in-text": "memory",
+   "name": "Memory",
+   "one": "some memory"
+  },
+  "service": {
+   "bare": "services",
+   "in-text": "services",
+   "name": "Services",
+   "one": "services"
+  },
+  "speaker": {
+   "bare": "speakers",
+   "in-text": "speakers",
+   "name": "Speakers",
+   "one": "speakers"
+  },
+  "ssd": {
+   "bare": "SSD",
+   "in-text": "SSD storage",
+   "name": "SSD storage",
+   "one": "an SSD"
+  },
+  "ups": {
+   "bare": "battery backup",
+   "in-text": "battery backup",
+   "name": "Battery backup",
+   "one": "a battery backup"
+  },
+  "webcam": {
+   "bare": "webcam",
+   "in-text": "webcams",
+   "name": "Webcams",
+   "one": "a webcam"
+  }
+ },
+ "claims": {
+  "crushed-carton": "crushed carton",
+  "it-is-too-late-now": "It is too late now to complain to {0}.",
+  "missing-goods": "missing goods",
+  "missing-in-this-carton-tell": "{0} {1} {0|is|are} missing in this carton. Tell {2}, on the Suppliers page.",
+  "reported-a-crushed-carton-to": "reported a crushed carton to",
+  "reported-missing-goods-to": "reported missing goods to",
+  "sent-a-crushed-carton-back": "sent a crushed carton back to",
+  "some-of-it-is-already": "Some of it is already unpacked.",
+  "some-of-it-is-set": "Some of it is set aside for an order.",
+  "the-carton-with-the-is": "The carton with the {0} is crushed. Tell {1}, on the Suppliers page.",
+  "there-is-nothing-to-report": "There is nothing to report.",
+  "there-is-nothing-to-send": "There is nothing to send back.",
+  "your-manager-back": "Your manager {0} {1}: {2} back."
+ },
+ "colour": {
+  "black": "black",
+  "white": "white"
+ },
+ "common": {
+  "a-parcel-for-arrived-damaged": "A parcel for {0} arrived damaged. You refunded {1}.",
+  "choose-what-to-do": "Choose what to do.",
+  "damaged-in-transit": "Damaged in transit: {0}",
+  "delivery-charge": "Delivery charge",
+  "everything-works": "Everything works.",
+  "great-thank-you": "Great, thank you!",
+  "harbourline-insurance": "Harbourline Insurance",
+  "install-the-processor-first": "Install the processor first.",
+  "it-runs-but-crashes-after": "It runs, but crashes after a while.",
+  "it-runs-but-gets-very": "It runs, but gets very hot: {0} °C.",
+  "it-starts-but-it-is": "It starts, but it is terribly slow and strange windows pop up.",
+  "it-turns-on-but-it": "It turns on, but it never gets to my desktop.",
+  "loyalty-cards": "Loyalty cards",
+  "put-the-carton-down-first": "Put the carton down first.",
+  "take-the-cooler-off-first": "Take the cooler off first.",
+  "the-is-in-the-way": "The {0} is in the way.",
+  "they-have-left": "They have left.",
+  "they-no-longer-work-here": "They no longer work here.",
+  "unknown-product": "Unknown product.",
+  "unlocks-at-level": "Unlocks at level {0}.",
+  "you-already-have-this": "You already have this.",
+  "you-cannot-carry-more": "You cannot carry more.",
+  "you-need": "You need {0}.",
+  "your-hands-are-empty": "Your hands are empty."
+ },
+ "company": {
+  "due-today-the-order-for": "Due today: the order for {0}.",
+  "everything-for-is-set-aside": "Everything for {0} is set aside. Somebody will come for it.",
+  "everything-is-set-aside": "Everything is set aside.",
+  "missing": "{0} {0|item is|items are} missing.",
+  "nothing-is-set-aside": "Nothing is set aside.",
+  "nothing-they-need-is-in": "Nothing they need is in stock.",
+  "paid": "{0} paid {1}.",
+  "the-order-for-you-pay": "The order for {0} {1}. You pay {2} for the broken contract.",
+  "their-driver-is-already-on": "Their driver is already on the way.",
+  "this-order-is-closed": "This order is closed.",
+  "was-cancelled": "was cancelled",
+  "was-not-ready-in-time": "was not ready in time",
+  "would-like-to-order-items": "{0} would like to order {1} items for {2}. See the shop computer.",
+  "you-can-work-on-company": "You can work on {0} company orders at a time.",
+  "you-have-accepted-this-order": "You have accepted this order already."
+ },
+ "condition": {
+  "New": "New",
+  "Opened": "Opened box",
+  "Refurbished": "Refurbished",
+  "Used": "Used"
+ },
+ "customer": {
+  "and-i-dont-know-much": "and I don't know much about computers",
+  "and-i-want-good-value": "and I want good value",
+  "bit-pricey-here": "Bit pricey here.",
+  "Budget": "Budget shopper",
+  "Comparer": "Bargain hunter",
+  "Creator": "Video editor",
+  "deal": "Deal!",
+  "do-you-have-the-new": "Do you have the new {0}? I would spend up to {1}.",
+  "Enthusiast": "Enthusiast",
+  "fine-full-price-then": "Fine, full price then.",
+  "FirstTimer": "First-time buyer",
+  "for-a-serious-build": "for a serious build",
+  "for-gaming": "for gaming",
+  "for-my-studies": "for my studies",
+  "for-the-office": "for the office",
+  "for-video-work": "for video work",
+  "Gamer": "Gamer",
+  "good-to-be-back": "Good to be back.",
+  "hello-again": "Hello again!",
+  "hi-me-again": "Hi! Me again.",
+  "hmm-ill-think-about-it": "Hmm, I'll think about it.",
+  "i-came-for-the-pity": "I came for the {0}. Pity.",
+  "i-cant-spend-that-much": "{0}? I can't spend that much.",
+  "i-need-my-budget-is": "I need {0} {1}. My budget is about {2}.{3}{4}",
+  "i-was-looking-for": "I was looking for {0}.",
+  "ill-check-elsewhere-first": "I'll check elsewhere first.",
+  "ill-wait-for-the": "I'll wait for the {0}.",
+  "im-just-looking-around-thanks": "I'm just looking around, thanks.",
+  "it-must-fit": " It must fit {0}.",
+  "it-should-be-a-really": " It should be a really good one.",
+  "it-should-be-decent": " It should be decent.",
+  "it-should-be-fast": " It should be fast.",
+  "ive-seen-this-cheaper-online": "I've seen this cheaper online.",
+  "no-here": "No {0} here?",
+  "nobody-had-time-for-my": "Nobody had time for my return.",
+  "not-at-that-price": "Not at that price.",
+  "nothing-cheaper": "Nothing cheaper?",
+  "nothing-fancy": " Nothing fancy.",
+  "Office": "Office buyer",
+  "only-the-best-will-do": " Only the best will do.",
+  "perfect-ill-take-it": "Perfect, I'll take it.",
+  "Student": "Student",
+  "thanks-for-being-honest": "Thanks for being honest.",
+  "that-is-not-on-the": "That is not on the shelves.",
+  "that-sounds-right": "That sounds right.",
+  "that-wont-work-for-me": "That won't work for me.",
+  "thats-far-too-expensive": "That's far too expensive.",
+  "thats-not-what-i-asked": "That's not what I asked for.",
+  "thats-over-my-budget": "That's over my budget.",
+  "the-moment-has-passed": "The moment has passed.",
+  "then-ill-look-elsewhere": "Then I'll look elsewhere.",
+  "they-are-busy": "They are busy.",
+  "they-no-longer-need-help": "They no longer need help.",
+  "too-much-for-me": "{0}? Too much for me.",
+  "Visitor": "Visitor",
+  "well-if-you-say-so": "Well... if you say so.",
+  "would-you-take-for-the": "Would you take {0} for the {1}?",
+  "you-dont-have-the-yet": "You don't have the {0} yet?"
+ },
+ "delivery": {
+  "collecting-parcels": "Collecting parcels",
+  "delivering-in-town": "Delivering in town",
+  "on-the-way-to-customers": "On the way to customers",
+  "waiting-for-local-orders": "Waiting for local orders"
+ },
+ "expansion": {
+  "backrooms": {
+   "name": "Back rooms",
+   "text": "A second workshop and store room behind the new unit."
+  },
+  "nextdoor": {
+   "name": "Unit next door",
+   "text": "Break through to the empty unit: 67 square metres more sales floor and a second shop window."
+  }
+ },
+ "finish": {
+  "accent": {
+   "darkbrick": "Dark brick",
+   "forest": "Forest green",
+   "navy": "Navy",
+   "slats": "Oak slats",
+   "teal": "Teal",
+   "terracotta": "Terracotta"
+  },
+  "floor": {
+   "carpet": "Graphite carpet",
+   "concrete": "Polished concrete",
+   "oak": "Light oak",
+   "slate": "Slate tiles",
+   "terrazzo": "Terrazzo",
+   "walnut": "Dark walnut"
+  },
+  "light": {
+   "cool": "Cool white",
+   "led": "Bright LED panels",
+   "neutral": "Neutral white",
+   "warm": "Warm white"
+  },
+  "wall": {
+   "brick": "Red brick",
+   "graphite": "Graphite",
+   "grey": "Soft grey",
+   "sand": "Sand",
+   "white": "Warm white"
+  }
+ },
+ "goal": {
+  "advise": {
+   "hint": "A question mark over a shopper means they need advice. Talk to them.",
+   "title": "Help someone choose"
+  },
+  "build": {
+   "hint": "From level 2, customers order complete PCs. Bring the parts to the workbench.",
+   "title": "Build a PC to order"
+  },
+  "company": {
+   "hint": "From level 4, on the Companies page: accept an order, set the goods aside, and hand them over at the counter.",
+   "title": "Deliver a company order"
+  },
+  "fill": {
+   "hint": "Pick up a carton from the stock rack in the back room, carry it to a shelf and click to place the boxes.",
+   "title": "Fill the shelves"
+  },
+  "firstday": {
+   "hint": "Close the shop in the evening and end the day on the shop computer.",
+   "title": "Finish the first day"
+  },
+  "hire": {
+   "hint": "A cashier or a stock clerk gives you time for other things.",
+   "title": "Hire your first employee"
+  },
+  "jobs20": {
+   "hint": "Repairs and builds bring regular customers.",
+   "title": "Complete twenty workshop jobs"
+  },
+  "nextdoor": {
+   "hint": "From level 4, on the shop computer under Shop.",
+   "title": "Rent the unit next door"
+  },
+  "open": {
+   "hint": "Turn the sign next to the front door.",
+   "title": "Open the shop"
+  },
+  "order": {
+   "hint": "Open Suppliers on the shop computer. City Parts Depot delivers the same day.",
+   "title": "Order new stock"
+  },
+  "parcels": {
+   "hint": "Pack orders carefully: right box, padding, tape, label. The courier comes at 12:00 and 17:00.",
+   "title": "Send three parcels"
+  },
+  "price": {
+   "hint": "Use the shop computer in the back room, or click a price tag. Close to the market price sells best.",
+   "title": "Check a price"
+  },
+  "promote": {
+   "hint": "Whoever reaches skill 6 can take on more. Practice and courses help; see Staff on the shop computer.",
+   "title": "Promote an employee"
+  },
+  "regulars": {
+   "hint": "Whoever is really happy comes back. Loyalty cards on the Reviews page help.",
+   "title": "Win twenty regular customers"
+  },
+  "repair": {
+   "hint": "Accept a repair at the counter, take the PC from the job shelf to the workbench, find the fault and fix it.",
+   "title": "Repair a PC"
+  },
+  "sell500": {
+   "hint": "Keep the shelves full and find out what your customers miss.",
+   "title": "Sell 500 items"
+  },
+  "serve": {
+   "hint": "Stand at the till, scan every item, then take the money.",
+   "title": "Serve three customers"
+  },
+  "stars": {
+   "hint": "Fair prices, short queues, good advice and a nice shop make people happy.",
+   "title": "Collect ten five-star reviews"
+  },
+  "usedpart": {
+   "hint": "From level 3, people come to the service counter to sell parts. Test the part first, then make an offer.",
+   "title": "Buy a used part"
+  },
+  "webshop": {
+   "hint": "From level 3. You will need a packing table.",
+   "title": "Open the online store"
+  }
+ },
+ "jobs": {
+  "a-laptop-runs-without-any": "A laptop runs without any leads.",
+  "cancelled": "{0} cancelled: {1}.",
+  "clean-off-the-old-paste": "Clean off the old paste first.",
+  "connect-the-screen-the-keyboard": "Connect the screen, the keyboard and the power lead first.",
+  "custom-pc-points": "Custom PC, {0:N0} points",
+  "customers-pc": "Customer's PC",
+  "deposit": "Deposit: {0}",
+  "deposit-back": "Deposit back: {0}",
+  "does-not-start-up": "Does not start up",
+  "due-today-for": "Due today: {0} for {1}.",
+  "everyday-things-and-a-little": "everyday things and a little gaming",
+  "faster-graphics": "Faster graphics",
+  "gaming-in-the-evening": "gaming in the evening",
+  "gaming-without-compromises": "gaming without compromises",
+  "graphics-c": ", graphics {0} °C",
+  "great-my-colleagues-are-waiting": "Great, my colleagues are waiting for it.",
+  "helped-after-the-warranty": "My {0} broke after the warranty had ended, and they helped me anyway. Where else do you find that?",
+  "hot-and-noisy": "Hot and noisy",
+  "i-had-to-try": "I had to try.",
+  "id-like-a-pc-for": "I'd like a PC for {0}. At least {1:N0} points, {2} GB of memory and {3} of storage{4}. I can spend {5}.",
+  "in-a-case": ", in a {0} case",
+  "it-gets-slow-when-i": "It gets slow when I have many things open. Could you put in {0} GB of memory?",
+  "it-has-become-really-loud": "It has become really loud and hot, and games slow down after a few minutes.",
+  "it-is-already-clean": "It is already clean.",
+  "it-needs-at-least-a": "It needs at least a board and a power supply.",
+  "it-starts-for-a-few": "It starts for a few seconds and then just goes off again.",
+  "it-was-choked-with-dust": "It was choked with dust and the thermal paste had dried out.",
+  "it-was-infected-with-malware": "It was infected with malware.",
+  "job-finished-will-pick-it": "Job finished: {0}. {1} will pick it up.",
+  "my-drive-is-always-full": "My drive is always full. I'd like at least {0} in total.",
+  "my-nephew-installed-something-now": "My nephew installed something. Now there are windows everywhere and it crawls.",
+  "new-games-at-high-settings": "new games at high settings",
+  "new-games-stutter-id-like": "New games stutter. I'd like it to reach {0:N0} points in the benchmark.",
+  "no-other-in-stock": "No other {0} in stock.",
+  "no-picture": "No picture",
+  "nothing-is-installed-there": "Nothing is installed there.",
+  "oh-well-ill-ask-somewhere": "Oh well. I'll ask somewhere else.",
+  "paid-for-it-and-at": "Paid for it, and at home: {0}",
+  "passed-points-processor-c": "Passed: {0:N0} points. Processor {1} °C{2}.",
+  "pc-is-dead": "PC is dead",
+  "perfect-all-there-thank-you": "Perfect, all there. Thank you!",
+  "put-the-bottom-cover-back": "Put the bottom cover back on first.",
+  "put-the-cover-back-on": "Put the cover back on and turn it over first.",
+  "put-the-part-on-the": "Put the part on the bench first.",
+  "put-the-pc-on-a": "Put the PC on a workbench first.",
+  "recycled": "Recycled {0}",
+  "refund": "Refund: {0}",
+  "s-laptop": "{0}'s laptop",
+  "s-new-pc": "{0}'s new PC",
+  "s-pc": "{0}'s PC",
+  "slow-and-full-of-pop": "Slow and full of pop-ups",
+  "sold-me-a-broken-and": "Sold me a broken {0} and refused to take it back!",
+  "supplier-claim": "Supplier claim: {0}",
+  "switch-it-off-first": "Switch it off first.",
+  "switch-it-on-first": "Switch it on first.",
+  "switches-itself-off": "Switches itself off",
+  "take-the-parts-off-the": "Take the parts off the board first.",
+  "take-the-side-panel-off": "Take the side panel off first.",
+  "thank-you-call-me-when": "Thank you! Call me when it's ready.",
+  "thank-you-that-was-easy": "Thank you, that was easy.",
+  "thanks-see-you": "Thanks! See you.",
+  "that-is-an-old-customer": "That is an old customer part. Recycle it.",
+  "that-is-the-laptop-itself": "That is the laptop itself.",
+  "that-part-is-gone": "That part is gone.",
+  "that-pc-is-gone": "That PC is gone.",
+  "that-pc-is-not-on": "That PC is not on a bench.",
+  "that-was-quick-thanks": "That was quick. Thanks!",
+  "the-battery-was-worn-out": "The battery was worn out.",
+  "the-bench-is-full": "The bench is full.",
+  "the-case-still-has-parts": "The case still has parts in it.",
+  "the-coolers-fan-had-failed": "The cooler's fan had failed.",
+  "the-drive-cable-had-come": "The drive cable had come off.",
+  "the-drive-had-failed": "The drive had failed.",
+  "the-fan-was-not-plugged": "The fan was not plugged in.",
+  "the-fans-are-spinning-but": "The fans are spinning, but my screen stays black.",
+  "the-graphics-card-had-come": "The graphics card had come loose.",
+  "the-graphics-card-had-failed": "The graphics card had failed.",
+  "the-graphics-card-had-no": "The graphics card had no power.",
+  "the-keyboard-was-ruined-by": "The keyboard was ruined by tea.",
+  "the-memory-was-defective": "The memory was defective.",
+  "the-memory-was-not-pushed": "The memory was not pushed in properly.",
+  "the-operating-system-was-damaged": "The operating system was damaged.",
+  "the-power-supply-had-failed": "The power supply had failed.",
+  "the-processor-power-plug-was": "The processor power plug was loose.",
+  "the-screen-cable-had-come": "The screen cable had come off the board.",
+  "the-screen-was-cracked": "The screen was cracked.",
+  "the-system-does-not-start": "The system does not start.",
+  "the-thermal-paste-had-dried": "The thermal paste had dried out.",
+  "the-warranty-is-over": "I see. I had hoped you could do something.",
+  "there-is-already-a-pc": "There is already a PC on this bench.",
+  "there-is-no-case-yet": "There is no case yet.",
+  "there-is-no-free-place": "There is no free place on a job shelf.",
+  "there-is-no-paste-to": "There is no paste to clean.",
+  "there-is-no-picture": "There is no picture.",
+  "there-is-no-working-drive": "There is no working drive.",
+  "there-is-nothing-to-connect": "There is nothing to connect this to yet.",
+  "they-are-not-happy-with": "{0}: \"{1}\" They are not happy with your work.",
+  "they-are-still-waiting-in": "They are still waiting in line.",
+  "this-build-has-already-been": "This build has already been started.",
+  "this-is-not-a-pc": "This is not a PC part.",
+  "this-is-not-an-open": "This is not an open build.",
+  "this-is-outrageous": "This is outrageous!",
+  "this-job-is-finished-and": "This job is finished and waits for its owner.",
+  "this-one-is-set-aside": "This one is set aside for an order, and there is no other.",
+  "this-part-has-no-screws": "This part has no screws.",
+  "this-part-works-and-belongs": "This part works and belongs to the customer. Put it back.",
+  "this-pc-does-not-belong": "This PC does not belong to an open job.",
+  "turn-it-over-and-take": "Turn it over and take the bottom cover off first.",
+  "undo-the-screws-first": "Undo the screws first.",
+  "unplug-it-first": "Unplug it first: {0}.",
+  "unplug-the-battery-first": "Unplug the battery first.",
+  "unplug-the-power-cables-first": "Unplug the power cables first.",
+  "upgrade-to-gb-of-memory": "Upgrade to {0} GB of memory",
+  "upgrade-to-of-storage": "Upgrade to {0} of storage",
+  "wait-until-it-has-finished": "Wait until it has finished.",
+  "waited-for-days-and-nothing": "Waited for days and nothing was done.",
+  "wonderful-as-good-as-new": "Wonderful, as good as new.",
+  "yesterday-it-worked-now-i": "Yesterday it worked. Now I press the button and nothing happens at all.",
+  "you-did-not-have-to": "You did not have to do that. Thank you so much!",
+  "you-need-a-workbench": "You need a workbench."
+ },
+ "language": {
+  "name": "English"
+ },
+ "laptop": {
+  "a-laptop-battery": "a laptop battery",
+  "a-laptop-fan": "a laptop fan",
+  "a-laptop-has-only-one": "A laptop has only one M.2 slot.",
+  "a-laptop-keyboard": "a laptop keyboard",
+  "a-laptop-screen": "a laptop screen",
+  "cracked-laptop-screen": "Cracked laptop screen",
+  "customers-laptop": "Customer's laptop",
+  "does-not-fit-into-a": "{0} does not fit into a laptop.",
+  "hot-and-loud-laptop": "Hot and loud laptop",
+  "i-can-hear-it-start": "I can hear it start, even the login sound, but the screen stays black.",
+  "i-only-wanted-a-free": "I only wanted a free film. Now there are windows everywhere and it crawls.",
+  "it-gets-so-hot-that": "It gets so hot that I can't keep it on my lap, and then it just goes off.",
+  "it-runs-but-half-of": "It runs, but half of the keys do nothing.",
+  "it-runs-but-only-while": "It runs, but only while the charger is plugged in.",
+  "it-runs-but-the-screen": "It runs, but the screen is cracked.",
+  "it-slid-off-the-sofa": "It slid off the sofa. Somewhere behind the cracks there is still a picture.",
+  "it-sounds-like-a-hair": "It sounds like a hair dryer, and it gets slow after a few minutes.",
+  "it-starts-gets-very-hot": "It starts, gets very hot within seconds and switches itself off.",
+  "its-full-of-photos-and": "It's full of photos and I have a backup of everything. I'd like {0} in it.",
+  "its-heatsink-is-too-tall": "Its heatsink is too tall for a laptop.",
+  "laptop-bigger-drive": "Laptop: bigger drive, {0}",
+  "laptop-dies-without-the-charger": "Laptop dies without the charger",
+  "laptop-does-not-start-up": "Laptop does not start up",
+  "laptop-full-of-pop-ups": "Laptop full of pop-ups",
+  "laptop-memory": "laptop memory",
+  "laptop-only-blinks": "Laptop only blinks",
+  "laptop-switches-itself-off": "Laptop switches itself off",
+  "laptop-upgrade-to-gb-of": "Laptop: upgrade to {0} GB of memory",
+  "laptop-without-a-picture": "Laptop without a picture",
+  "my-tea-went-right-over": "My tea went right over it. Half of the keys do nothing now.",
+  "tea-in-the-keyboard": "Tea in the keyboard",
+  "that-is-memory-for-desktop": "That is memory for desktop PCs. Laptops take the short kind.",
+  "the-little-light-blinks-three": "The little light blinks three times, and that's all it does.",
+  "the-moment-i-pull-the": "The moment I pull the charger out, it's off.",
+  "the-power-light-blinks-three": "The power light blinks three times. The screen stays dark.",
+  "with-twenty-tabs-open-it": "With twenty tabs open it crawls. Could you put {0} GB of memory into my laptop?",
+  "you-can-hear-it-start": "You can hear it start, but the screen stays dark."
+ },
+ "launch": {
+  "and-many-now-wait-instead": ", and many now wait instead of buying the {0}",
+  "everybody-asks-for-the-new": "Everybody asks for the new {0}. There are not enough of them yet, so the price is high at first{1}.",
+  "on-sale-from-day-suppliers": "{0}. On sale from {1}, day {2}. Suppliers take orders already{3}.",
+  "shows-the": "{0} shows the {1}",
+  "the-gets-cheaper": ". The {0} gets cheaper",
+  "the-is-here": "The {0} is here"
+ },
+ "layout": {
+  "a-carton-is-in-the": "A carton is in the way.",
+  "builders-can-only-work-while": "Builders can only work while the shop is closed.",
+  "customers-are-waiting-here": "Customers are waiting here.",
+  "empty-it-first": "Empty it first.",
+  "finish-packing-first": "Finish packing first.",
+  "hang-this-on-a-wall": "Hang this on a wall.",
+  "it-must-stand-fully-inside": "It must stand fully inside one room.",
+  "keep-the-entrance-clear": "Keep the entrance clear.",
+  "nobody-could-get-behind-the": "Nobody could get behind the {0}.",
+  "sold": "Sold: {0}",
+  "that-is-gone": "That is gone.",
+  "the-back-rooms-are-now": "The back rooms are now part of your shop.",
+  "the-could-not-be-reached": "The {0} could not be reached.",
+  "the-must-stay-free": "The {0} must stay free.",
+  "the-shop-needs-a-till": "The shop needs a till.",
+  "the-unit-next-door-is": "The unit next door is now part of your shop.",
+  "there-is-an-opening-here": "There is an opening here.",
+  "there-is-nothing-left-to": "There is nothing left to rent here.",
+  "unknown-finish": "Unknown finish.",
+  "unknown-furniture": "Unknown furniture."
+ },
+ "letters": {
+  "a-letter-from-read-it": "A letter from {0}: \"{1}\". Read it on the shop computer.",
+  "a-service-costs-without-it": "A service costs {0}. Without it the system may stop, and nobody likes to stand in line in stuffy air.",
+  "air-conditioning": "Air conditioning",
+  "all-right": "All right",
+  "at-our-check-up-the": "At our check-up the motor made a bad noise. We can replace it for {0}. If it jams one day, shoppers will walk past until it is repaired.",
+  "buy-them-all": "Buy them all",
+  "city-fire-department": "City fire department",
+  "fire-inspection-cartons-stand-on": "Fire inspection: {0} cartons stand on the pavement. The fine is {1}.",
+  "fire-inspection-everything-is-in": "Fire inspection: everything is in order. The inspector recommends your shop.",
+  "fire-safety": "Fire safety",
+  "fire-safety-inspection-tomorrow": "Fire safety inspection tomorrow",
+  "for-a-day-we-pay": "For {0} a day we pay {1} percent of stolen goods and of repairs to the building. You can cancel on any day.",
+  "halden-building-service": "Halden Building Service",
+  "insure-the-shop": "Insure the shop",
+  "is-your-shop-covered": "Is your shop covered?",
+  "no-insurance": "No insurance",
+  "no-thank-you": "No, thank you",
+  "northgate-school": "Northgate School",
+  "northgate-school-thanks-you-in": "Northgate School thanks you in its newsletter. More students are on their way.",
+  "not-this-time": "Not this time",
+  "order-the-service": "Order the service",
+  "pixelpost-has-printed-a-story": "Pixelpost has printed a story about another shop. Bad luck.",
+  "pixelpost-has-written-about-your": "Pixelpost has written about your shop! Many readers want to see it.",
+  "pixelpost-the-hardware-blog": "Pixelpost, the hardware blog",
+  "remaining-stock": "Remaining stock",
+  "remaining-stock-today-only": "Remaining stock, today only",
+  "replace-it": "Replace it",
+  "send-the-package": "Send the package",
+  "sliding-door": "Sliding door",
+  "sponsor-the-club": "Sponsor the club",
+  "test-package-for-pixelpost": "Test package for Pixelpost",
+  "the-air-conditioning": "The air conditioning",
+  "the-air-conditioning-has-stopped": "The air conditioning has stopped. People lose their patience faster until it is repaired.",
+  "the-air-conditioning-is-dripping": "The air conditioning is dripping",
+  "the-fire-department-comes-today": "The fire department comes today at 14:00. Keep the pavement clear.",
+  "the-insurance-paid-the-rest": ", the insurance paid the rest",
+  "the-sliding-door": "The sliding door",
+  "the-sliding-door-is-stuck": "The sliding door is stuck half open. Shoppers hesitate to come in until it is repaired.",
+  "this-letter-has-been-answered": "This letter has been answered.",
+  "wait-and-see": "Wait and see",
+  "we-have-cartons-of-left": "We have {0} cartons of {1} left, {2} pieces. You can have them for {3}, which is {4} each. Delivery is tomorrow morning.",
+  "we-visit-small-shops-that": "We visit small shops that deserve it. For a test package worth {0} our readers will hear about you. We cannot promise that the story will be printed.",
+  "we-will-come-by-tomorrow": "We will come by tomorrow at 14:00. No more than two cartons may stand on the pavement in front of your shop. Otherwise the fine is {0}.",
+  "we-would-like-to-write": "We would like to write about you",
+  "with-we-could-buy-ten": "With {0} we could buy ten small computers. We would gladly tell our students and their parents who helped us.",
+  "works-again-the-emergency-repair": "{0} works again. The emergency repair cost {1}{2}.",
+  "would-you-sponsor-our-coding": "Would you sponsor our coding club?",
+  "your-shop-is-insured-from": "Your shop is insured from today.",
+  "your-sliding-door-is-wearing": "Your sliding door is wearing out"
+ },
+ "loan": {
+  "large": "Growth loan",
+  "medium": "Business loan",
+  "rescue": "Emergency loan",
+  "small": "Starter loan"
+ },
+ "lost": {
+  "advice": "Poor advice",
+  "budget": "Nothing in their budget",
+  "looking": "Just looking",
+  "nohelp": "No help",
+  "price": "Too expensive",
+  "queue": "Queue too long",
+  "soldout": "Sold out",
+  "stock": "Not in stock",
+  "unsuitable": "Nothing suitable"
+ },
+ "market": {
+  "choose-0-to-99": "Choose 0 to 99.",
+  "delivered-to-the-front-of": "{0} delivered {1} {1|carton|cartons} to the front of the shop.",
+  "does-not-carry": "{0} does not carry {1}.",
+  "minimum-order-is": "Minimum order is {0}.",
+  "the-does-not-exist-yet": "The {0} does not exist yet.",
+  "the-is-new-and-scarce": "The {0} is new and scarce. Each shop gets {1} cartons at a time.",
+  "the-order-could-not-be": "The order could not be read.",
+  "the-order-is-empty": "The order is empty.",
+  "unknown-supplier": "Unknown supplier.",
+  "unlocks-at-level": "{0} unlocks at level {1}.",
+  "works-with-shops-from-level": "{0} works with shops from level {1}."
+ },
+ "money": {
+  "a-campaign-is-already-running": "A campaign is already running.",
+  "close-the-shop-first": "Close the shop first.",
+  "company-orders": "Company orders",
+  "custom-pc-orders": "Custom PC orders",
+  "emergency-loan": "Emergency loan",
+  "evening-today": "The gaming evening is today from 17:00.",
+  "evening-tomorrow": "The gaming evening is tomorrow from 17:00.",
+  "hiring-staff": "Hiring staff",
+  "is-paid-off": "{0} is paid off.",
+  "new-products": "{0} new products",
+  "no-such-loan": "No such loan.",
+  "online-store": "Online store",
+  "overdraft-interest": "Overdraft interest",
+  "pay-this-loan-back-first": "Pay this loan back first.",
+  "power-water-internet": "Power, water, internet",
+  "rent": "Rent",
+  "sales-tax": "Sales tax",
+  "the-bank-grants-an-emergency": "The bank grants an emergency loan. There will not be a second one.",
+  "the-bank-will-not-lend": "The bank will not lend you more.",
+  "the-day-has-not-started": "The day has not started yet.",
+  "there-are-still-customers-in": "There are still customers in the shop.",
+  "unknown-campaign": "Unknown campaign.",
+  "unknown-loan": "Unknown loan.",
+  "used-parts-from-customers": "Used parts from customers",
+  "you-need-a-gaming-demo": "You need a gaming demo station.",
+  "your-account-is-overdrawn-the": "Your account is overdrawn. The bank gives you {0} days.",
+  "your-advertising-campaign-has-ended": "Your advertising campaign has ended."
+ },
+ "news": {
+  "bigfriday": {
+   "text": "The busiest shopping days of the month. Stock up and set your offers.",
+   "title": "Big Friday weekend"
+  },
+  "chipfactory": {
+   "text": "Processors and boards arrive slowly this week.",
+   "title": "Chip factory maintenance"
+  },
+  "esports": {
+   "text": "Fans want to play like their heroes.",
+   "title": "Esports finals in town"
+  },
+  "festival": {
+   "text": "Music and food stalls bring crowds to our street.",
+   "title": "Street festival"
+  },
+  "flash": {
+   "text": "Phone makers are buying up flash storage. Drives get dearer.",
+   "title": "Flash prices climb"
+  },
+  "gpudelay": {
+   "text": "Shipping problems keep graphics cards off the shelves nationwide.",
+   "title": "Graphics chips delayed"
+  },
+  "heatwave": {
+   "text": "PCs all over town are overheating.",
+   "title": "Heatwave"
+  },
+  "homeoffice": {
+   "text": "Companies let people work from home again.",
+   "title": "Offices go flexible"
+  },
+  "megabyte": {
+   "text": "The chain store at the ring road is luring shoppers away.",
+   "title": "MegaByte Market holds a sale"
+  },
+  "memoryplant": {
+   "text": "A power failure stopped one of the big memory plants. Memory will be scarce for a while.",
+   "title": "Memory plant halts production"
+  },
+  "monitorglut": {
+   "text": "Makers overproduced. Monitor prices are falling.",
+   "title": "Warehouses full of monitors"
+  },
+  "orrinsale": {
+   "text": "The next generation is near, so Orrin cards are sold off.",
+   "title": "Orrin clears its warehouses"
+  },
+  "roadworks": {
+   "text": "The council is replacing pipes. Fewer people will pass by.",
+   "title": "Roadworks on our street"
+  },
+  "starfall": {
+   "text": "The new game everyone talks about needs serious hardware.",
+   "title": "Starfall Harbor breaks records"
+  },
+  "storageglut": {
+   "text": "Too many drives, too few buyers. A good time to stock up.",
+   "title": "Storage gets cheap"
+  },
+  "storms": {
+   "text": "People want to protect their equipment.",
+   "title": "Power cuts after storms"
+  },
+  "streaming": {
+   "text": "Cameras and microphones are suddenly in demand.",
+   "title": "Everybody starts streaming"
+  },
+  "term": {
+   "text": "Students are shopping for equipment.",
+   "title": "Term starts soon"
+  }
+ },
+ "pc": {
+  "does-not-go-there": "{0} does not go there.",
+  "fans-spin-but-no-picture": "Fans spin, but no picture. The board stops at code 00: processor.",
+  "fans-spin-but-the-screen": "Fans spin, but the screen stays black. Code d6: graphics.",
+  "fans-spin-three-beeps-no": "Fans spin, three beeps, no picture. Code 55: memory.",
+  "gb": "{0} GB",
+  "install-the-motherboard-first": "Install the motherboard first.",
+  "is-missing": "{0} is missing.",
+  "it-runs-but-switches-off": "It runs, but switches off when it has to work hard.",
+  "it-starts-then-switches-off": "It starts, then switches off after a few seconds. The processor overheats.",
+  "memory-is-missing": "Memory is missing.",
+  "no-free-drive-connector-on": "No free drive connector on this board.",
+  "not-connected": "Not connected: {0}.",
+  "nothing-happens-although-the-power": "Nothing happens, although the power supply is fine.",
+  "nothing-happens-no-lights-no": "Nothing happens. No lights, no fans.",
+  "nothing-happens-the-board-gets": "Nothing happens. The board gets no power.",
+  "some-parts-are-not-screwed": "Some parts are not screwed in.",
+  "something-is-already-installed-there": "Something is already installed there.",
+  "start-with-the-case": "Start with the case.",
+  "switch-it-off": "Switch it off.",
+  "tb": "{0:0.#} TB",
+  "tb-2": "{0} TB",
+  "that-is-a-part-for": "That is a part for laptops.",
+  "the-bottom-cover-is-off": "The bottom cover is off.",
+  "the-case-has-no-room": "The case has no room for a {0} mm radiator.",
+  "the-customer-wants-a-case": "The customer wants a {0} case.",
+  "the-customer-wants-gb-of": "The customer wants {0} GB of memory.",
+  "the-customer-wants-of-storage": "The customer wants {0} of storage.",
+  "the-customer-wants-points-this": "The customer wants {0:N0} points; this PC reaches {1:N0}.",
+  "the-drive-is-empty-it": "The drive is empty. It needs an operating system.",
+  "the-power-button-does-nothing": "The power button does nothing.",
+  "the-side-panel-is-open": "The side panel is open.",
+  "the-system-starts-to-load": "The system starts to load, then shows a blue error screen. Again and again.",
+  "there-is-a-picture-but": "There is a picture, but: \"No boot device found\".",
+  "this-board-has-m-2": "This board has {0} M.2 {0|slot|slots}.",
+  "this-board-has-only-two": "This board has only two memory slots.",
+  "this-board-needs-not": "This board needs {0}, not {1}.",
+  "this-case-has-room-for": "This case has room for {0} extra {0|fan|fans}.",
+  "this-case-is-too-small": "This case is too small for {0} boards.",
+  "too-long-mm-the-case": "Too long: {0} mm, the case allows {1} mm.",
+  "too-tall-mm-the-case": "Too tall: {0} mm, the case allows {1} mm.",
+  "use-two-identical-memory-kits": "Use two identical memory kits.",
+  "wrong-socket-the-processor-is": "Wrong socket: the processor is {0}, the board is {1}."
+ },
+ "regulars": {
+  "a-present-i-never-needed": "A present I never needed. It has hardly been used.",
+  "all-right-ill-keep-it": "All right, I'll keep it then.",
+  "are-you-joking-id-rather": "Are you joking? I'd rather keep it.",
+  "but-last-week-it-worked": "But... last week it worked! Do you want it for parts?",
+  "choose-0-to-200-percent": "Choose 0 to 200 percent.",
+  "choose-0-to-25-percent": "Choose 0 to 25 percent.",
+  "choose-50-to-200-percent": "Choose 50 to 200 percent.",
+  "deal-thank-you": "Deal. Thank you!",
+  "good-to-know-it-goes": "Good to know it goes to someone who needs it.",
+  "great-that-pays-for-my": "Great, that pays for my groceries.",
+  "hmm-i-could-go-down": "Hmm. I could go down to {0}.",
+  "i-bought-a-better-one": "I bought a better one last month. This one still runs fine.",
+  "i-think-it-works-i": "I think it works. I haven't tried it for a while.",
+  "id-rather-sell-it-today": "I'd rather sell it today than tomorrow.",
+  "im-switching-to-a-laptop": "I'm switching to a laptop, so I don't need it any more.",
+  "it-got-a-bit-hot": "It got a bit hot sometimes, but that's normal, isn't it?",
+  "it-ran-every-evening-for": "It ran every evening for two years without a problem.",
+  "it-was-in-a-box": "It was in a box in the cellar. It should be fine.",
+  "it-was-in-my-old": "It was in my old PC. I used it until yesterday.",
+  "likes-it-here-and-will": "{0} likes it here and will come again.",
+  "likes-it-here-you-now": "{0} likes it here. You now have {1} regular customers.",
+  "my-cousin-gave-it-to": "My cousin gave it to me. No idea how old it is.",
+  "no-problem-ill-ask-around": "No problem. I'll ask around.",
+  "offer-less-than-they-ask": "Offer less than they ask.",
+  "oh-id-let-it-go": "Oh. I'd let it go for less, then.",
+  "pity-bye": "Pity. Bye!",
+  "see-it-works": "See? It works.",
+  "the-cards-are-already-in": "The cards are already in use.",
+  "then-we-have-no-deal": "Then we have no deal. Bye.",
+  "there-are-no-loyalty-cards": "There are no loyalty cards.",
+  "this-is-fixed-for-the": "This is fixed for the whole game.",
+  "unknown-rule": "Unknown rule.",
+  "wait-for-the-insurance-company": "Wait for the insurance company to write to you.",
+  "was-a-regular-customer-after": "{0} was a regular customer. After today they will not come back.",
+  "you-are-insured": "You are insured.",
+  "you-cannot-pay-that-much": "You cannot pay that much.",
+  "you-have-no-insurance": "You have no insurance.",
+  "you-have-tested-it-already": "You have tested it already."
+ },
+ "return": {
+  "crash": "It keeps crashing.",
+  "dead": "It doesn't work at all.",
+  "mind": "I changed my mind.",
+  "scratch": "It was scratched when I opened it.",
+  "unfit": "It isn't what I needed."
+ },
+ "review": {
+  "fit-bad": {
+   "0": "They didn't have what I was looking for.",
+   "1": "Came for {0}. No luck.",
+   "2": "The shelf for {1} was half empty.",
+   "3": "Nice people, but not much to choose from.",
+   "4": "I had to settle for second best.",
+   "5": "I'll call ahead next time. This trip was for nothing.",
+   "6": "A bigger choice of {1} would help.",
+   "7": "They were out of the one I wanted."
+  },
+  "fit-good": {
+   "0": "They had exactly what I needed.",
+   "1": "Came for {0}, left with the right one.",
+   "2": "Found {0} within two minutes.",
+   "3": "The shelves are full and sorted. I found what I wanted.",
+   "4": "Good choice of {1}. Rare these days.",
+   "5": "In stock, which is more than the big chains manage.",
+   "6": "I had a list. They had everything on it.",
+   "7": "Everything I came for in one trip.",
+   "8": "The {1} are sorted so that even I found the right one."
+  },
+  "help-bad": {
+   "0": "Nobody helped me.",
+   "1": "I stood there with a question and nobody came.",
+   "2": "They could use one more person on the floor.",
+   "3": "I had to find everything myself.",
+   "4": "I waved for help. I might as well have waved at the {1}.",
+   "5": "Nobody had time to explain the {1} to me."
+  },
+  "help-good": {
+   "0": "Friendly people who know their stuff.",
+   "1": "They asked what I use my PC for and then found the right part.",
+   "2": "Real advice, no sales talk.",
+   "3": "Finally someone who explains things without showing off.",
+   "4": "They took time for my questions.",
+   "5": "They talked me out of a part I didn't need. That's rare.",
+   "6": "I know nothing about {1}. Now I know a little.",
+   "7": "Good advice, and a smile with it."
+  },
+  "insulted": {
+   "0": "They took me for a thief. I had only been looking!",
+   "1": "I had to empty my bag in front of everybody. I had done nothing.",
+   "2": "Accused of stealing. Never again."
+  },
+  "job-bad": {
+   "0": "It took longer than they said.",
+   "1": "It works again, but I had to wait for it.",
+   "2": "Good work, bad timing.",
+   "3": "I had hoped to get it back sooner."
+  },
+  "job-good": {
+   "0": "My old PC runs like new again.",
+   "1": "They found the fault that two others had missed.",
+   "2": "Built me a PC I could never have put together myself.",
+   "3": "They told me what was wrong and what it would cost, and then they fixed it.",
+   "4": "Quiet, fast, and the cables are tidy. Great work.",
+   "5": "Brought it in broken, took it home working. That's all I ask.",
+   "6": "They tested everything before I took it home."
+  },
+  "look-bad": {
+   "0": "The shop could use some care.",
+   "1": "A bit empty inside.",
+   "2": "It looks as if they were still moving in.",
+   "3": "It does the job, but it isn't pretty.",
+   "4": "A plant or two wouldn't hurt.",
+   "5": "Half of the shelves were bare."
+  },
+  "look-good": {
+   "0": "Lovely shop, nice to look around.",
+   "1": "Clean, bright and tidy.",
+   "2": "It smells of new hardware. I love it.",
+   "3": "You can tell that somebody cares about this place.",
+   "4": "Everything has a price label. Thank you!",
+   "5": "Our kids want to come back for the rubber duck.",
+   "6": "I only wanted to look around. I stayed half an hour."
+  },
+  "order-good": {
+   "0": "Our company ordered here. Everything was ready on time.",
+   "1": "One order, one invoice, everything complete. We will order again."
+  },
+  "price-bad": {
+   "0": "Too expensive for what it is.",
+   "1": "I saw the same thing online for less.",
+   "2": "Good goods, painful prices.",
+   "3": "I looked twice at the price of {0}.",
+   "4": "Somebody should check what others charge.",
+   "5": "I would come more often if it cost less.",
+   "6": "The {1} cost more here than elsewhere."
+  },
+  "price-good": {
+   "0": "Fair prices.",
+   "1": "Cheaper than the big store across town.",
+   "2": "I compared online first. This was a good deal.",
+   "3": "My wallet survived, thank you.",
+   "4": "Honest prices, no tricks.",
+   "5": "Paid less than I had feared.",
+   "6": "Good value for {0}.",
+   "7": "The price on the label was the price I paid. Refreshing."
+  },
+  "trade-good": {
+   "0": "Sold them {0} I no longer needed. Fair and quick.",
+   "1": "They tested my old part and paid me on the spot.",
+   "2": "Better than letting it gather dust. Good price for used {1}."
+  },
+  "wait-bad": {
+   "0": "I waited forever at the till.",
+   "1": "One till for all these people. Why?",
+   "2": "The line hardly moved.",
+   "3": "Bring a book for the line.",
+   "4": "I nearly gave up at the till.",
+   "5": "My parking ticket ran out while I stood in line.",
+   "6": "Please open a second till."
+  },
+  "wait-good": {
+   "0": "No waiting at all.",
+   "1": "In and out in five minutes.",
+   "2": "I was served right away.",
+   "3": "Quick at the till. My lunch break says thank you.",
+   "4": "No line, no fuss.",
+   "5": "Fast checkout.",
+   "6": "The line looked long but moved quickly."
+  },
+  "web-broken": {
+   "0": "Arrived broken. At least the refund was quick.",
+   "1": "Damaged on the way. They paid me back without a fuss."
+  },
+  "web-card": {
+   "0": "Fast, well packed, and a kind note inside.",
+   "1": "The thank-you card made me smile.",
+   "2": "Packed like a gift.",
+   "3": "A small shop that writes a card. I'll order again."
+  },
+  "web-good": {
+   "0": "Came quickly and works.",
+   "1": "Arrived sooner than expected. All good.",
+   "2": "Does what it should, and the box was in good shape.",
+   "3": "Easy to order, quick to arrive.",
+   "4": "{0^}, as described. Happy with it."
+  },
+  "web-late": {
+   "0": "It took far too long.",
+   "1": "Ordered for the weekend, came after it.",
+   "2": "Good goods, slow shipping.",
+   "3": "I checked the tracking page more often than my mail."
+  },
+  "web-local": {
+   "0": "Brought to my door by someone from the shop, on the same day!",
+   "1": "A friendly face at the door instead of a van in second row.",
+   "2": "Ordered at lunch, unpacked before dinner.",
+   "3": "They even carried it up the stairs."
+  },
+  "web-loose": {
+   "0": "Arrived broken. There was no padding in the box!",
+   "1": "It rattled in the box and was broken inside. Use some padding!"
+  },
+  "web-never": {
+   "0": "Never sent my order. I had to cancel.",
+   "1": "Order accepted, then nothing for days. Cancelled."
+  }
+ },
+ "role": {
+  "adviser": {
+   "in-text": "sales adviser",
+   "name": "Sales adviser",
+   "output": "{0|customer advised|customers advised}",
+   "senior": "Senior sales adviser",
+   "senior-in-text": "senior sales adviser",
+   "text": "Answers questions on the shop floor and handles haggling."
+  },
+  "cashier": {
+   "in-text": "cashier",
+   "name": "Cashier",
+   "output": "{0|customer served|customers served}",
+   "senior": "Senior cashier",
+   "senior-in-text": "senior cashier",
+   "text": "Works a till, takes in repairs and hands over finished PCs."
+  },
+  "driver": {
+   "in-text": "delivery worker",
+   "name": "Delivery worker",
+   "output": "{0|parcel delivered|parcels delivered}",
+   "senior": "Senior delivery worker",
+   "senior-in-text": "senior delivery worker",
+   "text": "Takes local online orders to customers in town on the same day."
+  },
+  "manager": {
+   "in-text": "shop manager",
+   "name": "Shop manager",
+   "output": "{0|order placed|orders placed}",
+   "senior": "General manager",
+   "senior-in-text": "general manager",
+   "text": "Reorders stock to your minimums, reports bad deliveries, keeps prices at the market and motivates the team."
+  },
+  "packer": {
+   "in-text": "packer",
+   "name": "Packer",
+   "output": "{0|parcel packed|parcels packed}",
+   "senior": "Senior packer",
+   "senior-in-text": "senior packer",
+   "text": "Collects, packs and labels online orders."
+  },
+  "stocker": {
+   "in-text": "stock clerk",
+   "name": "Stock clerk",
+   "output": "{0|item put on a shelf|items put on shelves}",
+   "senior": "Senior stock clerk",
+   "senior-in-text": "senior stock clerk",
+   "text": "Brings deliveries in, refills the shelves and finds a place for new products."
+  },
+  "technician": {
+   "in-text": "technician",
+   "name": "Technician",
+   "output": "{0|PC finished|PCs finished}",
+   "senior": "Senior technician",
+   "senior-in-text": "senior technician",
+   "text": "Repairs and builds PCs with parts from your stock."
+  }
+ },
+ "security": {
+  "a-security-camera-would-help": " A security camera would help.",
+  "camera-someone-has-pocketed-stop": "Camera: someone has pocketed {0}. Stop them before they leave!",
+  "do-i-look-like-a": "Do I look like a thief to you?",
+  "excuse-me-i-was-only": "Excuse me? I was only looking!",
+  "fine-here-take-it-back": "Fine. Here, take it back.",
+  "had-taken-nothing-that-was": "{0} had taken nothing. That was embarrassing.",
+  "how-rude-im-leaving": "How rude! I'm leaving.",
+  "i-forgot-to-pay-sorry": "I... forgot to pay. Sorry!",
+  "i-was-just-leaving": "I was just leaving.",
+  "insurance-stolen-goods": "Insurance: stolen goods",
+  "looking-after-the-fuse-box": "Looking after the fuse box",
+  "okay-okay-you-got-me": "Okay, okay. You got me.",
+  "saw-someone-pocket-stop-them": "{0} saw someone pocket {1}. Stop them before they leave!",
+  "stock-check-missing-worth": "Stock check: {0} {0|item is|items are} missing, worth {1}.{2}",
+  "the-caretaker-has-switched-the": "The caretaker has switched the power back on.",
+  "the-insurance-pays": "The insurance pays {0}.",
+  "the-power-is-back": "The power is back.",
+  "the-power-is-on": "The power is on.",
+  "the-power-is-out-reset": "The power is out! Reset the main switch in the fuse box, in the store room.",
+  "there-is-no-power": "There is no power.",
+  "they-are-about-to-pay": "They are about to pay.",
+  "they-are-already-outside": "They are already outside.",
+  "they-are-here-on-business": "They are here on business.",
+  "they-got-away-with": "They got away with {0}.",
+  "they-have-not-even-come": "They have not even come in yet.",
+  "you-got-back": "You got {0} back.",
+  "you-have-already-asked-them": "You have already asked them."
+ },
+ "shipping": {
+  "express": "Express",
+  "local": "Local delivery",
+  "pickup": "Pick-up in shop",
+  "standard": "Standard"
+ },
+ "shop": {
+  "a-shop-needs-a-name": "A shop needs a name.",
+  "closed-the-last-customers-are": "Closed. The last customers are finishing up.",
+  "everyone-has-left-end-the": "Everyone has left. End the day when you are ready.",
+  "the-day-is-over-end": "The day is over. End the day first.",
+  "the-shop-is-already-open": "The shop is already open.",
+  "the-shop-is-full": "The shop is full.",
+  "the-shop-is-not-open": "The shop is not open.",
+  "the-shop-is-open": "The shop is open.",
+  "unknown-action": "Unknown action"
+ },
+ "slot": {
+  "battery": "Battery",
+  "case": "Case",
+  "cooler": "CPU cooler",
+  "cpu": "Processor",
+  "display": "Screen",
+  "drive": "Drive bay {0}",
+  "fan": "Case fan {0}",
+  "gpu": "Graphics card",
+  "keyboard": "Keyboard",
+  "m2": "M.2 slot {0}",
+  "motherboard": "Motherboard",
+  "psu": "Power supply",
+  "ramA": "Memory, slots 2 and 4",
+  "ramB": "Memory, slots 1 and 3"
+ },
+ "staff": {
+  "a-case": "a {0} case",
+  "a-cpu-cooler": "a CPU cooler",
+  "a-faster-graphics-card": "a faster graphics card",
+  "a-motherboard": "a {0} motherboard",
+  "a-pc-case": "a PC case",
+  "a-processor-and-graphics-card": "a processor and graphics card that are fast enough",
+  "a-sata-ssd-of": "a SATA SSD of {0}",
+  "a-ssd": "a {0} SSD",
+  "a-strong-enough-power-supply": "a strong enough power supply",
+  "an-m-2-ssd-of": "an M.2 SSD of {0}",
+  "and": "{0} and {1}",
+  "and-is-ready-to-become": " and is ready to become {0}",
+  "cannot-find-an-item": "Cannot find an item",
+  "cannot-get-there": "Cannot get there",
+  "choose-a-counter": "Choose a counter.",
+  "choose-a-day": "Choose a day.",
+  "collecting": "Collecting {0}",
+  "day-off": "Day off",
+  "day-off-today": "Day off today: {0}.",
+  "everything-is-stocked": "Everything is stocked",
+  "fetching": "Fetching {0}",
+  "final-pay": "Final pay: {0}",
+  "gb-of-laptop-memory": "{0} GB of laptop memory",
+  "gb-of-memory": "{0} GB of {1} memory",
+  "going-home": "Going home",
+  "got-better-at-the-job": "{0} got better at the job (skill {1}){2}.",
+  "has-quit": "{0} has quit.",
+  "helping": "Helping {0}",
+  "job-shelf-is-full": "Job shelf is full",
+  "looking-out-for-shoppers": "Looking out for shoppers",
+  "needs-a-desk": "Needs a desk",
+  "no-free-packing-table": "No free packing table",
+  "no-free-till": "No free till",
+  "no-free-workbench": "No free workbench",
+  "no-open-jobs": "No open jobs",
+  "no-open-orders": "No open orders",
+  "no-room-for": "No room for {0}",
+  "on-the-way-in": "On the way in",
+  "packing-for": "Packing for {0}",
+  "planning-and-ordering": "Planning and ordering",
+  "ready-at-the-till": "Ready at the till",
+  "serving": "Serving",
+  "stocking": "Stocking {0}",
+  "stopping-a-thief": "Stopping a thief",
+  "storing": "Storing {0}",
+  "there-is-no-room-for": "There is no room for more staff. Rent more space first.",
+  "they-already-know-everything": "They already know everything.",
+  "they-are-out-with-parcels": "They are out with parcels.",
+  "they-have-that-day-off": "They have that day off already.",
+  "they-should-work-at-least": "They should work at least two days a week.",
+  "they-work-on-that-day": "They work on that day already.",
+  "this-is-their-job-already": "This is their job already.",
+  "this-person-has-found-another": "This person has found another job.",
+  "unknown-job": "Unknown job.",
+  "waiting-for": "Waiting for {0}",
+  "waiting-for-the-label-printer": "Waiting for the label printer",
+  "waiting-for-the-power": "Waiting for the power",
+  "working-on": "Working on: {0}",
+  "you-cannot-pay-their-first": "You cannot pay their first day.",
+  "your-manager-ordered-stock-from": "Your manager ordered stock from {0}."
+ },
+ "stock": {
+  "a-price-must-be-above": "A price must be above zero.",
+  "cartons-go-on-a-stock": "Cartons go on a stock rack.",
+  "choose-a-discount-from-0": "Choose a discount from 0 to 70 percent.",
+  "empty": "Empty.",
+  "goods-cannot-go-there": "Goods cannot go there.",
+  "is-too-wide-for-this": "{0} is too wide for this shelf.{1}",
+  "it-fits-on-a": " It fits on a {0}.",
+  "no-label-here": "No label here.",
+  "no-room-here": "No room here.",
+  "not-there": "Not there.",
+  "nothing-to-take-here": "Nothing to take here.",
+  "nothing-to-throw-away": "Nothing to throw away.",
+  "pick-up-a-carton-first": "Pick up a carton first.",
+  "put-down-what-you-are": "Put down what you are holding first.",
+  "someone-else-is-carrying-it": "Someone else is carrying it.",
+  "someone-is-carrying-that-carton": "Someone is carrying that carton.",
+  "take-the-goods-off-first": "Take the goods off first.",
+  "that-carton-is-gone": "That carton is gone.",
+  "that-item-is-gone": "That item is gone.",
+  "that-price-is-too-high": "That price is too high.",
+  "that-space-is-taken": "That space is taken.",
+  "that-stack-is-high-enough": "That stack is high enough.",
+  "the-carton-is-empty": "The carton is empty.",
+  "the-carton-is-full": "The carton is full.",
+  "the-lowest-one-has-room": " The lowest one has room.",
+  "there-is-still-stock-in": "There is still stock in this carton.",
+  "this-carton-is-for": "This carton is for {0}.",
+  "this-carton-is-too-big": "This carton is too big for the rack.",
+  "this-carton-is-too-tall": "This carton is too tall for the rack.",
+  "this-spot-is-labelled-for": "This spot is labelled for something else. Clear the label first.",
+  "too-close-to-the-wall": "Too close to the wall.",
+  "too-deep": "{0} is too deep for this shelf.{1}",
+  "too-tall": "{0} is too tall for this shelf.{1}",
+  "you-already-have-it": "You already have it.",
+  "you-are-not-carrying-a": "You are not carrying a carton.",
+  "your-hands-are-full": "Your hands are full."
+ },
+ "supplier": {
+  "cityparts": "Around the corner. Same-day delivery, no minimum, but you pay for the comfort.",
+  "farport": "Straight from the container. Very cheap, slow, and not everything survives the trip.",
+  "nordhall": "The national wholesaler. Solid prices, next-day trucks.",
+  "secondlife": "Tested used parts at half price. Some surprises included.",
+  "signature": "Official partner of the premium brands. The best parts at good terms, for respected shops."
+ },
+ "till": {
+  "already-scanned": "Already scanned.",
+  "card-please": "Card, please.",
+  "cash-please": "Cash, please.",
+  "choose-an-amount": "Choose an amount.",
+  "excuse-me-i-should-get": "Excuse me, I should get {0} back.",
+  "have-a-nice-day": "Have a nice day!",
+  "hello": "Hello?",
+  "i-dont-have-time-for": "I don't have time for this.",
+  "i-have-cash": "I have cash.",
+  "ill-pay-by-card": "I'll pay by card.",
+  "ill-pay-by-phone": "I'll pay by phone.",
+  "is-anyone-serving": "Is anyone serving?",
+  "no-change-is-owed": "No change is owed.",
+  "nobody-is-ready-to-pay": "Nobody is ready to pay.",
+  "nothing-to-scan": "Nothing to scan.",
+  "thank-you": "Thank you!",
+  "thanks-bye": "Thanks, bye!",
+  "the-card-reader-has-no": "The card reader has no power.",
+  "this-is-taking-a-while": "This is taking a while...",
+  "too-much-change": "Too much change",
+  "with-my-phone-please": "With my phone, please.",
+  "you-gave-too-much-change": "You gave {0} too much change."
+ },
+ "tool": {
+  "dock": {
+   "name": "Service drive",
+   "text": "For the workbench. Installing the system, malware scans and benchmarks take half the time."
+  },
+  "driver": {
+   "name": "Electric screwdriver",
+   "text": "For the workbench. Parts are screwed down as you put them in, and come loose as you take them out."
+  },
+  "scanner": {
+   "name": "Counter scanner",
+   "text": "For every till. It reads all the goods on the counter in one go."
+  },
+  "sealer": {
+   "name": "Box sealer",
+   "text": "For the packing table. It tapes the box and sticks the label on in one step."
+  },
+  "tester": {
+   "name": "Board tester",
+   "text": "For the workbench. When a PC or a laptop has a fault, it names the part and says what is wrong with it."
+  }
+ },
+ "tools": {
+  "does-not-sit-in-its": "does not sit in its socket",
+  "gets-no-power-the-24": "gets no power: the 24-pin plug is out",
+  "gets-no-power-the-8": "gets no power: the 8-pin plug is out",
+  "gives-no-power": "gives no power",
+  "has-its-power-button-unplugged": "has its power button unplugged",
+  "has-no-thermal-paste": "has no thermal paste",
+  "is-broken": "is broken",
+  "is-full-of-dust": "is full of dust",
+  "is-not-plugged-in": "is not plugged in",
+  "is-too-weak-for-these": "is too weak for these parts",
+  "makes-errors-when-it-has": "makes errors when it has to work hard",
+  "sits-on-dried-paste": "sits on dried paste",
+  "sits-on-dried-paste-and": "sits on dried paste, and there is dust everywhere",
+  "the-drive-is-empty": "The drive is empty",
+  "the-system-on-the-drive": "The system on the drive is damaged",
+  "there-is-malware-on-the": "There is malware on the drive",
+  "unknown-tool": "Unknown tool."
+ },
+ "web": {
+  "cancelled-an-online-order-that": "{0} cancelled an online order that was never sent.",
+  "choose-a-box-first": "Choose a box first.",
+  "courier": "Courier",
+  "fetch-the-items-first": "Fetch the items first.",
+  "finish-the-parcel-on-this": "Finish the parcel on this table first.",
+  "it-is-already-taped": "It is already taped.",
+  "my-order-was-cancelled": "My order was cancelled.",
+  "packaging": "Packaging",
+  "still-missing": "{0} {0|item is|items are} still missing.",
+  "tape-the-box-first": "Tape the box first.",
+  "that-is-not-part-of": "That is not part of this order.",
+  "that-order-is-gone": "That order is gone.",
+  "the-box-is-already-taped": "The box is already taped.",
+  "the-items-do-not-fit": "The items do not fit in this box.",
+  "the-label-printer-has-no": "The label printer has no power.",
+  "the-online-order-for-is": "The online order for {0} is late.",
+  "the-online-store-is-already": "The online store is already open.",
+  "they-ordered-a-new-one": "They ordered a new one, not a used one.",
+  "this-order-can-no-longer": "This order can no longer be cancelled.",
+  "this-order-is-not-on": "This order is not on the packing table.",
+  "this-order-is-not-waiting": "This order is not waiting.",
+  "unknown-box": "Unknown box.",
+  "you-need-a-packing-table": "You need a packing table.",
+  "you-need-a-packing-table-2": "You need a packing table first.",
+  "your-online-store-is-live": "Your online store is live."
+ },
+ "weekday": {
+  "0": "Monday",
+  "1": "Tuesday",
+  "2": "Wednesday",
+  "3": "Thursday",
+  "4": "Friday",
+  "5": "Saturday",
+  "6": "Sunday"
+ },
+ "wish": {
+  "hiring": "We are hiring, and new colleagues need equipment.",
+  "keyboards": "Two whole rooms get new keyboards and mice.",
+  "meetings": "Half of our meetings are online now.",
+  "newoffice": "We are setting up a new office.",
+  "powercut": "The last power cut cost us a day of work.",
+  "recording": "We are building rooms for recording lessons.",
+  "tinyscreens": "Our staff squint at tiny screens. That has to change.",
+  "upgrade": "Our old PCs are slow. We would rather upgrade them than buy new ones."
+ }
+}

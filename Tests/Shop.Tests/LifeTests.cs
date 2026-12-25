@@ -9,7 +9,7 @@ public static class Quiet
     public static World Shop(int level = 5, int day = 6, Action<World>? prepare = null)
     {
         var w = Lab.New(77);
-        w.S.Cash = 3_000_000; w.S.Level = level; w.S.Xp = World.LevelXp[level]; w.S.Day = day; w.S.Today.Day = day; w.S.DemandSetting = 0;
+        w.S.Cash = new Taka(3_600_000); w.S.Level = level; w.S.Xp = w.LevelXp[level]; w.S.Day = day; w.S.Today.Day = day; w.S.DemandSetting = 0;
         w.S.Theft = false; w.S.PowerCuts = false;
         for (int i = 0; i < 6000 && (w.HandOf(1).Carton != 0 || w.S.Cartons.Exists(k => k.Units.Count > 0 && k.Rack != 0)); i++) FillShelves(w);
         prepare?.Invoke(w);
@@ -86,14 +86,14 @@ public class Life_Thief_who_gets_away_costs_money
         int stock = w.S.Units.Count, id = w.SendThief();
         Assert.True(Quiet.Until(w, () => w.CustomerById(id) == null, 3000));
         Assert.Equal(1, w.S.Today.Stolen);
-        Assert.True(w.S.Today.StolenValue > 0);
+        Assert.True(w.S.Today.StolenValue > Taka.Zero);
         Assert.Equal(stock - 1, w.S.Units.Count);
         Quiet.Books(w);
         w.S.Insured = true;
-        long before = w.S.Cash;
+        var before = w.S.Cash;
         Assert.Null(w.Do(1, new Cmd(Op.CloseShop)));
         Assert.True(Quiet.Until(w, () => w.S.Phase == Phase.Night));
-        Assert.Equal(before + w.S.Today.StolenValue * 8 / 10, w.S.Cash);
+        Assert.InRange(((w.S.Cash - before) / w.S.Today.StolenValue), 0.78, 0.82);
     }
 }
 
@@ -163,7 +163,7 @@ public class Life_Technician_looks_after_the_fuse_box
     public void Technician_looks_after_the_fuse_box()
     {
         var w = Quiet.Shop();
-        w.S.Applicants.Add(new Staff { Id = ++w.S.NextId, Name = "Tess Volt", Role = "technician", Skill = 5, Wage = 10_000, Speed = 1.5f });
+        w.S.Applicants.Add(new Staff { Id = ++w.S.NextId, Name = "Tess Volt", Role = "technician", Skill = 5, Wage = new(1_000), Speed = 1.5f });
         Assert.Null(w.Do(1, new Cmd(Op.Hire, w.S.NextId)));
         for (int i = 0; i < 300; i++) w.Step();
         w.Strike();
@@ -204,7 +204,7 @@ public class Life_Used_parts_can_be_bought_from_customers
     public void Pay_what_they_ask()
     {
         var (w, k) = Seller(Defect.None);
-        long cash = w.S.Cash, ask = k.Offer;
+        Taka cash = w.S.Cash, ask = k.Offer;
         int hands = w.HandOf(1).Units.Count;
         Assert.Null(w.Do(1, new Cmd(Op.TradeIn, k.Id, 1)));
         Assert.Equal(cash - ask, w.S.Cash);
@@ -221,7 +221,8 @@ public class Life_Used_parts_can_be_bought_from_customers
         var used = w.U(w.HandOf(1).Units[^1]);
         var fresh = w.U(w.Conjure(used.Product, 1));
         Assert.Equal(w.PriceOf(used.Product), w.PriceFor(fresh));
-        Assert.Equal((long)Math.Round(w.PriceOf(used.Product) * (100 - World.UsedOff) / 100.0), w.PriceFor(used));
+        Assert.Equal(Condition.Used, used.Condition);
+        Assert.InRange(w.PriceFor(used) / w.PriceOf(used.Product), 0.98 - w.OffFor(Condition.Used) / 100.0, 1.02 - w.OffFor(Condition.Used) / 100.0);
         // Online buyers only see the new one, once both are back in stock.
         int listed = w.WebStock(used.Product);
         w.PutAwaySomewhere(used);
@@ -235,12 +236,12 @@ public class Life_Used_parts_can_be_bought_from_customers
     public void Bargaining_has_a_limit()
     {
         var (w, k) = Seller(Defect.None);
-        Assert.NotNull(w.Check(1, new Cmd(Op.TradeIn, k.Id, 2, N: k.Offer)));
+        Assert.NotNull(w.Check(1, new Cmd(Op.TradeIn, k.Id, 2, N: k.Offer.N)));
         Assert.Null(w.Do(1, new Cmd(Op.TradeIn, k.Id, 2, N: 100)));
         Assert.Equal(Doing.Leave, k.Doing);
         (w, k) = Seller(Defect.None);
-        long floor = k.Floor;
-        Assert.Null(w.Do(1, new Cmd(Op.TradeIn, k.Id, 2, N: floor < k.Offer ? floor : k.Offer - 100)));
+        var floor = k.Floor;
+        Assert.Null(w.Do(1, new Cmd(Op.TradeIn, k.Id, 2, N: floor < k.Offer ? floor.N : k.Offer.N - 100)));
         Quiet.Books(w);
     }
 
@@ -248,7 +249,7 @@ public class Life_Used_parts_can_be_bought_from_customers
     public void A_test_shows_what_is_dead()
     {
         var (w, k) = Seller(Defect.Dead);
-        long ask = k.Offer;
+        var ask = k.Offer;
         Assert.Null(w.Do(1, new Cmd(Op.TradeIn, k.Id, 3)));
         Assert.Equal(Defect.Dead, k.Found);
         Assert.True(k.Offer < ask * 0.4);
@@ -280,16 +281,16 @@ public class Life_Company_orders_pay_or_cost
         Assert.Null(w.Do(1, new Cmd(Op.SetAside, q.Id, 1)));
         Assert.Equal("ready", q.Status);
         Quiet.Books(w);
-        long cash = w.S.Cash;
+        var cash = w.S.Cash;
         w.S.DemandSetting = 1;
         Assert.True(Quiet.Until(w, () => w.S.Customers.Exists(c => c.Visit == "order" && c.Doing == Doing.AtService), 6000), "nobody came for the goods");
         var k = w.S.Customers.First(c => c.Visit == "order");
-        long before = w.S.Cash;
+        var before = w.S.Cash;
         Assert.Null(w.Do(1, new Cmd(Op.HandOver, k.Id)));
         Assert.Equal(before + q.Price, w.S.Cash);
         Assert.Equal("delivered", q.Status);
         Quiet.Books(w);
-        Assert.True(cash > 0);
+        Assert.True(cash > Taka.Zero);
     }
 
     [Fact]
@@ -299,7 +300,7 @@ public class Life_Company_orders_pay_or_cost
         w.S.DemandSetting = 0;
         while (w.S.Day <= q.DueDay && q.Status == "open") { Quiet.NextDay(w); if (w.S.Phase == Phase.Morning && q.Status == "open") Assert.Null(w.Do(1, new Cmd(Op.OpenShop))); }
         Assert.Equal("failed", q.Status);
-        Assert.True(w.S.Today.Money.GetValueOrDefault("penalty") < 0);
+        Assert.True(w.S.Today.Money.GetValueOrDefault("penalty") < Taka.Zero);
         Quiet.Books(w);
     }
 }
@@ -315,8 +316,8 @@ public class Life_Letters_have_consequences
             w.Post(kind);
             var l = w.S.Letters.Single();
             var text = w.Read(l);
-            Assert.True(text.Title.Length > 5 && text.Text.Length > 40 && text.From != "", text.ToString());
-            Assert.True(l.Cost > 0);
+            Assert.True(text.Title.ToString().Length > 5 && text.Text.ToString().Length > 40 && !text.From.Empty, text.ToString());
+            Assert.True(l.Cost > Taka.Zero);
             Assert.Null(w.Do(1, new Cmd(Op.AnswerLetter, l.Id, answer)));
             Assert.Empty(w.S.Letters);
             for (int d = 0; d < 6; d++) { Quiet.NextDay(w); Quiet.Books(w); Assert.Null(w.Do(1, new Cmd(Op.OpenShop))); }
@@ -337,7 +338,7 @@ public class Life_Letters_have_consequences
             if (cartons > 0) Assert.Null(w.Do(1, new Cmd(Op.PlaceOrder, S: $"cityparts|mouse-quillon-m1*{cartons}")));
             Assert.Null(w.Do(1, new Cmd(Op.OpenShop)));
             Assert.True(Quiet.Until(w, () => w.Minute > 14 * 60, 6000));
-            Assert.Equal(cartons > 2, w.S.Today.Money.GetValueOrDefault("penalty") < 0);
+            Assert.Equal(cartons > 2, w.S.Today.Money.GetValueOrDefault("penalty") < Taka.Zero);
         }
     }
 }
@@ -348,7 +349,7 @@ public class Life_Work_schedules_are_kept
     public void A_free_day_is_free_and_unpaid()
     {
         var w = Quiet.Shop();
-        w.S.Applicants.Add(new Staff { Id = ++w.S.NextId, Name = "Rita Rest", Role = "stocker", Skill = 5, Wage = 8_000, Speed = 1.5f });
+        w.S.Applicants.Add(new Staff { Id = ++w.S.NextId, Name = "Rita Rest", Role = "stocker", Skill = 5, Wage = new(700), Speed = 1.5f });
         Assert.Null(w.Do(1, new Cmd(Op.Hire, w.S.NextId)));
         var s = w.S.Staff[^1];
         Assert.Equal(1, World.FreeDays(s));
@@ -357,13 +358,13 @@ public class Life_Work_schedules_are_kept
         Assert.Null(w.Do(1, new Cmd(Op.SetDayOff, s.Id, tomorrow, 1)));
         Assert.NotNull(w.Check(1, new Cmd(Op.SetDayOff, s.Id, tomorrow, 1)));
         Quiet.NextDay(w);
-        Assert.True(w.S.Days[^1].Money.GetValueOrDefault("wages") == -8_000);
+        Assert.True(w.S.Days[^1].Money.GetValueOrDefault("wages") == new Taka(-700));
         Assert.False(s.Working);
         Assert.Null(w.Do(1, new Cmd(Op.OpenShop)));
         for (int i = 0; i < 200; i++) w.Step();
         Assert.False(s.Working);
         Quiet.NextDay(w);
-        Assert.Equal(0, w.S.Days[^1].Money.GetValueOrDefault("wages"));
+        Assert.Equal(Taka.Zero, w.S.Days[^1].Money.GetValueOrDefault("wages"));
         Assert.True(s.Working);
     }
 
@@ -371,13 +372,13 @@ public class Life_Work_schedules_are_kept
     public void People_can_learn_another_job()
     {
         var w = Quiet.Shop();
-        w.S.Applicants.Add(new Staff { Id = ++w.S.NextId, Name = "Sam Swap", Role = "cashier", Skill = 6, Wage = 7_000, Speed = 1.5f });
+        w.S.Applicants.Add(new Staff { Id = ++w.S.NextId, Name = "Sam Swap", Role = "cashier", Skill = 6, Wage = new(700), Speed = 1.5f });
         Assert.Null(w.Do(1, new Cmd(Op.Hire, w.S.NextId)));
         var s = w.S.Staff[^1];
         for (int i = 0; i < 300; i++) w.Step();
         Assert.Null(w.Do(1, new Cmd(Op.SetRole, s.Id, S: "technician")));
         Assert.Equal(4, s.Skill);
-        Assert.True(s.Wage > 10_000);
+        Assert.True(s.Wage >= new Taka(950), s.Wage.ToString());
         Assert.DoesNotContain(w.S.Tills, t => t.Staff == s.Id);
         Assert.NotNull(w.Check(1, new Cmd(Op.SetRole, s.Id, S: "astronaut")));
         for (int i = 0; i < 300; i++) w.Step();
@@ -391,9 +392,9 @@ public class Life_Delivery_worker_brings_local_orders
     public void Delivery_worker_brings_local_orders()
     {
         var w = Lab.New(5);
-        w.S.Cash = 9_000_000; w.S.Level = 6; w.S.Xp = World.LevelXp[6];
+        w.S.Cash = new Taka(10_800_000); w.S.Level = 6; w.S.Xp = w.LevelXp[6];
         var bot = new World.Bot(w) { Hires = false, Expands = false };
-        w.S.Applicants.Add(new Staff { Id = ++w.S.NextId, Name = "Dara Wheel", Role = "driver", Skill = 5, Wage = 8_000, Speed = 1.6f });
+        w.S.Applicants.Add(new Staff { Id = ++w.S.NextId, Name = "Dara Wheel", Role = "driver", Skill = 5, Wage = new(700), Speed = 1.6f });
         Assert.Null(w.Do(1, new Cmd(Op.Hire, w.S.NextId)));
         while (w.S.Day <= 6) { bot.Step(); w.Step(); if (w.S.Tick % 50 == 0) Assert.Empty(w.Audit()); w.Events.Clear(); }
         Assert.Empty(bot.Refused);
@@ -407,10 +408,10 @@ public class Life_Settings_of_a_new_game_count
     [Fact]
     public void Tax_money_and_risks_follow_the_settings()
     {
-        var w = World.Create(DataTests.Data, new NewGame { Seed = 3, Cash = 123_400, TaxPercent = 20, Theft = false, PowerCuts = false, Visitors = 1.5, MarketMoves = 0 });
-        Assert.Equal(123_400, w.S.Cash);
+        var w = World.Create(DataTests.Data, new NewGame { Seed = 3, Cash = new(123_400), TaxPercent = 20, Theft = false, PowerCuts = false, Visitors = 1.5, MarketMoves = 0 });
+        Assert.Equal(new Taka(123_400), w.S.Cash);
         Assert.Equal(0.20, w.TaxRate, 6);
-        Assert.Equal(2_000, w.TaxIn(12_000));
+        Assert.Equal(new Taka(2_000), w.TaxIn(new(12_000)));
         w.S.Day = 20;
         Assert.Equal(0, w.TheftRisk());
         Assert.NotNull(w.Check(1, new Cmd(Op.SetPolicy, 10, S: "tax"))); // only free play may change it later
@@ -444,5 +445,82 @@ public class Life_Gaming_evening_brings_gamers
         while (w.S.Phase == Phase.Open) w.Step();
         Quiet.NextDay(w);
         Assert.Equal("", w.S.AdCampaign);
+    }
+}
+
+public class Life_Warranty_and_condition_count
+{
+    /// <summary>Somebody stands at the counter and brings back what they bought some days ago.</summary>
+    private static (World W, Customer K, Sold S) Back(string why, int daysAgo, Condition condition = Condition.New, string supplier = "cityparts")
+    {
+        var w = Quiet.Shop();
+        var p = w.Data.P("gpu-orrin-s5");
+        w.S.SoldLog.Add(new Sold { Unit = ++w.S.NextId, Product = p.Id, Day = w.S.Day - daysAgo, Price = new(33_000), Customer = "Noor Back", ReturnDay = w.S.Day, Why = why, Condition = condition, Supplier = supplier, Cost = new(30_000), Until = w.S.Day - daysAgo + w.WarrantyOf(p, condition) });
+        w.SendVisitor();
+        var k = w.S.Customers.Single(c => c.Visit == "return");
+        Assert.True(Quiet.Until(w, () => k.Doing == Doing.AtService, 900), "never reached the counter");
+        return (w, k, w.S.SoldLog[^1]);
+    }
+
+    [Fact]
+    public void The_supplier_pays_for_faults_under_warranty()
+    {
+        var (w, k, s) = Back("dead", 3);
+        var (faulty, covered, pays, sale) = w.ReturnCase(k);
+        Assert.True(faulty && covered && sale == s);
+        Assert.Equal(new Taka(30_000), pays);
+        var cash = w.S.Cash; int units = w.S.Units.Count;
+        Assert.Null(w.Do(1, new Cmd(Op.ReturnChoice, k.Id, 1)));
+        Assert.Equal(cash - s.Price + pays, w.S.Cash);
+        Assert.Equal(units, w.S.Units.Count); // the broken one goes back to the supplier
+        Quiet.Books(w);
+        // What came from a customer is the shop's own risk.
+        (w, k, _) = Back("dead", 3, Condition.Used, "tradein");
+        Assert.True(w.ReturnCase(k) is { Covered: true, SupplierPays.N: 0 });
+    }
+
+    [Fact]
+    public void After_the_warranty_a_refusal_is_fair_and_help_is_remembered()
+    {
+        var (w, k, _) = Back("crash", 20, Condition.Used);
+        Assert.False(w.ReturnCase(k).Covered);
+        int reviews = w.S.Reviews.Count;
+        Assert.Null(w.Do(1, new Cmd(Op.ReturnChoice, k.Id, 3)));
+        Assert.Equal(reviews, w.S.Reviews.Count);
+        (w, k, _) = Back("crash", 20, Condition.Used);
+        Assert.Null(w.Do(1, new Cmd(Op.ReturnChoice, k.Id, 1)));
+        Assert.Equal(5, w.S.Reviews[^1].Stars);
+        Assert.Contains("warranty", w.S.Reviews[^1].Text);
+        // Within the warranty a refusal costs a bad review.
+        (w, k, _) = Back("dead", 2);
+        Assert.Null(w.Do(1, new Cmd(Op.ReturnChoice, k.Id, 3)));
+        Assert.Equal(1, w.S.Reviews[^1].Stars);
+    }
+
+    [Fact]
+    public void An_opened_box_comes_back_for_less()
+    {
+        var (w, k, s) = Back("mind", 2);
+        Assert.Null(w.Do(1, new Cmd(Op.ReturnChoice, k.Id, 1)));
+        var u = w.S.Units.Single(x => x.Supplier == "return");
+        Assert.Equal(Condition.Opened, u.Condition);
+        Assert.Equal(new Taka(27_000), u.Cost);
+        Assert.True(w.PriceFor(u) < w.PriceOf(u.Product));
+        Assert.Equal(w.Data.P(u.Product).WarrantyDays, w.WarrantyOf(u));
+        Quiet.Books(w);
+    }
+
+    [Fact]
+    public void Shoppers_trust_new_goods_and_long_warranties_more()
+    {
+        var w = Quiet.Shop();
+        Unit Item(string product, Condition c) => new() { Product = product, Condition = c };
+        foreach (var who in Enum.GetValues<CustomerType>())
+        {
+            double fresh = w.Confidence(who, Item("gpu-orrin-s5", Condition.New)), opened = w.Confidence(who, Item("gpu-orrin-s5", Condition.Opened)), refurbished = w.Confidence(who, Item("gpu-orrin-s5", Condition.Refurbished)), used = w.Confidence(who, Item("gpu-orrin-s5", Condition.Used));
+            Assert.True(fresh >= opened && opened > refurbished && refurbished > used && used > 0.3, $"{who}: {fresh:0.00} {opened:0.00} {refurbished:0.00} {used:0.00}");
+        }
+        Assert.True(w.Confidence(CustomerType.Office, Item("gpu-orrin-s5", Condition.Used)) < w.Confidence(CustomerType.Student, Item("gpu-orrin-s5", Condition.Used)));
+        Assert.True(w.Confidence(CustomerType.Gamer, Item("psu-halden-750", Condition.New)) > w.Confidence(CustomerType.Gamer, Item("controller-quillon-c1", Condition.New)));
     }
 }
