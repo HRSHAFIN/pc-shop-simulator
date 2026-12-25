@@ -5,4 +5,4 @@ aim ; shot g1
 tap rotate ; wait 0.9 ; shot g2 ; key R ; wait 0.9 ; shot g3 ; key Escape ; wait 0.4
 tap take ; wait 0.5 ; shot g4
 pad X ; wait 0.9 ; stick R 1 0.2 0.8 ; wait 0.5 ; shot g5 ; pad RT 0.5 ; wait 0.4 ; shot g6 ; pad B ; wait 0.4 ; shot g7
-page Products ; wait 0.4 ; shot g8
+page products ; wait 0.4 ; shot g8

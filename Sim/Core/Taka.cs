@@ -39,7 +39,9 @@ public readonly record struct Taka(long N) : IComparable<Taka>
     public Taka Down(long step) => new(N / step * step);
 
     /// <summary>Rounds an amount the way shops in Bangladesh do: 350, 1,250, 12,500, 1,05,000.</summary>
-    public Taka Shop() => Max(new(10), To(N < 2_000 ? 10 : N < 10_000 ? 50 : N < 50_000 ? 100 : 500));
+    public Taka Shop() => Max(new(10), To(Step));
+    /// <summary>The smallest amount by which a price of this size is changed.</summary>
+    public long Step => N < 2_000 ? 10 : N < 10_000 ? 50 : N < 50_000 ? 100 : 500;
 
     /// <summary>The one place where money becomes text: ৳১,০০,০০০ or ৳1,00,000. The last three digits stay together, the others go in pairs (lakh and crore).</summary>
     public string Write(bool bengali = true)

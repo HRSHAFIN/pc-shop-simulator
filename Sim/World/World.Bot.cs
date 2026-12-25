@@ -244,7 +244,7 @@ public sealed partial class World
         {
             var s = w.S;
             var budget = s.Cash - new Taka(40_000) - s.Staff.Sum(x => x.Wage);
-            // Fast movers first: what earns the most per dollar tied up, judged by the last days.
+            // Fast movers first: what earns the most for the money tied up, judged by the last days.
             var wish = new List<(ProductDef P, int Cartons, double Worth)>();
             // What companies are waiting for comes first.
             foreach (var q in s.Contracts)

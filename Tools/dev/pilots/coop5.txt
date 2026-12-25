@@ -1,3 +1,3 @@
 # Playing together, the host only watches: a company order and a broken door wait for an answer from the friend (coop6).
-start seed=5 days=12 ticks=900 name=Harbour_PC ; wait 0.4 ; level 6 ; cash 20000 ; hire cashier ; post contract ; post door
-host ; at 2.2 -6.4 ; look -1.6 1.0 -2.5 ; wait 16 ; tick host ; page Companies ; wait 0.3 ; shot h5_companies 10 ; close ; page Overview ; wait 0.3 ; shot h5_letters 10 ; close ; wait 3 ; tick host
+start seed=5 days=12 ticks=900 name=Harbour_PC ; wait 0.4 ; level 6 ; cash 2400000 ; hire cashier ; post contract ; post door
+host ; at 2.2 -6.4 ; look -1.6 1.0 -2.5 ; wait 16 ; tick host ; page companies ; wait 0.3 ; shot h5_companies 10 ; close ; page overview ; wait 0.3 ; shot h5_letters 10 ; close ; wait 3 ; tick host

@@ -1,0 +1,9 @@
+# The sheet of one product: with stock in several conditions, a new model, a laptop part, a chair; and the lists it belongs to.
+start seed=5 days=12 ticks=2600 ; wait 0.6 ; level 6
+page products ; shot q1 10
+close ; sheet gpu-orrin-s5 ; shot q2 10
+close ; sheet ssd-brackwell-1t ; shot q3 10
+close ; sheet chair-pellory-p5 ; shot q4 10
+close ; sheet headset-sondry-h9 ; shot q5 10
+close ; page suppliers ; shot q6 10
+close ; page market ; shot q7 10

@@ -14,7 +14,7 @@ public sealed class Friend { public int Actor; public string Name = ""; public V
 /// </summary>
 public sealed class Net
 {
-    public const int Port = 27350, SearchPort = 27351, Version = 1;
+    public const int Port = 27350, SearchPort = 27351, Version = 2;
     private const byte Hello = 1, Command = 2, Pose = 3, Chat = 4, Again = 5, Welcome = 10, Step = 11, Bye = 13, Refused = 14;
     private const int Reliable = 1, Loose = 2; // ENet packet flags
     public readonly bool IsHost;
@@ -48,7 +48,7 @@ public sealed class Net
     {
         _data = data; _name = name; IsHost = host;
         uint h = 2166136261;
-        foreach (var p in data.Products) foreach (char c in p.Id + p.BasePriceCents + p.PackSize) h = (h ^ c) * 16777619;
+        foreach (var p in data.Products) foreach (char c in p.Id + p.Price + p.PackSize) h = (h ^ c) * 16777619;
         _dataHash = h;
     }
 
@@ -58,7 +58,7 @@ public sealed class Net
     {
         var n = new Net(data, name, true);
         var e = n._enet.CreateHostBound(App.Unattended ? "127.0.0.1" : "*", Port, World.MaxPlayers + 2, 3);
-        if (e != Error.Ok) return (null, $"The shop could not be opened for friends. Port {Port} may be in use.");
+        if (e != Error.Ok) return (null, T("net.the-shop-could-not-be", Port));
         n._enet.Compress(ENetConnection.CompressionMode.RangeCoder);
         if (!App.Unattended)
         {
@@ -66,7 +66,7 @@ public sealed class Net
             n._shout.SetBroadcastEnabled(true);
             n._shout.SetDestAddress("255.255.255.255", SearchPort);
         }
-        n.Status = "Waiting for friends";
+        n.Status = T("net.waiting-for-friends");
         return (n, null);
     }
 
@@ -76,14 +76,14 @@ public sealed class Net
         address = address.Trim();
         int port = Port;
         if (address.LastIndexOf(':') is > 0 and var i && address.IndexOf(':') == i && int.TryParse(address[(i + 1)..], out int p)) { port = p; address = address[..i]; }
-        if (address == "") return (null, "Enter the address of your friend's computer.");
+        if (address == "") return (null, T("net.enter-the-address-of-your"));
         string ip = System.Net.IPAddress.TryParse(address, out _) ? address : IP.ResolveHostname(address, IP.Type.Ipv4);
-        if (ip == "") return (null, "That address could not be found.");
-        if (n._enet.CreateHost(1, 3) != Error.Ok) return (null, "The network is not available.");
+        if (ip == "") return (null, T("net.that-address-could-not-be"));
+        if (n._enet.CreateHost(1, 3) != Error.Ok) return (null, T("net.the-network-is-not-available"));
         n._enet.Compress(ENetConnection.CompressionMode.RangeCoder);
         n._host = n._enet.ConnectToHost(ip, port, 3);
-        n.Status = "Connecting";
-        return n._host == null ? (null, "The network is not available.") : (n, null);
+        n.Status = T("net.connecting");
+        return n._host == null ? (null, T("net.the-network-is-not-available")) : (n, null);
     }
 
     /// <summary>Addresses under which friends in the same network can reach this computer.</summary>
@@ -168,15 +168,15 @@ public sealed class Net
         if (g == null)
         {
             if (kind != Hello) return;
-            string? no = r.ReadInt32() != Version || r.ReadUInt32() != _dataHash ? "You and your friend have different versions of the game." : null;
+            Msg? no = r.ReadInt32() != Version || r.ReadUInt32() != _dataHash ? Msg.T("net.you-and-your-friend-have") : null;
             string name = r.ReadString();
             int actor = Enumerable.Range(2, World.MaxPlayers - 1).FirstOrDefault(a => !_guests.Exists(x => x.Actor == a));
-            if (actor == 0) no ??= "The shop is full. Four people can play together.";
-            if (no != null) { var p = new Pack(Bye); p.W.Write(no); peer.Send(0, p.Done(), Reliable); peer.PeerDisconnectLater(); return; }
+            if (actor == 0) no ??= Msg.T("net.the-shop-is-full-four");
+            if (no is { } reason) { var p = new Pack(Bye); p.W.Write(reason.Raw); peer.Send(0, p.Done(), Reliable); peer.PeerDisconnectLater(); return; }
             s.Apply(actor, new Cmd(Op.Join, S: name));
             _guests.Add(new Guest { Peer = peer, Actor = actor });
             Friends[actor] = new Friend { Actor = actor, Name = s.W.HandOf(actor).Name, At = new Vector3(1.6f, 0, 1.4f) };
-            Said?.Invoke(0, $"{s.W.HandOf(actor).Name} joined.");
+            Said?.Invoke(0, T("net.joined", s.W.HandOf(actor).Name));
             return;
         }
         switch (kind)
@@ -184,7 +184,7 @@ public sealed class Net
             case Command:
                 var c = Read(r);
                 if (c.Op is Op.Join or Op.Part) return;
-                if (s.Apply(g.Actor, c) is { } refused) { var p = new Pack(Refused); p.W.Write(refused); peer.Send(0, p.Done(), Reliable); }
+                if (s.Apply(g.Actor, c) is { } refused) { var p = new Pack(Refused); p.W.Write(refused.Raw); peer.Send(0, p.Done(), Reliable); }
                 break;
             case Pose:
                 r.ReadByte();
@@ -207,11 +207,11 @@ public sealed class Net
     private void HostLost(Session s, ENetPacketPeer peer)
     {
         if (_guests.Find(x => x.Peer == peer) is not { } g) return;
-        string name = Friends.TryGetValue(g.Actor, out var f) ? f.Name : "A friend";
+        string name = Friends.TryGetValue(g.Actor, out var f) ? f.Name : T("net.a-friend");
         _guests.Remove(g);
         Friends.Remove(g.Actor);
         s.Apply(g.Actor, new Cmd(Op.Part));
-        Said?.Invoke(0, $"{name} left.");
+        Said?.Invoke(0, T("net.left", name));
     }
 
     // ---- guest
@@ -224,7 +224,7 @@ public sealed class Net
                 _me = r.ReadByte();
                 var w = World.Load(_data, Expand(r.ReadBytes(r.ReadInt32())));
                 _steps.Clear(); _due = 0;
-                Status = "Playing";
+                Status = T("net.playing");
                 Ready?.Invoke(w, _me);
                 break;
             case Step:
@@ -234,8 +234,8 @@ public sealed class Net
                 break;
             case Pose: Moved(r.ReadByte(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadBoolean()); break;
             case Chat: Said?.Invoke(r.ReadByte(), r.ReadString()); break;
-            case Refused: NotDone?.Invoke(r.ReadString()); break;
-            case Bye: End(r.ReadString()); break;
+            case Refused: NotDone?.Invoke(new Msg(r.ReadString()).ToString()); break;
+            case Bye: End(new Msg(r.ReadString()).ToString()); break;
         }
     }
 
@@ -292,11 +292,11 @@ public sealed class Net
             {
                 var p = new Pack(Hello); p.W.Write(Version); p.W.Write(_dataHash); p.W.Write(_name);
                 peer.Send(0, p.Done(), Reliable);
-                Status = "Loading the shop";
+                Status = T("net.loading-the-shop");
             }
             else if (kind == ENetConnection.EventType.Disconnect)
             {
-                if (IsHost) { if (s != null) HostLost(s, peer); } else { End(_me == 0 ? "No answer. Check the address, and that your friend is hosting." : "Your friend has closed the shop."); return; }
+                if (IsHost) { if (s != null) HostLost(s, peer); } else { End(_me == 0 ? T("net.no-answer-check-the-address") : T("net.your-friend-has-closed-the")); return; }
             }
             else if (kind == ENetConnection.EventType.Receive)
             {
@@ -309,9 +309,9 @@ public sealed class Net
                 if (_over) return;
             }
         }
-        if (!IsHost && _me == 0 && (_waited += delta) > 12) { End("No answer. Check the address, and that your friend is hosting."); return; }
+        if (!IsHost && _me == 0 && (_waited += delta) > 12) { End(T("net.no-answer-check-the-address")); return; }
         foreach (var f in Friends.Values) f.Age += (float)delta;
-        if (IsHost && s != null && (_shoutDue -= delta) < 0) { _shoutDue = 1; _shout?.PutPacket(Encoding.UTF8.GetBytes($"PCSHOP{Version}|{s.W.S.ShopName}|{s.W.S.Day}|{1 + _guests.Count}")); }
+        if (IsHost && s != null && (_shoutDue -= delta) < 0) { _shoutDue = 1; _shout?.PutPacket(Encoding.UTF8.GetBytes($"PCSHOP{Version}|{s.W.S.ShopName.Replace('|', '/')}|{s.W.S.Day}|{1 + _guests.Count}")); }
     }
 
     private void End(string why) { if (_over) return; Close(); Ended?.Invoke(why); }
@@ -320,7 +320,7 @@ public sealed class Net
     {
         if (_over) return;
         _over = true;
-        if (IsHost) { var p = new Pack(Bye); p.W.Write("Your friend has closed the shop."); foreach (var g in _guests) { g.Peer.Send(0, p.Done(), Reliable); g.Peer.PeerDisconnectLater(); } }
+        if (IsHost) { var p = new Pack(Bye); p.W.Write(Msg.T("net.your-friend-has-closed-the").Raw); foreach (var g in _guests) { g.Peer.Send(0, p.Done(), Reliable); g.Peer.PeerDisconnectLater(); } }
         else _host?.PeerDisconnectLater();
         for (int i = 0; i < 5; i++) _enet.Service(10);
         _enet.Flush();

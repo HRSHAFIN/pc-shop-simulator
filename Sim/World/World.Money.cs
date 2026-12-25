@@ -7,6 +7,8 @@ public sealed partial class World
     public double TaxRate => S.TaxPercent / 100.0;
     /// <summary>The tax contained in an amount that a customer pays.</summary>
     public Taka TaxIn(Taka t) => t * (TaxRate / (1 + TaxRate));
+    /// <summary>What the shop keeps of an amount that a customer pays.</summary>
+    public Taka Net(Taka t) => t - TaxIn(t);
     public Economy Economy => Data.Economy;
     /// <summary>What the rooms cost each day.</summary>
     public Taka Rent => Economy.Rent[S.Stage];

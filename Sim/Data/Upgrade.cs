@@ -24,6 +24,7 @@ public static class Upgrade
 
     /// <summary>One old cent in Taka.</summary>
     private const double Rate = 1.2;
+    public static Taka FromCents(double cents) => Sim.Taka.Of(cents * Rate);
     private static readonly HashSet<string> Amounts = ["Cost", "Value", "Total", "Price", "Rival", "Budget", "Offer", "Paid", "Floor", "Due", "Tendered", "Wage", "Spent", "Cents", "Cash", "CostOfGoods", "StolenValue", "Left", "PerDay", "TaxDue", "Labour", "Deposit", "Parts"];
     private static readonly HashSet<string> AmountTables = ["Money", "SalesByCategory", "Prices"];
     private static readonly HashSet<string> ShopPrices = ["Price", "Rival", "Prices"];
@@ -34,7 +35,7 @@ public static class Upgrade
         ["Starter loan"] = "small", ["Business loan"] = "medium", ["Growth loan"] = "large", ["Emergency loan"] = "rescue",
     };
     private static string Code(string? text) => text == null ? "" : Codes.GetValueOrDefault(text, text);
-    private static JsonNode Taka(JsonNode n, bool price) { var t = Sim.Taka.Of(n.GetValue<double>() * Rate); return JsonValue.Create((price ? t.Shop() : t).N); }
+    private static JsonNode Taka(JsonNode n, bool price) { var t = FromCents(n.GetValue<double>()); return JsonValue.Create((price ? t.Shop() : t).N); }
 
     private static void Convert(JsonNode? node)
     {

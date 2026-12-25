@@ -11,7 +11,7 @@ public partial class BuildMode(string buy = "") : Mode
     private string _buy = buy;
     private int _held, _rot, _over;
     private float _x, _z;
-    private string? _no;
+    private Msg? _no;
     private (string, float, float, int, int) _checked;
     private Vector3 _eye;
     private float _far = 8.5f, _turn;
@@ -38,11 +38,11 @@ public partial class BuildMode(string buy = "") : Mode
         if (_to.Z > -1.5f) _to.Z = -4.5f;
         _turn = 0;
         Look();
-        _title = Ui.Label("Furniture", 22, null, true); _text = Ui.Label("", 16, Ui.Soft, false, true);
+        _title = Ui.Label(T("build.furniture"), 22, null, true); _text = Ui.Label("", 16, Ui.Soft, false, true);
         _shop = Ui.Col(8);
         var tabs = new HFlowContainer(); tabs.AddThemeConstantOverride("h_separation", 6); tabs.AddThemeConstantOverride("v_separation", 6);
-        foreach (string g in W.Data.Furniture.Select(f => f.Group).Distinct()) { string group = g; tabs.AddChild(Ui.Button(g, () => { _group = group; ShowShop(); }, "flat")); }
-        var side = Ui.Card(Ui.Col(12, Ui.Row(10, Ui.Icon("shop", 24, Ui.Teal), _title.Wide(), Ui.IconButton("x", G.LeaveMode, $"Done ({Controls.Back})", 18, Ui.Soft)), tabs, Ui.Scroll(_shop)), 18, new Color(Ui.Panel, 0.95f), Ui.Line, 14);
+        foreach (string g in W.Data.Furniture.Select(f => f.Group).Distinct()) { string group = g; tabs.AddChild(Ui.Button(T($"furniture-group.{g}"), () => { _group = group; ShowShop(); }, "flat")); }
+        var side = Ui.Card(Ui.Col(12, Ui.Row(10, Ui.Icon("shop", 24, Ui.Teal), _title.Wide(), Ui.IconButton("x", G.LeaveMode, T("build.done", Controls.Back), 18, Ui.Soft)), tabs, Ui.Scroll(_shop)), 18, new Color(Ui.Panel, 0.95f), Ui.Line, 14);
         side.SetAnchorsPreset(Control.LayoutPreset.RightWide);
         side.OffsetLeft = -404; side.OffsetRight = -20; side.OffsetTop = 130; side.OffsetBottom = -24;
         Panel.AddChild(side);
@@ -72,10 +72,10 @@ public partial class BuildMode(string buy = "") : Mode
         foreach (var d in W.Data.Furniture.Where(f => f.Group == _group))
         {
             bool locked = d.UnlockLevel > W.S.Level && !W.S.Sandbox;
-            var b = new Button { CustomMinimumSize = new Vector2(0, 82), FocusMode = Control.FocusModeEnum.None, Disabled = locked, TooltipText = d.Text };
+            var b = new Button { CustomMinimumSize = new Vector2(0, 82), FocusMode = Control.FocusModeEnum.None, Disabled = locked, TooltipText = d.Text.ToString() };
             if (_buy == d.Id) b.AddThemeStyleboxOverride("normal", Ui.Box(new Color("17332f"), 8, Ui.Teal, 2, 12, 6));
             var words = Ui.Col(1, Ui.Label(d.Name, 18, locked ? Ui.Faint : Ui.Text, true), Ui.Label(d.Text, 14, Ui.Soft, false, true));
-            var right = Ui.Col(3, Ui.Label(locked ? "Level " + d.UnlockLevel : Money.Text(d.PriceCents), 18, locked ? Ui.Faint : W.S.Cash >= d.PriceCents ? Ui.Text : Ui.Bad, true).Right(), d.Appeal > 0 ? Ui.Row(4, Ui.Spring(), Ui.Icon("heart", 14, Ui.Coral, true), Ui.Label("+" + d.Appeal, 14, Ui.Soft)) : null);
+            var right = Ui.Col(3, Ui.Label(locked ? T("common.level", d.UnlockLevel) : Money.Text(d.Price), 18, locked ? Ui.Faint : W.S.Cash >= d.Price ? Ui.Text : Ui.Bad, true).Right(), d.Appeal > 0 ? Ui.Row(4, Ui.Spring(), Ui.Icon("heart", 14, Ui.Coral, true), Ui.Label("+" + d.Appeal, 14, Ui.Soft)) : null);
             var row = Ui.Pad(Ui.Row(10, words.Wide().Mid(), right.Mid()), 12, 6);
             foreach (var n in new Control[] { row }) { n.MouseFilter = Control.MouseFilterEnum.Ignore; }
             void Quiet(Control c) { c.MouseFilter = Control.MouseFilterEnum.Ignore; foreach (var k in c.GetChildren().OfType<Control>()) Quiet(k); }
@@ -119,20 +119,20 @@ public partial class BuildMode(string buy = "") : Mode
     {
         if (_buy != "")
         {
-            if (_no != null) { G.Hud.Refused(_no); return; }
+            if (_no is { } why) { G.Hud.Refused(why); return; }
             if (!G.Do(Op.BuyFurniture, _rot, x: _x, z: _z, s: _buy)) return;
             if (!Godot.Input.IsKeyPressed(Key.Shift)) { Let(); ShowShop(); }
             return;
         }
         if (_held != 0)
         {
-            if (_no != null) { G.Hud.Refused(_no); return; }
+            if (_no is { } why) { G.Hud.Refused(why); return; }
             int id = _held;
             if (!G.Do(Op.MoveFurniture, id, _rot, x: _x, z: _z)) return;
             Let();
             return;
         }
-        if (_over != 0 && W.FurnitureById(_over) is { } f) { if (W.Check(G.S.Me, new Cmd(Op.MoveFurniture, f.Id, f.Rot, X: f.X, Z: f.Z)) is { } no && no.Contains("waiting")) G.Hud.Refused(no); else Hold(f); }
+        if (_over != 0 && W.FurnitureById(_over) is { } f) { if (W.Check(G.S.Me, new Cmd(Op.MoveFurniture, f.Id, f.Rot, X: f.X, Z: f.Z)) is { } no && no.Is("layout.customers-are-waiting-here")) G.Hud.Refused(no); else Hold(f); }
     }
 
     private void Sell()
@@ -166,7 +166,7 @@ public partial class BuildMode(string buy = "") : Mode
         else (at.X, at.Z) = Snapped(d, at.X, at.Z);
         (_x, _z) = (at.X, at.Z);
         var now = (d.Id, _x, _z, _rot, W.LayoutVersion + W.StockVersion);
-        if (now != _checked) { _checked = now; _no = W.PlaceProblem(d.Id, _x, _z, _rot, _held); if (_buy != "" && d.PriceCents > W.S.Cash) _no ??= $"You need {Money.Text(d.PriceCents)}."; }
+        if (now != _checked) { _checked = now; _no = W.PlaceProblem(d.Id, _x, _z, _rot, _held); if (_buy != "" && d.Price > W.S.Cash) _no ??= Msg.T("common.you-need", d.Price); }
         _ghost.Visible = true;
         _ghost.GlobalTransform = FurnitureView.At(new Furniture { X = MathF.Round(_x * 20) / 20, Z = MathF.Round(_z * 20) / 20, Rot = _rot }, d);
         Mark(_ghost.GlobalTransform * new Vector3(0, d.H / 2, 0), d, _rot, _no == null ? _good : _bad);
@@ -239,7 +239,7 @@ public partial class BuildMode(string buy = "") : Mode
 
     private void Tools(string def)
     {
-        string text = def != "" ? _no ?? (_buy != "" ? $"{W.Data.F(def).Name}: click to place it here for {Money.Text(W.Data.F(def).PriceCents)}." : $"{W.Data.F(def).Name}: click to put it down.") : _over != 0 && W.FurnitureById(_over) is { } o ? $"{W.Data.F(o.Def).Name}: click to move it." : "Choose something to buy, or click furniture to move it.";
+        string text = def != "" ? _no?.ToString() ?? (_buy != "" ? T("build.click-to-place-it-here", W.Data.F(def).Name, W.Data.F(def).Price) : T("build.click-to-put-it-down", W.Data.F(def).Name)) : _over != 0 && W.FurnitureById(_over) is { } o ? T("build.click-to-move-it", W.Data.F(o.Def).Name) : T("build.choose-something-to-buy-or");
         if (_text.Text != text) { _text.Text = text; _text.AddThemeColorOverride("font_color", def != "" && _no != null ? Ui.Coral : Ui.Soft); }
         string now = def + "|" + _held;
         if (now == _toolsNow) return;
@@ -247,12 +247,12 @@ public partial class BuildMode(string buy = "") : Mode
         Ui.Clear(_tools);
         if (def == "")
         {
-            _tools.AddChild(Ui.Row(7, Pad.Active ? new PadCap("R", 24) : Hud.Key("WASD"), Ui.Label("Move the view", 15, Ui.Soft)));
-            _tools.AddChild(Pad.Active ? Ui.Row(7, new PadCap("LB", 24), new PadCap("RB", 24), Ui.Label("Turn", 15, Ui.Soft)) : Ui.Row(7, Hud.Key("Q"), Hud.Key("E"), Ui.Label("Turn", 15, Ui.Soft)));
+            _tools.AddChild(Ui.Row(7, Pad.Active ? new PadCap("R", 24) : Hud.Key("WASD"), Ui.Label(T("build.move-the-view"), 15, Ui.Soft)));
+            _tools.AddChild(Pad.Active ? Ui.Row(7, new PadCap("LB", 24), new PadCap("RB", 24), Ui.Label(T("common.turn"), 15, Ui.Soft)) : Ui.Row(7, Hud.Key("Q"), Hud.Key("E"), Ui.Label(T("common.turn"), 15, Ui.Soft)));
             return;
         }
-        _tools.AddChild(Ui.Button($"Turn ({(Pad.Active ? Pad.Word("X") : Controls.KeyName("rotate"))})", () => _rot = _rot + 1 & 3, "", "rotate"));
-        if (_held != 0) _tools.AddChild(Ui.Button($"Sell for {Money.Text(W.Data.F(def).PriceCents / 2)}", Sell, "danger"));
-        _tools.AddChild(Ui.Button("Cancel", () => { Let(); ShowShop(); }));
+        _tools.AddChild(Ui.Button(T("build.turn", Pad.Active ? Pad.Word("X") : Controls.KeyName("rotate")), () => _rot = _rot + 1 & 3, "", "rotate"));
+        if (_held != 0) _tools.AddChild(Ui.Button(T("build.sell-for", W.Data.F(def).Price / 2), Sell, "danger"));
+        _tools.AddChild(Ui.Button(T("common.cancel"), () => { Let(); ShowShop(); }));
     }
 }

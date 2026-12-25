@@ -231,8 +231,8 @@ public partial class Courier : Node3D
             if (_load.All(l => l.T >= 1)) Leave(); else _timer = 0.3f;
             return;
         }
-        var size = PackView.Size(next);
-        var node = PackView.Parcel(next);
+        var size = PackView.Size(_g.W, next);
+        var node = PackView.Parcel(_g.W, next);
         AddChild(node);
         var from = view?.Where(next.Id) ?? new Transform3D(Basis.Identity, _at + new Vector3(0, 1, 0));
         // Two piles on the cart, large boxes across both.

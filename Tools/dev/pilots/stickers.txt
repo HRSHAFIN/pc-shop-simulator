@@ -1,0 +1,5 @@
+# A box in each condition, turned in the hands.
+start seed=5 days=1 ticks=60 ; wait 0.4
+opened monitor-lumeric-27g ; wait 0.3 ; tap rotate ; wait 0.9 ; shot o1 ; close ; wait 0.3 ; bin
+refurbished gpu-orrin-s7 ; wait 0.3 ; tap rotate ; wait 0.9 ; shot o2 ; close ; wait 0.3 ; bin
+used ssd-brackwell-1t ; wait 0.3 ; tap rotate ; wait 0.9 ; shot o3 ; close

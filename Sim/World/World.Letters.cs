@@ -66,19 +66,19 @@ public sealed partial class World
         double size = 0.8 + 0.2 * S.Level;
         switch (kind)
         {
-            case "door": l.Cost = Rounded(Economy.Letters.Door * size); break;
-            case "aircon": l.Cost = Rounded(Economy.Letters.Aircon * size); break;
-            case "school": l.Cost = Rounded(Economy.Letters.School * size); break;
-            case "blog": l.Cost = Rounded(Economy.Letters.Blog * size); break;
+            case "door": l.Cost = Agreed(Economy.Letters.Door * size); break;
+            case "aircon": l.Cost = Agreed(Economy.Letters.Aircon * size); break;
+            case "school": l.Cost = Agreed(Economy.Letters.School * size); break;
+            case "blog": l.Cost = Agreed(Economy.Letters.Blog * size); break;
             case "insurance": l.Cost = InsuranceFee(); break;
-            case "inspection": l.Cost = Rounded(Economy.Letters.Fine * size); S.Effects.Add(new Effect { Kind = kind, From = S.Day + 1, Until = S.Day + 1, Cost = l.Cost }); break;
+            case "inspection": l.Cost = Agreed(Economy.Letters.Fine * size); S.Effects.Add(new Effect { Kind = kind, From = S.Day + 1, Until = S.Day + 1, Cost = l.Cost }); break;
             case "pallet":
                 var pool = Data.Products.Where(p => Around(p, S.Level) && p.Price.N is >= 1_500 and < 48_000 && Sells(p.Category)).ToList();
                 if (pool.Count == 0) return;
                 var p = _rLife.Pick(pool);
                 l.About = p.Id;
                 l.Amount = Math.Clamp((int)(_rLife.Between(72_000, 192_000) * size / (_market[p.Id].Price.N * p.PackSize * 0.75)), 2, 8);
-                l.Cost = Rounded(SupplierPrice(SupplierById("nordhall"), p.Id) * p.PackSize * l.Amount * _rLife.Between(0.82, 0.90));
+                l.Cost = Agreed(SupplierPrice(SupplierById("nordhall"), p.Id) * p.PackSize * l.Amount * _rLife.Between(0.82, 0.90));
                 break;
         }
         S.Letters.Add(l);

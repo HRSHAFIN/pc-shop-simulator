@@ -99,14 +99,15 @@ public sealed partial class World
         // What they say is often, but not always, a hint.
         bool doubtful = _rLife.Chance(c.Hidden is Defect.Dead or Defect.Unstable ? 0.75 : 0.22);
         var market = _market[p.Id].Price;
-        c.Offer = Rounded(market * _rLife.Between(0.40, 0.66));
-        c.Floor = Taka.Min(c.Offer, Rounded(c.Offer * _rLife.Between(0.68, 0.94)));
+        c.Offer = Agreed(market * _rLife.Between(0.40, 0.66));
+        c.Floor = Taka.Min(c.Offer, Agreed(c.Offer * _rLife.Between(0.68, 0.94)));
         c.Wants.Add(new Want { Category = p.Category, Brand = p.Id, Story = _rLife.Pick(doubtful ? TradeDoubtful : TradeSound) });
         Spawn(c);
     }
 
     /// <summary>An amount two people agree on: tens for small things, then fifties and hundreds.</summary>
-    private static Taka Rounded(Taka t) => Taka.Max(new(10), t.To(t.N < 1_000 ? 10 : t.N < 5_000 ? 50 : 100));
+    public static Taka Agreed(Taka t) => Taka.Max(new(10), t.To(BidStep(t)));
+    public static long BidStep(Taka t) => t.N < 1_000 ? 10 : t.N < 5_000 ? 50 : 100;
 
     /// <summary>Answers somebody who sells a used part. A customer; B: 0 no, 1 pay what they ask, 2 offer N Taka, 3 test it first.</summary>
     private Msg? TradeIn(int actor, in Cmd c, bool apply)
@@ -137,7 +138,7 @@ public sealed partial class World
                     Served(k, 0.3);
                     return null;
                 }
-                k.Offer = Taka.Max(k.Floor, Rounded(k.Offer - (k.Offer - k.Floor) * 0.5));
+                k.Offer = Taka.Max(k.Floor, Agreed(k.Offer - (k.Offer - k.Floor) * 0.5));
                 k.Patience -= 10;
                 Speak(k, T("regulars.hmm-i-could-go-down", k.Offer));
                 return null;
@@ -148,8 +149,8 @@ public sealed partial class World
                 k.Checked = true;
                 k.Patience -= 14;
                 k.Found = k.Hidden == Defect.Unstable && _rLife.Chance(0.35) ? Defect.None : k.Hidden;
-                if (k.Found == Defect.Dead) { k.Offer = Rounded(k.Offer * 0.2); k.Floor = Rounded(k.Floor * 0.12); Speak(k, T("regulars.but-last-week-it-worked")); }
-                else if (k.Found == Defect.Unstable) { k.Offer = Rounded(k.Offer * 0.55); k.Floor = Rounded(k.Floor * 0.45); Speak(k, T("regulars.oh-id-let-it-go")); }
+                if (k.Found == Defect.Dead) { k.Offer = Agreed(k.Offer * 0.2); k.Floor = Agreed(k.Floor * 0.12); Speak(k, T("regulars.but-last-week-it-worked")); }
+                else if (k.Found == Defect.Unstable) { k.Offer = Agreed(k.Offer * 0.55); k.Floor = Agreed(k.Floor * 0.45); Speak(k, T("regulars.oh-id-let-it-go")); }
                 else Speak(k, T("regulars.see-it-works"));
                 Say("tested", k.Id, (int)k.Found, k.X, k.Z, p.Id);
                 return null;

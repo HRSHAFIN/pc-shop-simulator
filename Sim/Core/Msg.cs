@@ -109,7 +109,8 @@ public sealed class Lang
         string p = Pattern(id);
         if (args.Length == 0 && !p.Contains('{')) return p;
         var raw = new string[args.Length];
-        for (int i = 0; i < raw.Length; i++) raw[i] = args[i].Raw ?? "s";
+        // A value can be a message itself, such as the name of a weekday.
+        for (int i = 0; i < raw.Length; i++) raw[i] = args[i].Raw is not { } r ? "s" : r.IndexOf(Msg.Open) < 0 ? r : "s" + Show(new Msg(r[1..]));
         return Fill(p, raw);
     }
 

@@ -43,8 +43,8 @@ public sealed partial class World
             double rate = _rLife.Between(0.94, 1.0);
             var (name, female, look) = Person(_rLife);
             var c = new Contract { Id = NewId(), Company = company, Contact = name, Female = female, Look = look, Story = wish.Text, Day = S.Day, AnswerBy = S.Day + 1, DueDay = S.Day + _rLife.Range(3, 7) };
-            c.Lines.Add(new OrderLine { Product = one.Id, Qty = n, Cost = Rounded(_market[one.Id].Price * rate) });
-            if (m > 0) c.Lines.Add(new OrderLine { Product = two.Id, Qty = m, Cost = Rounded(_market[two.Id].Price * rate) });
+            c.Lines.Add(new OrderLine { Product = one.Id, Qty = n, Cost = Agreed(_market[one.Id].Price * rate) });
+            if (m > 0) c.Lines.Add(new OrderLine { Product = two.Id, Qty = m, Cost = Agreed(_market[two.Id].Price * rate) });
             c.Price = c.Lines.Sum(l => l.Cost * l.Qty);
             if (c.Price < new Taka(36_000 + 12_000 * S.Level)) continue;
             S.Contracts.Add(c);
@@ -76,11 +76,14 @@ public sealed partial class World
         return null;
     }
 
+    /// <summary>What the shop pays when a company order is not ready in time.</summary>
+    public static Taka Penalty(Contract q) => q.Price * 0.12;
+
     private void FailContract(Contract q, Msg why)
     {
         Unreserve(q.Id);
         q.Status = "failed";
-        var penalty = q.Price * 0.12;
+        var penalty = Penalty(q);
         Pay(penalty, "penalty", q.Company);
         S.Rating = Math.Max(1, S.Rating - 0.06);
         Note(T("company.the-order-for-you-pay", q.Company, why, penalty), "bad");

@@ -324,7 +324,7 @@ public sealed partial class World
         job.Status = "open";
         job.Day = S.Day;
         if (PcById(job.Pc) is { } pc) { pc.Shelf = slot!.Value.Shelf; pc.Slot = slot.Value.Slot; pc.Name = NameFor(job, pc); }
-        else { job.Deposit = (job.Budget / 5).Down(500); EarnTaxed(job.Deposit, "services", T("jobs.deposit", job.Customer)); }
+        else { job.Deposit = DepositFor(job); EarnTaxed(job.Deposit, "services", T("jobs.deposit", job.Customer)); }
         k.JobId = 0;
         k.Bought = true;
         Speak(k, T("jobs.thank-you-call-me-when"));
@@ -361,6 +361,9 @@ public sealed partial class World
         S.Pcs.Remove(pc);
         StockVersion++;
     }
+
+    /// <summary>What a customer pays ahead when a new PC is ordered.</summary>
+    public static Taka DepositFor(PcJob job) => (job.Budget / 5).Down(500);
 
     /// <summary>A customer wants to return something. A customer, B: 1 refund, 2 replace, 3 refuse.</summary>
     private Msg? ReturnChoice(in Cmd c, bool apply)

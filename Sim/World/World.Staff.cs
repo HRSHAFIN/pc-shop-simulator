@@ -130,6 +130,14 @@ public sealed partial class World
     }
 
     /// <summary>Gives somebody another job in the shop. A employee, S role. They have to learn some things anew.</summary>
+    /// <summary>What somebody earns after changing to another job: the extra for seniors is lost, and a better paid job lifts the wage in proportion.</summary>
+    public Taka WageAs(Staff s, Role role)
+    {
+        var wage = s.Rank > 0 ? (s.Wage * (1 / SeniorRaise)).To(10) : s.Wage;
+        var now = RoleOf(s.Role).Wage;
+        return role.Wage > now ? (wage * (role.Wage / now)).To(10) : wage;
+    }
+
     private Msg? SetRole(in Cmd c, bool apply)
     {
         string id = c.S;
@@ -144,13 +152,12 @@ public sealed partial class World
         foreach (int u in h.Units.ToArray()) PutAwaySomewhere(U(u));
         foreach (var t in S.Tills) if (t.Staff == s.Id) t.Staff = 0;
         foreach (var j in S.Jobs) if (j.Staff == s.Id) j.Staff = 0;
-        Taka base0 = RoleOf(s.Role).Wage, base1 = role.Wage;
+        s.Wage = WageAs(s, role);
+        s.Rank = 0;
         s.Role = id;
         s.Skill = Math.Max(1, s.Skill - 2);
         s.Xp = 0;
-        if (s.Rank > 0) { s.Rank = 0; s.Wage = (s.Wage * (1 / SeniorRaise)).To(10); }
         s.Done = s.LastDone = s.DoneInAll = s.Shift = s.Busy = 0; s.LastLoad = -1;
-        if (base1 > base0) s.Wage = (s.Wage * (base1 / base0)).To(10);
         s.Task = ""; s.Target = 0; s.Post = 0; s.Timer = 0; s.Path.Clear();
         return null;
     }

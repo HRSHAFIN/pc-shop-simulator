@@ -1,6 +1,6 @@
 # The courier collects parcels: van, handcart, packing table, back again. Real time from about 40 minutes before noon.
 start seed=5 days=9 ticks=100 ; wait 0.4
-cash 9000 ; until post 41 ; close ; at -0.6 -2.6 ; look 5.0 1.4 4 ; wait 13.4
+cash 1080000 ; until post 41 ; close ; at -0.6 -2.6 ; look 5.0 1.4 4 ; wait 13.4
 shot c1_van
 wait 2.6 ; courier 3.2 150 ; wait 0.4
 shot c2_outside

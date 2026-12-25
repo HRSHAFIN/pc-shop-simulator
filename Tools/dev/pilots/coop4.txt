@@ -1,6 +1,6 @@
 # The friend resets the power, answers the letter, accepts the company order and changes the week of the staff.
 wait 3 ; menu ; wait 0.5 ; ui Play together ; wait 0.4 ; type 127.0.0.1 ; ui Join ; wait 4.5 ; tick guest
 at 3.4 -7.6 ; look 1.6 1.2 -2 ; shot g3_dark ; do ResetPower ; wait 0.8 ; tick guest ; shot g3_power
-page Companies ; wait 0.4 ; ui Accept ; wait 0.6 ; shot g3_companies ; close
-page Overview ; wait 0.4 ; shot g3_letters ; ui Repair ; wait 0.6 ; close
-page Staff ; wait 0.4 ; ui Fr ; wait 0.5 ; shot g3_staff ; close ; wait 5 ; tick guest
+page companies ; wait 0.4 ; ui Accept ; wait 0.6 ; shot g3_companies ; close
+page overview ; wait 0.4 ; shot g3_letters ; ui Repair ; wait 0.6 ; close
+page staff ; wait 0.4 ; ui Fr ; wait 0.5 ; shot g3_staff ; close ; wait 5 ; tick guest

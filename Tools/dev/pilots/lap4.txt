@@ -3,4 +3,4 @@ start seed=6 days=5 ticks=200 ; wait 0.5
 laptop deadbattery laptop-tesselax-l9
 mode bench ; wait 1.0 ; shot b1
 key Space ; wait 1.8 ; shot b2 ; key Space ; wait 1.8 ; shot b3 ; key Space ; wait 1.8 ; shot b4
-mode off ; page Handbook ; row Laptops ; wait 0.4 ; shot b5
+mode off ; page handbook ; row Laptops ; wait 0.4 ; shot b5

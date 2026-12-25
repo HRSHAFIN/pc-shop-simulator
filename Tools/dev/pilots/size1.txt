@@ -1,7 +1,7 @@
 # Work places, talks and windows with small and with very large letters.
-start seed=5 days=9 ticks=700 ; wait 0.6 ; uiscale 1.25 ; page Handbook ; wait 0.3 ; shot b1_handbook
+start seed=5 days=9 ticks=700 ; wait 0.6 ; uiscale 1.25 ; page handbook ; wait 0.3 ; shot b1_handbook
 uiscale 1 ; wait 0.2 ; shot b2_normal
 close ; sheet psu-halden-750 ; wait 0.4 ; shot b3_psu
-close ; uiscale 0.88 ; page Overview ; wait 0.3 ; shot b4_small
+close ; uiscale 0.88 ; page overview ; wait 0.3 ; shot b4_small
 close ; mode off ; at 0 -2.4 ; look 0 1.4 -6 ; wait 0.4 ; shot b5_hudsmall
 uiscale 1.25 ; wait 0.3 ; shot b6_hudbig

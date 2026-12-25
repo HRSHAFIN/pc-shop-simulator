@@ -22,7 +22,7 @@ public partial class OpenCarton : Node3D
         if (_now == now) return;
         _now = now;
         _shell.Mesh = Shell(p, k.Crushed);
-        _boxes.Set(Goods.Inside(p, k.Units.Count, Transform3D.Identity, w.HasUsed(k), worn).ToArray());
+        _boxes.Set(Goods.Inside(p, k.Units.Count, Transform3D.Identity, w.StateOf(k), worn).ToArray());
     }
 
     /// <summary>The corner that took the blow when a carton was dropped, and how far the damage reaches. The shader of closed cartons does the same.</summary>

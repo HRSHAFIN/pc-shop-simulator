@@ -179,6 +179,8 @@ public sealed partial class World
 
     /// <summary>Items the shop owns and could still sell, wherever they are inside.</summary>
     public int Owned(string product) { int n = 0; foreach (var u in S.Units) if (u.Product == product && u.At is Place.Lane or Place.Carton or Place.Hand or Place.Tray && u.Product == product && u.Reserved == 0) n++; return n; }
+    /// <summary>How many of them are new, opened, refurbished or used.</summary>
+    public int Owned(string product, Condition c) { int n = 0; foreach (var u in S.Units) if (u.Product == product && u.Condition == c && u.At is Place.Lane or Place.Carton or Place.Hand or Place.Tray && u.Product == product && u.Condition == c && u.Reserved == 0) n++; return n; }
     public int OnShelf(string product) { int n = 0; foreach (var f in S.Furniture) foreach (var l in f.Lanes) if (l.Product == product) foreach (int id in l.Units) if (U(id).Reserved == 0) n++; return n; }
     public int Ordered(string product) { int n = 0; foreach (var o in S.Orders) if (!o.Arrived) foreach (var l in o.Lines) if (l.Product == product) n += l.Qty; return n; }
 
@@ -416,10 +418,10 @@ public sealed partial class World
     public Taka PriceOf(string product) => Less(S.Prices.TryGetValue(product, out var v) ? v : _market[product].Price.Shop(), S.Sale.GetValueOrDefault(product));
 
     /// <summary>A price reduced by some percent.</summary>
-    private static Taka Less(Taka t, int percent) => percent == 0 ? t : Taka.Max(new(1), Fine(t * ((100 - percent) / 100.0)));
+    public static Taka Less(Taka t, int percent) => percent == 0 ? t : Taka.Max(new(1), Fine(t * ((100 - percent) / 100.0)));
 
     /// <summary>Whether a carton holds used parts. Suppliers never mix them with new ones.</summary>
-    public bool HasUsed(Carton k) => k.Units.Count > 0 && U(k.Units[0]).Used;
+    public Condition StateOf(Carton k) => k.Units.Count > 0 ? U(k.Units[0]).Condition : Condition.New;
 
     /// <summary>By how many percent goods in this condition are cheaper than new ones.</summary>
     public int OffFor(Condition c) => Economy.Conditions.TryGetValue(c, out var r) ? r.Off : 0;

@@ -38,7 +38,7 @@ public abstract partial class Sheet(Game g) : Control
         AddChild(place);
         Body = Ui.Col(14);
         Heading = Ui.Label(Title, 24, null, true);
-        var bar = Ui.Row(12, Ui.Icon(Symbol, 26, Ui.Teal), Heading.Wide(), CanClose ? Ui.IconButton("x", () => G.Close(this), $"Close ({Controls.Back})", 20, Ui.Soft) : null);
+        var bar = Ui.Row(12, Ui.Icon(Symbol, 26, Ui.Teal), Heading.Wide(), CanClose ? Ui.IconButton("x", () => G.Close(this), T("ui.close", Controls.Back), 20, Ui.Soft) : null);
         var all = Ui.Col(16, bar, Body);
         Frame = Ui.Card(all, 24, Ui.Panel, Ui.Line, 16);
         Frame.CustomMinimumSize = new Vector2(Wide, 0);
@@ -82,5 +82,6 @@ public abstract partial class Sheet(Game g) : Control
         t.TweenCallback(Callable.From(QueueFree));
     }
 
+    protected Control Line(string name, Taka value, Color? color = null, bool bold = false) => Line(name, Money.Text(value), color, bold);
     protected Control Line(string name, string value, Color? color = null, bool bold = false) => Ui.Row(10, Ui.Label(name, 17, Ui.Soft).Wide(), Ui.Label(value, 17, color, bold).Right());
 }

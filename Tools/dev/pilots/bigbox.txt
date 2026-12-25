@@ -1,7 +1,7 @@
 # A box that is too big for the first shelves: the order list, the basket, the product, the overview and the shelf itself say what it needs.
 start seed=5 days=1 ticks=300 ; wait 0.5
-basket case-pellory-flow 1 ; basket psu-halden-450 2 ; page Suppliers ; wait 0.3 ; ui Power, cases ; wait 0.4 ; shot b1_list 10 ; close
+basket case-pellory-flow 1 ; basket psu-halden-450 2 ; page suppliers ; wait 0.3 ; ui Power, cases ; wait 0.4 ; shot b1_list 10 ; close
 sheet case-pellory-flow ; wait 0.6 ; shot b2_sheet 10 ; close ; sheet case-pellory-one ; wait 0.6 ; shot b3_small 10 ; close
-carton case-pellory-flow 1.0 -2.2 ; carton case-pellory-one 1.8 -2.2 ; page Overview ; wait 0.4 ; shot b4_overview 10 ; ui Buy one ; wait 1.2 ; shot b5_buy ; mode off
+carton case-pellory-flow 1.0 -2.2 ; carton case-pellory-one 1.8 -2.2 ; page overview ; wait 0.4 ; shot b4_overview 10 ; ui Buy one ; wait 1.2 ; shot b5_buy ; mode off
 at 1.0 -3.3 ; look 1.0 0.2 -2.2 ; wait 0.4 ; tap take ; wait 0.6 ; at -3.3 -5.5 ; look -4.85 0.95 -5.5 ; wait 0.6 ; shot b6_refused
 tap drop ; wait 0.4 ; at 1.8 -3.3 ; look 1.8 0.2 -2.2 ; wait 0.4 ; tap take ; wait 0.6 ; at -3.3 -5.5 ; look -4.85 0.95 -5.5 ; wait 0.6 ; shot b7_lowest ; look -4.85 0.3 -5.2 ; wait 0.6 ; shot b8_fits

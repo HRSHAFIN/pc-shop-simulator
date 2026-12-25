@@ -1,6 +1,6 @@
 # Things that are only sometimes shown: goods in the hand, locked goods on the Suppliers page, a product that is not out yet, the packing table with and without a sealer.
 start seed=9 days=6 ticks=300 ; wait 0.5 ; close
 give gpu-orrin-s5 ; wait 0.7 ; shot hands
-page Suppliers ; wait 0.5 ; shot suppliers ; close
+page suppliers ; wait 0.5 ; shot suppliers ; close
 sheet cpu-corvane-c5p ; wait 0.6 ; shot launch ; close
 weborder ; mode pack ; wait 0.8 ; key Space ; wait 0.4 ; shot plain ; mode off ; level 5 ; tools ; mode pack ; wait 0.8 ; shot sealer

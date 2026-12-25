@@ -21,25 +21,28 @@ public partial class Slip : Control
     /// <summary>How long the printed part is, in pixels at normal scale.</summary>
     public int Used => Math.Min(Tall, 2 * Edge + _rows.Sum(r => High(r.Kind)));
 
+    /// <summary>All that is printed on it, for checks.</summary>
+    public IEnumerable<string> Words => _rows.SelectMany(r => new[] { r.Left, r.Right });
+
     private void Add(Row kind, string left = "", string right = "") => _rows.Add((kind, left, right));
-    private void Sum(string name, long cents) => Add(Row.Pair, name, Money.Full(cents));
+    private void Sum(string name, Taka amount) => Add(Row.Pair, name, Money.Text(amount));
 
     private static Slip Head(World w, string what, int number, string who, float k)
     {
         var s = new Slip(k) { _number = number };
         s.Add(Row.Name, w.S.ShopName);
-        s.Add(Row.Middle, "Computers, parts and repairs");
+        s.Add(Row.Middle, T("slip.computers-parts-and-repairs"));
         s.Add(Row.Gap);
-        s.Add(Row.Pair, $"{w.Weekday}, day {w.S.Day}", w.ClockText);
-        s.Add(Row.Pair, what, $"No. {number:0000}");
-        if (who != "") s.Add(Row.Pair, "Customer", who);
+        s.Add(Row.Pair, DayText(w.S.Day), w.ClockText);
+        s.Add(Row.Pair, what, T("slip.no", number));
+        if (who != "") s.Add(Row.Pair, T("common.customer"), who);
         s.Add(Row.Rule);
         return s;
     }
 
-    private Slip End(World w, long taxed, string words)
+    private Slip End(World w, Taka taxed, string words)
     {
-        Add(Row.Pair, $"incl. {w.S.TaxPercent} % sales tax", Money.Full(w.TaxIn(taxed)));
+        Add(Row.Pair, T("slip.incl-sales-tax", w.S.TaxPercent), Money.Text(w.TaxIn(taxed)));
         Add(Row.Gap);
         Add(Row.Middle, words);
         Add(Row.Bars);
@@ -50,11 +53,11 @@ public partial class Slip : Control
     /// <summary>For a dialog: only as long as the text, with a torn edge.</summary>
     public Slip Torn() { _torn = true; SizeFlagsHorizontal = SizeFlags.ShrinkBegin; SizeFlagsVertical = SizeFlags.ShrinkBegin; return this; }
 
-    private void List(List<(string Name, long Cents)> goods)
+    private void List(List<(string Name, Taka Amount)> goods)
     {
         int show = goods.Count > Items ? Items - 1 : goods.Count;
-        foreach (var (name, cents) in goods.Take(show)) Sum(name, cents);
-        if (goods.Count > show) Sum($"{goods.Count - show} more items", goods.Skip(show).Sum(g => g.Cents));
+        foreach (var (name, amount) in goods.Take(show)) Sum(name, amount);
+        if (goods.Count > show) Sum(T("slip.more-items", goods.Count - show), goods.Skip(show).Sum(g => g.Amount));
     }
 
     private static string Times(int n, string name) => n > 1 ? $"{n} × {name}" : name;
@@ -62,51 +65,51 @@ public partial class Slip : Control
     /// <summary>The receipt for what lies on a till, paid.</summary>
     public static Slip Of(World w, Till t, Customer c, float k = 1)
     {
-        var s = Head(w, "Receipt", w.Counted("sales") + 1, "", k);
+        var s = Head(w, T("slip.receipt"), w.Counted("sales") + 1, "", k);
         var units = t.Units.Where(w.HasUnit).Select(w.U).ToList();
-        s.List([.. units.GroupBy(u => (u.Product, u.Used)).Select(g => (Times(g.Count(), w.Data.P(g.Key.Product).Name + (g.Key.Used ? " (used)" : "")), g.Sum(w.PriceFor)))]);
-        long full = units.Sum(w.PriceFor);
-        if (full > t.Due) s.Sum("Discount", t.Due - full);
+        s.List([.. units.GroupBy(u => (u.Product, u.Condition)).Select(g => (Times(g.Count(), w.Data.P(g.Key.Product).Name + (g.Key.Condition == Condition.New ? "" : " (" + SpecText.State(g.Key.Condition) + ")")), g.Sum(w.PriceFor)))]);
+        var full = units.Sum(w.PriceFor);
+        if (full > t.Due) s.Sum(T("slip.discount"), t.Due - full);
         s.Add(Row.Rule);
-        s.Add(Row.Total, "TOTAL", Money.Full(t.Due));
-        if (t.Card) s.Sum(World.ByPhone(c) ? "Paid by phone" : "Paid by card", t.Due);
-        else { s.Sum("Cash", t.Tendered); if (t.Tendered > t.Due) s.Sum("Change", t.Tendered - t.Due); }
-        return s.End(w, t.Due, "Thank you for your visit!");
+        s.Add(Row.Total, T("slip.total"), Money.Text(t.Due));
+        if (t.Card) s.Sum(World.ByPhone(c) ? T("slip.paid-by-phone") : T("slip.paid-by-card"), t.Due);
+        else { s.Sum(T("common.cash"), t.Tendered); if (t.Tendered > t.Due) s.Sum(T("slip.change"), t.Tendered - t.Due); }
+        return s.End(w, t.Due, T("slip.thank-you-for-your-visit"));
     }
 
     /// <summary>The service invoice for a finished job.</summary>
     public static Slip Of(World w, PcJob job, bool paid, float k = 1)
     {
-        var s = Head(w, "Service invoice", job.Id, job.Customer, k);
-        long price = w.JobPrice(job), sum = job.Labour + job.Parts;
-        s.Add(Row.Strong, job.Title);
-        s.Sum(job.Kind == "build" ? "Building and testing" : "Work", job.Labour);
-        if (job.Parts > 0) s.Sum("Parts", job.Parts);
-        if (price < sum) s.Sum(w.S.Day > job.DueDay ? "Reduction, it took too long" : "Reduction, agreed limit", price - sum);
-        if (job.Deposit > 0) s.Sum("Deposit, already paid", -job.Deposit);
+        var s = Head(w, T("slip.service-invoice"), job.Id, job.Customer, k);
+        Taka price = w.JobPrice(job), sum = job.Labour + job.Parts;
+        s.Add(Row.Strong, job.Title.ToString());
+        s.Sum(job.Kind == "build" ? T("slip.building-and-testing") : T("slip.work"), job.Labour);
+        if (job.Parts > Taka.Zero) s.Sum(T("slip.parts"), job.Parts);
+        if (price < sum) s.Sum(w.S.Day > job.DueDay ? T("slip.reduction-it-took-too-long") : T("slip.reduction-agreed-limit"), price - sum);
+        if (job.Deposit > Taka.Zero) s.Sum(T("slip.deposit-already-paid"), -job.Deposit);
         s.Add(Row.Rule);
-        s.Add(Row.Total, paid ? "PAID" : "TO PAY", Money.Full(price - job.Deposit));
-        return s.End(w, price, "Thank you for your trust!");
+        s.Add(Row.Total, paid ? T("slip.paid") : T("slip.to-pay"), Money.Text(price - job.Deposit));
+        return s.End(w, price, T("slip.thank-you-for-your-trust"));
     }
 
     /// <summary>The receipt for an online order that is collected in the shop.</summary>
     public static Slip Of(World w, WebOrder o, float k = 1)
     {
-        var s = Head(w, "Online order", o.Id, o.Name, k);
+        var s = Head(w, T("slip.online-order"), o.Id, o.Name, k);
         s.List([.. o.Lines.Select(l => (Times(l.Qty, w.Data.P(l.Product).Name), l.Cost * l.Qty))]);
         s.Add(Row.Rule);
-        s.Add(Row.Total, "PAID", Money.Full(o.Lines.Sum(l => l.Cost * l.Qty)));
-        return s.End(w, o.Lines.Sum(l => l.Cost * l.Qty), "Thank you for your order!");
+        s.Add(Row.Total, T("slip.paid"), Money.Text(o.Lines.Sum(l => l.Cost * l.Qty)));
+        return s.End(w, o.Lines.Sum(l => l.Cost * l.Qty), T("slip.thank-you-for-your-order"));
     }
 
     /// <summary>The invoice for a company order.</summary>
     public static Slip Of(World w, Contract q, float k = 1)
     {
-        var s = Head(w, "Invoice", q.Id, q.Company, k);
+        var s = Head(w, T("slip.invoice"), q.Id, q.Company, k);
         s.List([.. q.Lines.Select(l => (Times(l.Qty, w.Data.P(l.Product).Name), l.Cost * l.Qty))]);
         s.Add(Row.Rule);
-        s.Add(Row.Total, "TOTAL", Money.Full(q.Price));
-        return s.End(w, q.Price, "Thank you for your order!");
+        s.Add(Row.Total, T("slip.total"), Money.Text(q.Price));
+        return s.End(w, q.Price, T("slip.thank-you-for-your-order"));
     }
 
     /// <summary>What was just handed over at a counter, or null when nothing gets a receipt.</summary>

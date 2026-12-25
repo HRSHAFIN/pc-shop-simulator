@@ -201,7 +201,7 @@ def cafe(W):
     chalk, warm = ink("Chalk", (.75, .75, .70)), ink("ChalkWarm", (.80, .50, .16))
     for i, (head, rows) in enumerate((("COFFEE", ("Espresso", "Flat white", "Cappuccino", "Latte")), ("CAKE", ("Carrot", "Lemon", "Apple pie", "Brownie")), ("LUNCH", ("Soup", "Quiche", "Bagel", "Salad")))):
         x = 1.0 + i * 1.62; bar(x - .70, x + .70, 4.12, 4.18, 1.92, 2.84, WOOD); bar(x - .66, x + .66, 4.10, 4.13, 1.96, 2.80, (.02, .024, .024)); words(head, .15, x, 4.095, 2.61, warm)
-        for k, r in enumerate(rows): words(r, .095, x - .56, 4.095, 2.44 - k * .125, chalk, "LEFT", "Medium"); words(f"{2.4 + R.randrange(20) / 10:.1f}0", .095, x + .56, 4.095, 2.44 - k * .125, chalk, "RIGHT", "Medium")
+        for k, r in enumerate(rows): words(r, .095, x - .56, 4.095, 2.44 - k * .125, chalk, "LEFT", "Medium"); words(f"{160 + R.randrange(20) * 10}", .095, x + .56, 4.095, 2.44 - k * .125, chalk, "RIGHT", "Medium")
     bar(.2, W - .9, 3.86, 4.16, 1.62, 1.65, WOOD, "Silk")
     for i in range(34):
         x = .32 + i * (W - 1.35) / 34; k = R.random()

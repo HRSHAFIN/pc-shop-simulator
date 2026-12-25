@@ -53,7 +53,7 @@ public partial class BenchMode(int bench) : Mode
         _tray = Ui.Row(8);
         var scroll = new ScrollContainer { VerticalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(0, 112) };
         scroll.AddChild(_tray);
-        _trayCard = Ui.Card(Ui.Col(6, Ui.Label("Parts on the bench", 15, Ui.Soft), scroll), 12, new Color(Ui.Panel, 0.92f), Ui.Line, 12);
+        _trayCard = Ui.Card(Ui.Col(6, Ui.Label(T("bench.parts-on-the-bench"), 15, Ui.Soft), scroll), 12, new Color(Ui.Panel, 0.92f), Ui.Line, 12);
         _trayCard.SetAnchorsPreset(Control.LayoutPreset.BottomWide);
         _trayCard.OffsetLeft = 22; _trayCard.OffsetRight = -444; _trayCard.OffsetTop = -186; _trayCard.OffsetBottom = -24;
         Panel.AddChild(_trayCard);
@@ -312,8 +312,8 @@ public partial class BenchMode(int bench) : Mode
         if (pc.Code is "A2" or "FF" && pc.Os is "none" or "corrupt") { Do(Op.InstallOs, pc.Id); return; }
         if (pc.Code == "FF" && pc.Os == "virus") { Do(Op.CleanOs, pc.Id); return; }
         if (pc.Code == "FF" && !pc.Tested) { Do(Op.StressTest, pc.Id); return; }
-        if (pc.Code == "FF" && W.JobById(pc.Job) is { } job && W.Unfinished(job, pc).TrueForAll(t => t == "Switch it off.")) { Do(Op.Power, pc.Id); return; }
-        G.Hud.Toast(Meaning(pc)?.Text is { Length: > 0 } hint ? hint : "Look for the fault. The screen and the code on the board show where to start.", "info");
+        if (pc.Code == "FF" && W.JobById(pc.Job) is { } job && W.Unfinished(job, pc).TrueForAll(t => t.Is("pc.switch-it-off"))) { Do(Op.Power, pc.Id); return; }
+        G.Hud.Toast(Meaning(pc)?.Text is { Length: > 0 } hint ? hint : T("bench.look-for-the-fault-the"), "info");
     }
 
     /// <summary>The loose part to build in next, or 0. New parts come before a customer's old ones, and nobody wants extras in a PC that only needs a repair.</summary>
@@ -444,7 +444,7 @@ public partial class BenchMode(int bench) : Mode
             var (from, dir) = Pointer();
             var plane = Table(0.04f);
             if (plane.IntersectsRay(from, dir) is { } hit) Stand!.Puff(_frame.AffineInverse() * hit);
-            if (pc.Dust >= 0.02) G.Do(Op.Dust, pc.Id); else { _air = false; _sideNow = ""; G.Hud.Toast("It is clean.", "good", "wind"); }
+            if (pc.Dust >= 0.02) G.Do(Op.Dust, pc.Id); else { _air = false; _sideNow = ""; G.Hud.Toast(T("bench.it-is-clean"), "good", "wind"); }
         }
     }
     /// <summary>Set by automated checks to hold the button down.</summary>
@@ -452,37 +452,37 @@ public partial class BenchMode(int bench) : Mode
 
     // ---- words
 
-    private string NameOf(string slot, Pc pc) => W.PartOf(pc, slot)?.Name ?? PcRules.SlotName(slot);
+    private string NameOf(string slot, Pc pc) => W.PartOf(pc, slot)?.Name ?? PcRules.SlotName(slot).ToString();
 
     private void ShowTip(Pc? pc)
     {
         string name = "", left = "", right = "";
         switch (_over.Kind)
         {
-            case "slot": name = PcRules.SlotName(_over.Id); left = "Install " + W.Data.P(W.U(_pick).Product).Model; right = "Not this part"; break;
+            case "slot": name = PcRules.SlotName(_over.Id).ToString(); left = T("bench.install", W.Data.P(W.U(_pick).Product).Model); right = T("bench.not-this-part"); break;
             case "loose":
                 int unit = int.Parse(_over.Id);
                 if (!W.HasUnit(unit)) break;
                 var u = W.U(unit); name = W.Data.P(u.Product).Name;
-                left = pc == null ? "" : _pick == unit ? "Install it in the first free place" : "Choose it"; right = u.Supplier == "customer" ? "Recycle it" : "Take it along";
+                left = pc == null ? "" : _pick == unit ? T("bench.install-it-in-the-first") : T("bench.choose-it"); right = u.Supplier == "customer" ? T("bench.recycle-it") : T("bench.take-it-along");
                 break;
-            case "panel" when Lap != null: name = pc is { PanelOn: true } ? W.PartOf(pc, "case")!.Name : "Bottom cover"; left = pc is { PanelOn: true } ? pc.On ? "" : "Turn it over and open it" : "Put it back on and turn it over"; right = pc is { PanelOn: true, On: true } ? "Switch it off first" : ""; break;
-            case "panel": name = "Side panel"; left = pc is { PanelOn: true } ? "Take it off" : "Put it back on"; break;
-            case "power": name = "Power button"; left = pc is { On: true } ? "Switch off" : pc != null && !Connected(pc) ? "Connect screen, keyboard and power" : "Switch on"; break;
-            case "plug": name = PcRules.CableName(_over.Id); left = pc!.Cables.Contains(_over.Id) ? "Unplug" : "Plug in"; break;
-            case "part" when pc != null && _air: name = "Compressed air"; left = "Hold to blow the dust out"; break;
+            case "panel" when Lap != null: name = pc is { PanelOn: true } ? W.PartOf(pc, "case")!.Name : T("bench.bottom-cover"); left = pc is { PanelOn: true } ? pc.On ? "" : T("bench.turn-it-over-and-open") : T("bench.put-it-back-on-and"); right = pc is { PanelOn: true, On: true } ? T("bench.switch-it-off-first") : ""; break;
+            case "panel": name = T("bench.side-panel"); left = pc is { PanelOn: true } ? T("bench.take-it-off") : T("bench.put-it-back-on"); break;
+            case "power": name = T("bench.power-button"); left = pc is { On: true } ? T("bench.switch-off") : pc != null && !Connected(pc) ? T("bench.connect-screen-keyboard-and-power") : T("bench.switch-on"); break;
+            case "plug": name = PcRules.CableName(_over.Id).ToString(); left = pc!.Cables.Contains(_over.Id) ? T("bench.unplug-2") : T("bench.plug-in"); break;
+            case "part" when pc != null && _air: name = T("bench.compressed-air"); left = T("bench.hold-to-blow-the-dust"); break;
             case "part" when pc?.Part(_over.Id) is { } part:
                 string slot = _over.Id;
                 name = NameOf(slot, pc);
-                if (part.Loose) name += "  (looks loose)";
-                if (W.HasUnit(part.Unit) && W.U(part.Unit).Defect == Defect.Dead && W.PartOf(pc, slot) is { Category: "mobile" } worn) name += worn.Spec.Kind switch { "PANEL" => "  (cracked)", "KEYS" => "  (tea all over it)", "BATTERY" => "  (swollen)", _ => "" };
+                if (part.Loose) name += T("bench.looks-loose");
+                if (W.HasUnit(part.Unit) && W.U(part.Unit).Defect == Defect.Dead && W.PartOf(pc, slot) is { Category: "mobile" } worn) name += worn.Spec.Kind switch { "PANEL" => T("bench.cracked"), "KEYS" => T("bench.tea-all-over-it"), "BATTERY" => T("bench.swollen"), _ => "" };
                 if (!W.Reach(pc, slot)) break;
-                if (W.Laptop(pc) && pc.On) { right = "Switch it off first"; break; }
-                if (slot == "cpu" && !pc.Has("cooler")) { left = pc.PasteOld ? "Wipe off the old paste" : "Hold to apply thermal paste"; right = pc.Paste > 0 ? "Wipe off the paste" : "Take it out"; break; }
-                if (PcRules.NeedsScrews(slot) && !part.Screwed) left = "Tighten the screws";
-                if (W.Laptop(pc) && slot is "ramA" or "m2a" or "cooler" && pc.Cables.Contains("batt")) { right = "Unplug the battery first"; break; }
+                if (W.Laptop(pc) && pc.On) { right = T("bench.switch-it-off-first"); break; }
+                if (slot == "cpu" && !pc.Has("cooler")) { left = pc.PasteOld ? T("bench.wipe-off-the-old-paste") : T("bench.hold-to-apply-thermal-paste"); right = pc.Paste > 0 ? T("bench.wipe-off-the-paste") : T("bench.take-it-out"); break; }
+                if (PcRules.NeedsScrews(slot) && !part.Screwed) left = T("bench.tighten-the-screws");
+                if (W.Laptop(pc) && slot is "ramA" or "m2a" or "cooler" && pc.Cables.Contains("batt")) { right = T("bench.unplug-the-battery-first"); break; }
                 string? plugged = pc.Cables.Find(c => c == slot || slot == "cooler" && c == "cpufan" || slot == "battery" && c == "batt" || slot is "psu" or "motherboard" && c is "atx" or "eps" || slot == "psu" && c == "gpu");
-                right = slot == "case" && (pc.Parts.Count > 1 || Lap != null) ? "" : plugged != null ? "Unplug: " + PcRules.CableName(plugged) : part.Screwed && PcRules.NeedsScrews(slot) && !W.HasTool("driver") ? "Undo the screws" : "Take it out";
+                right = slot == "case" && (pc.Parts.Count > 1 || Lap != null) ? "" : plugged != null ? T("bench.unplug", PcRules.CableName(plugged)) : part.Screwed && PcRules.NeedsScrews(slot) && !W.HasTool("driver") ? T("bench.undo-the-screws") : T("bench.take-it-out");
                 break;
         }
         _tip.Visible = name != "" && !_drag;
@@ -509,12 +509,12 @@ public partial class BenchMode(int bench) : Mode
         {
             var p = W.Data.P(W.U(u).Product);
             bool old = W.U(u).Supplier == "customer", fits = pc != null && Fits(pc, u).Count > 0;
-            var b = new Button { CustomMinimumSize = new Vector2(132, 104), FocusMode = Control.FocusModeEnum.None, TooltipText = p.Name + "\n" + SpecText.Short(p) + (old ? "\nTaken out of the customer's " + (pc != null && W.Laptop(pc) ? "laptop" : "PC") : "") };
+            var b = new Button { CustomMinimumSize = new Vector2(132, 104), FocusMode = Control.FocusModeEnum.None, TooltipText = p.Name + "\n" + SpecText.Short(p) + (old ? (pc != null && W.Laptop(pc) ? T("bench.taken-out-of-the-laptop") : T("bench.taken-out-of-the-pc")) : "") };
             if (u == _pick) b.AddThemeStyleboxOverride("normal", Ui.Box(new Color("17332f"), 8, Ui.Teal, 2, 8, 6));
             var photo = Ui.Photo(p.Id, 58); photo.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
             var col = Ui.Col(2, photo, Ui.Line1(p.Model, 14, fits || pc == null ? Ui.Text : Ui.Faint, true).Centre()); col.MouseFilter = Control.MouseFilterEnum.Ignore;
             var pad = Ui.Pad(col, 8, 6); pad.MouseFilter = Control.MouseFilterEnum.Ignore; Ui.Full(pad); b.AddChild(pad);
-            var away = Ui.IconButton(old ? "trash" : "hand", () => Away(u), old ? "Recycle it" : "Take it along", 15, Ui.Soft);
+            var away = Ui.IconButton(old ? "trash" : "hand", () => Away(u), old ? T("bench.recycle-it") : T("bench.take-it-along"), 15, Ui.Soft);
             away.SetAnchorsPreset(Control.LayoutPreset.TopRight); away.OffsetLeft = -31; away.OffsetRight = -1; away.OffsetTop = 1; away.OffsetBottom = 29;
             b.AddChild(away);
             away.AddToGroup("skip"); // with a controller: the second button on the part itself
@@ -525,7 +525,7 @@ public partial class BenchMode(int bench) : Mode
         }
     }
 
-    private Control Head(string text) => Ui.Row(10, Ui.Icon("wrench", 24, Ui.Teal), Ui.Label(text, 22, null, true, true).Wide(), Ui.IconButton("x", G.LeaveMode, $"Leave ({Controls.Back})", 18, Ui.Soft));
+    private Control Head(string text) => Ui.Row(10, Ui.Icon("wrench", 24, Ui.Teal), Ui.Label(text, 22, null, true, true).Wide(), Ui.IconButton("x", G.LeaveMode, T("common.leave", Controls.Back), 18, Ui.Soft));
 
     private void ShowSide(Pc? pc)
     {
@@ -536,24 +536,24 @@ public partial class BenchMode(int bench) : Mode
         if (_sideNow.StartsWith("none") != (pc == null)) Pad.Restart(); // a PC came onto the bench or left it
         _sideNow = now;
         Ui.Clear(_side);
-        if (h.Units.Count > 0) _side.AddChild(Ui.Button($"Put down what you carry ({h.Units.Count})", () => { while (W.HandOf(G.S.Me).Units.Count > 0 && G.Do(Op.TrayPut, bench)) if (G.S.Net is { IsHost: false }) break; }, "main", "hand"));
+        if (h.Units.Count > 0) _side.AddChild(Ui.Button(T("bench.put-down-what-you-carry", h.Units.Count), () => { while (W.HandOf(G.S.Me).Units.Count > 0 && G.Do(Op.TrayPut, bench)) if (G.S.Net is { IsHost: false }) break; }, "main", "hand"));
         if (pc == null) { Jobs(); return; }
         var job = W.JobById(pc.Job);
-        _side.AddChild(Head(pc.Name));
+        _side.AddChild(Head(pc.Name.ToString()));
         if (job != null)
         {
             bool late = job.DueDay < W.S.Day;
-            _side.AddChild(Ui.Row(8, Ui.Chip(job.Kind switch { "build" => "New PC", "upgrade" => "Upgrade", _ => "Repair" }, Ui.Teal), Ui.Chip(late ? "Late" : job.DueDay == W.S.Day ? "Ready by today" : "Ready by day " + job.DueDay, late ? Ui.Bad : job.DueDay == W.S.Day ? Ui.Gold : Ui.Soft)));
+            _side.AddChild(Ui.Row(8, Ui.Chip(job.Kind switch { "build" => T("bench.new-pc"), "upgrade" => T("common.upgrade"), _ => T("bench.repair") }, Ui.Teal), Ui.Chip(late ? T("bench.late") : job.DueDay == W.S.Day ? T("bench.ready-by-today") : T("bench.ready-by-day", job.DueDay), late ? Ui.Bad : job.DueDay == W.S.Day ? Ui.Gold : Ui.Soft)));
             _side.AddChild(Ui.Label("“" + job.Story + "”", 16, new Color("d6dfe2"), false, true));
         }
-        if (pc.Busy != "") { _side.AddChild(Ui.Card(Ui.Label(pc.Busy + "…", 17, Ui.Teal, true, true), 12)); }
-        else if (pc.On || pc.Screen != "") _side.AddChild(Ui.Card(Ui.Col(6, Ui.Row(8, Ui.Icon("monitor", 18, pc.On ? Ui.Teal : Ui.Faint), Ui.Label(pc.On ? "Running" : "What it did last", 15, Ui.Soft), Ui.Spring(), pc.Code is "" or "--" || W.Laptop(pc) ? null : Ui.Label("Code " + pc.Code, 15, Ui.Gold, true)), Ui.Label(pc.Screen, 17, null, false, true), Meaning(pc)), 12));
+        if (pc.Busy != "") { _side.AddChild(Ui.Card(Ui.Label(Busy(pc) + "…", 17, Ui.Teal, true, true), 12)); }
+        else if (pc.On || !pc.Screen.Empty) _side.AddChild(Ui.Card(Ui.Col(6, Ui.Row(8, Ui.Icon("monitor", 18, pc.On ? Ui.Teal : Ui.Faint), Ui.Label(pc.On ? T("bench.running") : T("bench.what-it-did-last"), 15, Ui.Soft), Ui.Spring(), pc.Code is "" or "--" || W.Laptop(pc) ? null : Ui.Label(T("bench.code", pc.Code), 15, Ui.Gold, true)), Ui.Label(pc.Screen, 17, null, false, true), Meaning(pc)), 12));
         Buttons(pc);
         if (job != null) Left(job, pc);
-        var low = Ui.Row(8, Ui.Button("Back on the shelf", () => { if (Do(Op.ShelvePc, pc.Id)) _pick = 0; }).Wide(), job != null ? Ui.Button("Finish", () => Do(Op.FinishJob, pc.Id), "main", "check").Wide() : null);
+        var low = Ui.Row(8, Ui.Button(T("bench.back-on-the-shelf"), () => { if (Do(Op.ShelvePc, pc.Id)) _pick = 0; }).Wide(), job != null ? Ui.Button(T("bench.finish"), () => Do(Op.FinishJob, pc.Id), "main", "check").Wide() : null);
         _side.AddChild(low);
-        _side.AddChild(Pad.Active ? Ui.Row(7, new PadCap("LT", 19), new PadCap("RT", 19), Ui.Label("Closer", 14, Ui.Faint), new PadCap("R", 19), Ui.Label("Look around", 14, Ui.Faint), new PadCap("Y", 19), Ui.Label("Next step", 14, Ui.Faint))
-            : Ui.Label("Wheel: closer. Middle button or A, D: look around. Space: next step.", 14, Ui.Faint, false, true));
+        _side.AddChild(Pad.Active ? Ui.Row(7, new PadCap("LT", 19), new PadCap("RT", 19), Ui.Label(T("bench.closer"), 14, Ui.Faint), new PadCap("R", 19), Ui.Label(T("common.look-around"), 14, Ui.Faint), new PadCap("Y", 19), Ui.Label(T("common.next-step"), 14, Ui.Faint))
+            : Ui.Label(T("bench.wheel-closer-middle-button-or"), 14, Ui.Faint, false, true));
     }
 
     /// <summary>What the code on the board means, like the card in the manual.</summary>
@@ -561,18 +561,18 @@ public partial class BenchMode(int bench) : Mode
     {
         bool Bad(string slot) => !W.Works(pc, slot);
         if (W.HasTool("tester") && W.Diagnose(pc) is { } said)
-            return Ui.Label("Tester: " + (said.Slot == "" ? said.Why : $"{NameOf(said.Slot, pc)} {said.Why}") + ".", 15, Ui.Teal, false, true);
-        if (W.HasTool("tester") && !pc.On && W.Simulate(pc).Boots) return Ui.Label("Tester: no more faults. Switch it on.", 15, Ui.Teal, false, true);
+            return Ui.Label(T("bench.tester", said.Slot == "" ? said.Why : $"{NameOf(said.Slot, pc)} {said.Why}"), 15, Ui.Teal, false, true);
+        if (W.HasTool("tester") && !pc.On && W.Simulate(pc).Boots) return Ui.Label(T("bench.tester-no-more-faults-switch"), 15, Ui.Teal, false, true);
         string t = W.Laptop(pc) ? pc.Code switch
         {
-            "55" => "Three blinks mean memory. Take it out and push it in again. If that does not help, it is broken.", "d6" => "It starts, but no picture arrives. Look at the screen cable inside.", "A0" => "Its fan does not turn. Is it plugged in? If it is, the fan is broken.",
-            "A2" when pc.Screen.Contains("No boot") => "Check the drive.", "A2" => "Install the operating system.", "FF" when pc.Os == "virus" => "Run a malware scan.", "FF" when Bad("display") => "The screen has to be changed. It comes out from above.", "FF" when Bad("keyboard") => "The keyboard has to be changed. It comes out from above.",
-            "FF" when Bad("battery") || !pc.Cables.Contains("batt") => "Look at the battery inside.", "FF" when pc.CpuTemp > 95 => "Too hot. Dust or old paste?", "FF" when !pc.Tested => "Run the benchmark to be sure.", _ => "",
+            "55" => T("bench.three-blinks-mean-memory-take"), "d6" => T("bench.it-starts-but-no-picture"), "A0" => T("bench.its-fan-does-not-turn"),
+            "A2" when !W.Drive(pc) => T("bench.check-the-drive"), "A2" => T("bench.install-the-operating-system"), "FF" when pc.Os == "virus" => T("bench.run-a-malware-scan"), "FF" when Bad("display") => T("bench.the-screen-has-to-be"), "FF" when Bad("keyboard") => T("bench.the-keyboard-has-to-be"),
+            "FF" when Bad("battery") || !pc.Cables.Contains("batt") => T("bench.look-at-the-battery-inside"), "FF" when pc.CpuTemp > 95 => T("bench.too-hot-dust-or-old"), "FF" when !pc.Tested => T("bench.run-the-benchmark-to-be"), _ => "",
         } : pc.Code switch
         {
-            "--" => "No power: check the big 24-pin plug, the power button cable and the power supply.", "00" => "Check the 8-pin processor plug and the processor itself.", "55" => "Take the memory out and push it in again. If that does not help, it is broken.",
-            "d6" => "Check the graphics card: pushed in all the way? Power plugged in?", "A0" => "Is the cooler mounted, with fresh paste and its fan plugged in?", "A2" when pc.Screen.Contains("No boot") => "Check the drive and its cable.", "A2" => "Install the operating system.",
-            "FF" when pc.Os == "virus" => "Run a malware scan.", "FF" when pc.CpuTemp > 95 => "Too hot. Dust, old paste, or a fan that does not turn?", "FF" when !pc.Tested => "Run the benchmark to be sure.", _ => "",
+            "--" => T("bench.no-power-check-the-big"), "00" => T("bench.check-the-8-pin-processor"), "55" => T("bench.take-the-memory-out-and"),
+            "d6" => T("bench.check-the-graphics-card-pushed"), "A0" => T("bench.is-the-cooler-mounted-with"), "A2" when !W.Drive(pc) => T("bench.check-the-drive-and-its"), "A2" => T("bench.install-the-operating-system"),
+            "FF" when pc.Os == "virus" => T("bench.run-a-malware-scan"), "FF" when pc.CpuTemp > 95 => T("bench.too-hot-dust-old-paste"), "FF" when !pc.Tested => T("bench.run-the-benchmark-to-be"), _ => "",
         };
         return t == "" ? null : Ui.Label(t, 15, Ui.Teal, false, true);
     }
@@ -581,35 +581,35 @@ public partial class BenchMode(int bench) : Mode
     {
         Button B(string text, string icon, Action act, bool can, bool main = false, string tip = "") { var b = Ui.Button(text, act, main ? "main" : "", icon).Wide(); b.Disabled = !can; b.TooltipText = tip; b.Alignment = HorizontalAlignment.Left; b.AddThemeFontSizeOverride("font_size", 16); return b; }
         bool idle = pc.Busy == "", picture = pc.On && idle && pc.Code is "A2" or "FF", runs = pc.On && idle && pc.Code == "FF";
-        _side.AddChild(Ui.Row(8, Connected(pc) ? B(pc.On ? "Switch off" : "Switch on", "power", () => Do(Op.Power, pc.Id), idle) : B("Connect", "plug", () => Do(Op.Link, pc.Id), idle, pc.Has("case") && pc.PanelOn && !pc.Tested, "Plug in the screen, the keyboard and the power lead"), B(pc.PanelOn ? W.Laptop(pc) ? "Turn over" : "Open it" : "Close it", "door", () => Do(Op.Panel, pc.Id), idle && pc.Has("case") && !(pc.On && W.Laptop(pc)), false, W.Laptop(pc) ? pc.On ? "Switch it off first" : "Laptops are opened from below. Screen and keyboard are changed from above." : "")));
-        _side.AddChild(Ui.Row(8, B("Install system", "disc", () => Do(Op.InstallOs, pc.Id), picture, pc.Os is "none" or "corrupt" && picture), B("Malware scan", "shield", () => Do(Op.CleanOs, pc.Id), runs, pc.Os == "virus" && runs)));
-        var air = B(_air ? W.Laptop(pc) ? "Air: hold on it" : "Air: hold on PC" : "Compressed air", "wind", () => { _air = !_air; _pick = 0; _sideNow = ""; }, idle);
+        _side.AddChild(Ui.Row(8, Connected(pc) ? B(pc.On ? T("bench.switch-off") : T("bench.switch-on"), "power", () => Do(Op.Power, pc.Id), idle) : B(T("bench.connect"), "plug", () => Do(Op.Link, pc.Id), idle, pc.Has("case") && pc.PanelOn && !pc.Tested, T("bench.plug-in-the-screen-the")), B(pc.PanelOn ? W.Laptop(pc) ? T("bench.turn-over") : T("bench.open-it") : T("common.close-it"), "door", () => Do(Op.Panel, pc.Id), idle && pc.Has("case") && !(pc.On && W.Laptop(pc)), false, W.Laptop(pc) ? pc.On ? T("bench.switch-it-off-first") : T("bench.laptops-are-opened-from-below") : "")));
+        _side.AddChild(Ui.Row(8, B(T("bench.install-system"), "disc", () => Do(Op.InstallOs, pc.Id), picture, pc.Os is "none" or "corrupt" && picture), B(T("bench.malware-scan"), "shield", () => Do(Op.CleanOs, pc.Id), runs, pc.Os == "virus" && runs)));
+        var air = B(_air ? W.Laptop(pc) ? T("bench.air-hold-on-it") : T("bench.air-hold-on-pc") : T("bench.compressed-air"), "wind", () => { _air = !_air; _pick = 0; _sideNow = ""; }, idle);
         if (_air) air.AddThemeStyleboxOverride("normal", Ui.Box(new Color("17332f"), 8, Ui.Teal, 2, 14, 8));
-        _side.AddChild(Ui.Row(8, B("Benchmark", "gauge", () => Do(Op.StressTest, pc.Id), runs, runs && pc.Os == "ok" && !pc.Tested, "Shows points and temperatures, and whether it stays stable"), air));
+        _side.AddChild(Ui.Row(8, B(T("bench.benchmark"), "gauge", () => Do(Op.StressTest, pc.Id), runs, runs && pc.Os == "ok" && !pc.Tested, T("bench.shows-points-and-temperatures-and")), air));
     }
 
     private void Left(PcJob job, Pc pc)
     {
         if (job.Kind != "repair")
         {
-            var needs = Ui.Col(5, Ui.Label("The customer wants", 15, Ui.Soft));
+            var needs = Ui.Col(5, Ui.Label(T("bench.the-customer-wants"), 15, Ui.Soft));
             void Need(string text, bool ok) => needs.AddChild(Ui.Row(8, Ui.Icon(ok ? "check" : "minus", 16, ok ? Ui.Good : Ui.Faint), Ui.Label(text, 16, ok ? Ui.Text : Ui.Soft, false, true).Wide()));
             var r = W.Simulate(pc);
-            if (job.NeedScore > 0) Need($"{job.NeedScore:N0} points" + (r.Boots ? $" (now {r.Score:N0})" : ""), r.Boots && r.Score >= job.NeedScore);
-            if (job.NeedRam > 0) Need($"{job.NeedRam} GB of memory", W.RamOf(pc) >= job.NeedRam);
-            if (job.NeedSsd > 0) Need($"{World.SizeText(job.NeedSsd)} of storage", W.StorageOf(pc) >= job.NeedSsd);
-            if (job.NeedColor != "") Need($"a {job.NeedColor} case", W.PartOf(pc, "case") is { } k && k.Look.TryGetProperty("Color", out var col) && col.GetString() == job.NeedColor);
-            long parts = pc.Parts.Where(p => W.HasUnit(p.Unit) && W.U(p.Unit).Supplier != "customer").Sum(p => W.PriceFor(W.U(p.Unit)));
-            long room = job.Kind == "build" ? job.Budget - job.Labour : job.Budget;
-            Need($"Parts for up to {Money.Text(room)} (now {Money.Text(parts)})", parts <= room);
+            if (job.NeedScore > 0) Need(T("bench.points-2", job.NeedScore, r.Boots ? T("bench.now", r.Score) : ""), r.Boots && r.Score >= job.NeedScore);
+            if (job.NeedRam > 0) Need(T("bench.gb-of-memory", job.NeedRam), W.RamOf(pc) >= job.NeedRam);
+            if (job.NeedSsd > 0) Need(T("bench.of-storage", World.SizeText(job.NeedSsd)), W.StorageOf(pc) >= job.NeedSsd);
+            if (job.NeedColor != "") Need(T("bench.need-case", job.NeedColor == "white" ? T("colour.white") : T("colour.black")), W.PartOf(pc, "case") is { } k && k.Look.TryGetProperty("Color", out var col) && col.GetString() == job.NeedColor);
+            var parts = pc.Parts.Where(p => W.HasUnit(p.Unit) && W.U(p.Unit).Supplier != "customer").Sum(p => W.PriceFor(W.U(p.Unit)));
+            var room = job.Kind == "build" ? job.Budget - job.Labour : job.Budget;
+            Need(T("bench.parts-for-up-to-now", room, parts), parts <= room);
             _side.AddChild(Ui.Card(needs, 12));
         }
-        var todo = Ui.Col(5, Ui.Label(job.Kind == "repair" ? "Before you hand it back" : "Still to do", 15, Ui.Soft));
+        var todo = Ui.Col(5, Ui.Label(job.Kind == "repair" ? T("bench.before-you-hand-it-back") : T("bench.still-to-do"), 15, Ui.Soft));
         var list = W.Unfinished(job, pc);
         // For repairs the cause is not given away: only things one can see are listed.
-        if (job.Kind == "repair") { list = [.. list.Where(t => t.StartsWith("Some parts") || t.StartsWith("The side panel") || t.StartsWith("The bottom cover") || t.StartsWith("Switch it off") || (!pc.PanelOn && t.StartsWith("Not connected")))]; if (!W.Simulate(pc).Stable) list.Insert(0, "Find out what is wrong."); else if (!pc.Tested) list.Insert(0, "Test it: switch it on and run the benchmark."); }
-        foreach (string t in list.Take(8)) todo.AddChild(Ui.Row(8, Ui.Icon("minus", 16, Ui.Gold), Ui.Label(t, 16, null, false, true).Wide()));
-        if (list.Count == 0) todo.AddChild(Ui.Row(8, Ui.Icon("check", 16, Ui.Good), Ui.Label(pc.Tested ? "Everything is done." : "Ready. A benchmark run would make sure.", 16, Ui.Good, false, true).Wide()));
+        if (job.Kind == "repair") { list = [.. list.Where(t => t.Id is "pc.some-parts-are-not-screwed" or "pc.the-side-panel-is-open" or "pc.the-bottom-cover-is-off" or "pc.switch-it-off" || !pc.PanelOn && t.Is("pc.not-connected"))]; if (!W.Simulate(pc).Stable) list.Insert(0, Msg.T("bench.find-out")); else if (!pc.Tested) list.Insert(0, Msg.T("bench.test-it")); }
+        foreach (var t in list.Take(8)) todo.AddChild(Ui.Row(8, Ui.Icon("minus", 16, Ui.Gold), Ui.Label(t, 16, null, false, true).Wide()));
+        if (list.Count == 0) todo.AddChild(Ui.Row(8, Ui.Icon("check", 16, Ui.Good), Ui.Label(pc.Tested ? T("bench.everything-is-done") : T("bench.ready-a-benchmark-run-would"), 16, Ui.Good, false, true).Wide()));
         _side.AddChild(Ui.Card(todo, 12));
         Parts(job, pc);
     }
@@ -617,32 +617,32 @@ public partial class BenchMode(int bench) : Mode
     /// <summary>Suggests parts from the shop's own stock and says where they are.</summary>
     private void Parts(PcJob job, Pc pc)
     {
-        List<(string Slot, Unit U)> list = []; string missing = "";
+        List<(string Slot, Unit U)> list = []; Msg missing = default;
         if (job.Kind == "build") { if (pc.Parts.Count + W.TrayOf(bench).Count < 8) list = W.PlanBuild(job, out missing) ?? []; }
         else if (job.Kind == "upgrade" && W.PlanRepair(job, pc, out missing) is { U: { } u } r) list = [(r.Slot, u)];
         list = [.. list.Where(x => !pc.Has(x.Slot) || job.Kind == "upgrade")];
-        if (list.Count > 0 && !(job.Kind == "upgrade" && W.Unfinished(job, pc).All(t => !t.StartsWith("The customer wants"))))
+        if (list.Count > 0 && !(job.Kind == "upgrade" && W.Unfinished(job, pc).All(t => !t.Is("pc.the-customer-wants"))))
         {
-            var col = Ui.Col(6, Ui.Label("Parts you have that would do", 15, Ui.Soft));
+            var col = Ui.Col(6, Ui.Label(T("bench.parts-you-have-that-would"), 15, Ui.Soft));
             foreach (var (slot, unit) in list) { var p = W.Data.P(unit.Product); col.AddChild(Ui.Row(8, Ui.Photo(p.Id, 34), Ui.Col(-2, Ui.Line1(p.Name, 15, null, true), Ui.Line1(PickList.Where(W, p.Id), 13, Ui.Soft)).Wide())); }
             var goods = list.Select(x => x.U.Product).ToList();
-            col.AddChild(Ui.Button("Take this list along", () => { G.Picks = new PickList("Parts for " + pc.Name, goods, bench, 0); G.LeaveMode(); }, "main", "list"));
+            col.AddChild(Ui.Button(T("bench.take-this-list-along"), () => { G.Picks = new PickList(T("bench.parts-for", pc.Name), goods, bench, 0); G.LeaveMode(); }, "main", "list"));
             _side.AddChild(Ui.Card(col, 12));
         }
-        else if (missing != "") _side.AddChild(Ui.Card(Ui.Label($"Not in stock: {missing}. Order it on the shop computer.", 16, Ui.Gold, false, true), 12));
+        else if (!missing.Empty) _side.AddChild(Ui.Card(Ui.Label(T("bench.not-in-stock-order-it", missing), 16, Ui.Gold, false, true), 12));
     }
 
     /// <summary>Nothing on the bench: choose a job.</summary>
     private void Jobs()
     {
-        _side.AddChild(Head("Workbench"));
+        _side.AddChild(Head(T("bench.workbench")));
         var open = W.S.Jobs.Where(j => j.Status == "open" && j.Staff == 0 && (j.Pc == 0 || W.PcById(j.Pc) is { Bench: 0 })).OrderBy(j => j.DueDay).ThenBy(j => j.Id).ToList();
-        if (open.Count == 0) { _side.AddChild(Ui.Label("No open jobs. Customers bring PCs and laptops to the service counter, or to the till while you have none.", 17, Ui.Soft, false, true)); return; }
+        if (open.Count == 0) { _side.AddChild(Ui.Label(T("bench.no-open-jobs-customers-bring"), 17, Ui.Soft, false, true)); return; }
         foreach (var j in open)
         {
             bool late = j.DueDay < W.S.Day;
-            var c = Ui.Col(6, Ui.Row(8, Ui.Label(j.Customer, 18, null, true).Wide(), Ui.Chip(late ? "Late" : j.DueDay == W.S.Day ? "Today" : "Day " + j.DueDay, late ? Ui.Bad : j.DueDay == W.S.Day ? Ui.Gold : Ui.Soft)), Ui.Label(j.Title, 16, Ui.Teal, true, true), Ui.Label(j.Story, 15, Ui.Soft, false, true));
-            c.AddChild(j.Kind == "build" && j.Pc == 0 ? Ui.Button("Start building", () => G.Do(Op.StartJob, j.Id, bench), "main", "wrench") : Ui.Button("Put it on the bench", () => G.Do(Op.BenchPc, j.Pc, bench), "main", "hand"));
+            var c = Ui.Col(6, Ui.Row(8, Ui.Label(j.Customer, 18, null, true).Wide(), Ui.Chip(late ? T("bench.late") : j.DueDay == W.S.Day ? T("bench.today") : T("bench.day", j.DueDay), late ? Ui.Bad : j.DueDay == W.S.Day ? Ui.Gold : Ui.Soft)), Ui.Label(j.Title, 16, Ui.Teal, true, true), Ui.Label(j.Story, 15, Ui.Soft, false, true));
+            c.AddChild(j.Kind == "build" && j.Pc == 0 ? Ui.Button(T("common.start-building"), () => G.Do(Op.StartJob, j.Id, bench), "main", "wrench") : Ui.Button(T("bench.put-it-on-the-bench"), () => G.Do(Op.BenchPc, j.Pc, bench), "main", "hand"));
             _side.AddChild(Ui.Card(c, 14));
         }
     }
@@ -653,7 +653,7 @@ public partial class BenchMode(int bench) : Mode
         if (e.Kind is "poweron" or "powerbad" or "powerdead" or "pcmoved" or "jobdone") PeekOver();
         if (e.Kind == "pcmoved") { _to = Middle; _far = Back; _pick = 0; }
         if (e.Kind is "poweron" or "powerbad" or "poweroff" && Pc is { } pc && pc.Id == e.A && Lap == null && _far > 0.8f) { _to = Middle; _far = Back; }
-        if (e.Kind == "jobdone" && e.Text != "") G.Hud.Toast(e.Text, "good", "wrench", "Solved");
+        if (e.Kind == "jobdone" && !e.Text.Empty) G.Hud.Toast(e.Text, "good", "wrench", T("bench.solved"));
     }
 }
 
@@ -666,7 +666,7 @@ public partial class PasteGauge : Control
     public override void _Draw()
     {
         DrawStyleBox(Ui.Box(new Color(0.03f, 0.038f, 0.043f, 0.93f), 9, new Color(1, 1, 1, 0.13f)), new Rect2(0, 0, 230, 64));
-        string t = Old ? "Old, dry paste" : Amount < 0.05f ? "No paste yet" : Amount < 0.6f ? "Too little" : Amount <= 1.6f ? "Just right" : "Too much";
+        string t = Old ? T("bench.old-dry-paste") : Amount < 0.05f ? T("bench.no-paste-yet") : Amount < 0.6f ? T("bench.too-little") : Amount <= 1.6f ? T("bench.just-right") : T("bench.too-much");
         var c = Old || Amount < 0.6f ? Ui.Gold : Amount <= 1.6f ? Ui.Good : Ui.Bad;
         DrawString(Fonts.Bold, new Vector2(14, 25), t, HorizontalAlignment.Left, -1, 17, c);
         float X(float v) => 14 + Math.Min(v, 3) / 3 * 202;

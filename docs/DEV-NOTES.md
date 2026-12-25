@@ -4,14 +4,16 @@ Read this before changing code or art. The larger picture is in [Technical archi
 
 ## 1. Rules that keep the game together
 
-1. **One door.** The state changes only through `World.Do(actor, cmd)`. A handler has the form `string? Handler(int actor, in Cmd c, bool apply)`: first all reasons to refuse, then `if (!apply) return null;`, then the change. `World.Check` runs the first part only and must not change anything, not even create a missing entry.
+1. **One door.** The state changes only through `World.Do(actor, cmd)`. A handler has the form `Msg? Handler(int actor, in Cmd c, bool apply)`: first all reasons to refuse, then `if (!apply) return null;`, then the change. `World.Check` runs the first part only and must not change anything, not even create a missing entry.
 2. **Same start + same commands = same shop.** In `Sim/` no clock, no `Random`, no `Math.Pow/Exp/Sin` (use `Det`), no loops over unordered collections. Break this and co-op runs apart.
 3. **Seven random streams** (`_rCust _rMarket _rJobs _rStaff _rWeb _rMisc _rLife`). Take the one of your subject, so that other subjects keep their luck.
-4. **Money** is whole cents and moves only through `Book`, `Pay`, `Earn`, `EarnTaxed`.
+4. **Money** is the type `Taka`, whole Taka, and moves only through `Book`, `Pay`, `Earn`, `EarnTaxed`. Only `Taka.Write` turns it into text; the view calls it through `Money.Text`. There is no conversion from plain numbers: write `Taka.Of(12)`.
 5. **A unit is in one place.** Move it with `Move(unit, place, id)`.
 6. **The view decides nothing.** It reads `World`, sends commands and listens to `SimEvent`s.
 7. **New things in the saved state** get a default value. What a default cannot repair goes into `World.CatchUp()` (new products, for example). `SaveTests` plays a game from an older version; add a file of today before you change the format. `Net.Version` goes up as soon as two versions of the game exist that must not play together.
-8. Tests must pass and `check.sh` must not report anything before a change is finished.
+8. **No text in the code.** Everything a player reads has an id in `Game/Data/text/en.json`: `T("group.id", args)`. In `Sim/` this makes a `Msg`, which keeps the id and is translated when it is shown, so a saved game follows the language. In `Game/` it makes a string at once. Ids are always written out, never put together, so that a test can check them. Decisions look at codes, never at sentences.
+9. **No tuning numbers in the code.** They are in `Game/Data/*.json`: `economy` (rent, wages, fees, difficulty), `suppliers`, `market`, `staff`, `people`, `building`, `furniture`, `products`.
+10. Tests must pass and `check.sh` must not report anything before a change is finished.
 
 ## 2. Commands
 
@@ -22,9 +24,12 @@ Git Bash, in the project folder. Everything runs off screen and without sound, w
 | `Tools/dev/build.sh` | Builds the game code, prints only problems | 5 s |
 | `Tools/dev/import.sh` | Imports new or changed assets | 5 s and more |
 | `Tools/dev/test.sh [filter]` | Rules and data | 13 s |
+| `Tools/dev/words.sh [pilot…]` | Finds texts outside the language table: plays in a made-up language and lists every word that is not from it | 45 s |
+| `Tools/dev/fits.sh [pilot…]` | Finds texts that are cut off or stick out, at three window shapes and with the largest letters, in English and in a longer language | 60 s |
+| `python Tools/dev/texts.py add FLAT.json [LANG]` | Adds texts, `{"group.id": "text"}`, to a language file and sorts it | 1 s |
 | `Tools/dev/check.sh [days] [seeds]` | Tests and automatic play at the same time | 30 s |
 | `Tools/dev/soak.sh DAYS SEEDS [flags]` | Automatic play alone | |
-| `Tools/dev/play.sh NAME COLS WIDTH pilot…` | Plays pilots side by side and joins their pictures. `NOBUILD=1`, `IMPORT=1` after new assets, `EXE=1` for the finished game | 20 to 60 s |
+| `Tools/dev/play.sh NAME COLS WIDTH pilot…` | Plays pilots side by side and joins their pictures. `NOBUILD=1`, `BLIND=1` without a picture, `IMPORT=1` after new assets, `EXE=1` for the finished game | 20 to 60 s |
 | `Tools/dev/gpu.sh PILOT [size] [s]` | Time of every render step; run it alone | 50 s |
 | `Tools/dev/orphans.sh [pilot…]` | Plays pilots without a picture and lists windows, texts and models that were made and never given back. Every line should say "0 left" | 3 min |
 | `Tools/dev/export.sh` | Makes `Build/PC Shop Simulator/`, with the read-me and the licences. Refuses while the game is running | 20 s |
@@ -46,10 +51,10 @@ A pilot is a text file in `Tools/dev/pilots`: one command per line or separated 
 | Group | Commands |
 |---|---|
 | Start | `start seed= days= ticks= mode=`, `load FILE`, `menu`, `preset High`, `uiscale 1.25` |
-| Player | `at X Z [YAW PITCH]`, `look X Y Z`, `tap/hold/press/release ACTION`, `key K`, `pad`, `stick L\|R x y s` |
+| Player | `at X Z [YAW PITCH]`, `look X Y Z`, `cam X Y Z TOX TOY TOZ [ANGLE]` for a camera anywhere (`cam off`), `tap/hold/press/release ACTION`, `key K`, `pad`, `stick L\|R x y s` |
 | Windows | `page NAME`, `sheet NAME`, `ui BUTTONTEXT` (the last match), `row TEXT`, `close`, `list` |
 | Work | `mode till\|bench\|pack\|build\|service\|off`, `until till`, `repair FAULT`, `laptop FAULT MODEL`, `next`, `space N` |
-| World | `do OP a= b= c= x= z= s= n=`, `cash`, `level`, `hour`, `weather`, `sky`, `give`, `carton PRODUCT X Z ROT [crushed\|short]`, `tools`, `thief`, `strike`, `post LETTER`, `shopper CATEGORY` |
+| World | `do OP a= b= c= x= z= s= n=`, `cash`, `level`, `hour`, `weather`, `sky`, `give`, `used\|opened\|refurbished PRODUCT [N]`, `usedall [mixed]`, `bin` for empty hands, `carton PRODUCT X Z ROT [crushed\|short]`, `alone` sends employees home, `tools`, `thief`, `strike`, `post LETTER`, `shopper CATEGORY` |
 | Sound | `record` … `record NAME` (writes NAME.wav and a `HEARD` line for each effect), `volume music 0`, `music NAME`, `sound NAME` |
 | Pictures | `wait S`, `shot NAME`, `hide/show hud\|people\|goods\|lamps…`, `meter`, `census`, `textures`, `memory [orphans]` |
 
@@ -61,8 +66,9 @@ A pilot is a text file in `Tools/dev/pilots`: one command per line or separated 
 
 | Folder | Content |
 |---|---|
-| `Sim/Core` | `Det` (same maths everywhere), `SeededRandom` |
-| `Sim/Data` | Reads the tables; `Packing` computes how boxes fit into cartons |
+| `Sim/Core` | `Det` (same maths everywhere), `SeededRandom`, `Taka` money, `Msg` and `Lang` texts |
+| `Game/Data` | All tables; `text/en.json` every text. Another language is another file there or in `%APPDATA%/PC Shop Simulator/languages`; what it lacks appears in English |
+| `Sim/Data` | Reads the tables; `Packing` computes how boxes fit into cartons; `SaveFolder` reads, checks and recovers saved games; `Upgrade` converts shops of version 1.0 |
 | `Sim/World` | `State.cs` everything that is saved, `World.Core.cs` list of commands and the step, one file per subject, `World.Bot.cs` the automatic shopkeeper |
 | `Game/Code/Core` | `Session` (alone or together), `Net`, `Saves`, `Settings` and keys, `Pad` controller, `Sound`, `Ahead` loading in the background, `FirstStart` picking the quality, `Names` |
 | `Game/Code/Play` | `Game` ties all together, `Player`, `Interact` and `Aim`, one `Mode` per workplace |
@@ -83,7 +89,7 @@ A pilot is a text file in `Tools/dev/pilots`: one command per line or separated 
 
 - **Layers:** 1 normal, 2 building shell, 3 street, 4 glass.
 - **Coordinates:** x east, z towards the street. Furniture turns in quarters: 0 faces the street, 1 east, 2 back, 3 west. Triangles are clockwise seen from outside; `Tube` and all own meshes follow that.
-- **Goods** (`Goods.cs`): boxes are instances with an index into one texture array; flags say used (sticker) and worn (scratches). Crushed cartons have their own shader; the board may only bend inwards, or it shines through its own box in the hand.
+- **Goods** (`Goods.cs`): boxes are instances with an index into one texture array; the last number of an instance says its condition (which sticker) and whether it is worn (scratches). The stickers are drawn by the game (`StickerDrawing` in `Labels.cs`), so their percentages always follow the table. Crushed cartons have their own shader; the board may only bend inwards, or it shines through its own box in the hand.
 - **Materials:** models carry names only. `Mats.For(name)` decides the surface; `P_NAME` reads `Textures/Props/NAME.json`. It also gives every material its name, because vans are painted by name. After adding a Poly Haven model run `arm.py write`: some come without shade in their surface map and would be black in the shadow.
 - **People** (`Person.cs`): recorded clips are blended, then arms, spine, head, eyes and lids are set on top. `Mood` −1 to 1, `Hold` for hands, `Lean` for chairs. Bend the upper body at `Spine1`; the thighs hang on `Spine`. Rotations are mixed with an own function, because Godot refuses quaternions that are not exactly normalised.
 - **Screens:** `LiveScreen.Create(mesh, pixels, energy).Show(control)`. It is drawn again only after `Show` or a change.
@@ -153,7 +159,7 @@ Blender (x, y, z) becomes Godot (x, z, −y). Fronts face −Y in Blender. Origi
 | Product photos | `ArtSource/photos.sh OUT 1100 96 ID…\|all` |
 | Boxes | `box_art.py PHOTODIR Game/Assets/Textures/Boxes`; the shop computer uses the photos as 256 × 256 WebP in `Textures/Photos` |
 | Surfaces | `synth_textures.py`, `synth_tech.py` into `Textures/Pbr` |
-| Street signs, posters, stickers, receipts | `street_art.py`, `service_signs.py`, `service_art.py`, `posters.py`, `sticker.py`, `notepad.py`, `livery.py` |
+| Street signs, posters, stickers, receipts | `street_art.py`, `service_signs.py`, `service_art.py`, `posters.py`, `notepad.py`, `livery.py` |
 | Shop windows | `shopwindows.py`, then `shopwindows_sheet.py`: three pictures per shop at different depths |
 | Free models | `props.py`, then `arm.py write` |
 | People | `fetch.mjs chars`, `people.py`, `clips.py`, `outfits.py`, `people_gloss.py` |
@@ -163,7 +169,9 @@ Blender (x, y, z) becomes Godot (x, z, −y). Fronts face −Y in Blender. Origi
 Python for pictures and sound: `Tools/pyenv/Scripts/python`. Blender: `Tools/blender-dl/…`; another copy with `BLENDER=path`.
 
 - `props.py` and `build.sh street` rebuild the whole group; use `ONLY=`.
-- The sticker for used goods needs a round mask in the shader. Without it, small texture levels smear it across the box.
+- Stickers need a round mask in the shader. Without it, small texture levels smear them across the box.
+- `shopwindows.py` can render single rows; `shopwindows_sheet.py` keeps the rows that were not rendered.
+- A typeface behind another one (`Fallbacks`) must have the same line height: the engine makes every line as tall as the tallest of them.
 - Laptop models, `LaptopLayout.cs` and `laptops.py` share their numbers. The same is true for `PcLayout.cs` and `parts.py`.
 
 ## 7. Before a release

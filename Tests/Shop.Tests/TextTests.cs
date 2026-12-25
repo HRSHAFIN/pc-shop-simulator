@@ -30,6 +30,18 @@ public class TextTests
     }
 
     [Fact]
+    public void A_message_inside_a_text_is_read_too()
+    {
+        var l = Lang.Load("xx", """{"day":{"name":"Monday"},"line":{"at":"{0}, day {1}","twice":"{0^}: {1}"}}""");
+        Assert.Equal("Monday, day 8", l.Get("line.at", T("day.name"), 8));
+        Assert.Equal("Monday, day 8", l.Show(T("line.at", T("day.name"), 8)));
+        Assert.Equal("Monday, day 8: Monday", l.Get("line.twice", T("line.at", T("day.name"), 8), T("day.name")));
+        // Nothing that arrives over a network or stands in a file can make it stumble.
+        var rng = new Random(5);
+        for (int i = 0; i < 20_000; i++) { string s = string.Concat(Enumerable.Range(0, rng.Next(1, 14)).Select(_ => (char)rng.Next(1, 9) is var c && c > 4 ? "day.name{0}s"[rng.Next(12)] : c)); l.Show(new Msg(s)); _ = new Msg(s).Id; }
+    }
+
+    [Fact]
     public void Tables_and_texts_belong_together()
     {
         var d = DataTests.Data; var l = English; d.AddTexts(l);

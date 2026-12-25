@@ -42,7 +42,7 @@ public partial class Pad : CanvasLayer
     /// <summary>A button in words, for sentences and labels.</summary>
     public static string Word(string button) => (Kind, button) switch
     {
-        (Family.Sony, "A") => "Cross", (Family.Sony, "B") => "Circle", (Family.Sony, "X") => "Square", (Family.Sony, "Y") => "Triangle",
+        (Family.Sony, "A") => T("pad.cross"), (Family.Sony, "B") => T("pad.circle"), (Family.Sony, "X") => T("pad.square"), (Family.Sony, "Y") => T("pad.triangle"),
         (Family.Nintendo, "A") => "B", (Family.Nintendo, "B") => "A", (Family.Nintendo, "X") => "Y", (Family.Nintendo, "Y") => "X",
         _ => Short(button),
     };
@@ -85,7 +85,7 @@ public partial class Pad : CanvasLayer
         LetGo();
         Use(false);
         // Out of battery in the middle of a sale: the game waits.
-        if (App.I.Game is { Walking: true } g) { g.Hud.Toast("The controller is gone.", "warn"); if (g.S.Net == null) g.Open(new PauseMenu(g)); }
+        if (App.I.Game is { Walking: true } g) { g.Hud.Toast(T("pad.controller-gone"), "warn"); if (g.S.Net == null) g.Open(new PauseMenu(g)); }
     }
 
     private void FindDevices()

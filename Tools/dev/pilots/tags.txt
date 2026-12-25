@@ -1,0 +1,7 @@
+# Price tags and the stickers of goods that are not new; the pin board; the menu of the café across the street.
+start seed=5 days=12 ticks=2600 ; wait 0.6 ; level 6 ; usedall mixed
+do SetSale s=ssd-brackwell-s500 a=30 ; do SetSale s=gpu-orrin-s3 a=15 ; do SetPrice s=gpu-orrin-s3 n=118900 ; wait 0.4
+hide hud people ; cam -4.1 0.62 -4.88 -4.85 0.47 -4.88 40 ; wait 0.4 ; shot r1_tags
+cam -4.1 0.62 -5.2 -4.85 0.47 -5.2 40 ; shot r2_tags
+cam -4.0 0.55 -6.4 -4.85 0.33 -6.4 50 ; shot r3_tags
+cam -2.2 1.5 -5.0 -4.85 0.7 -5.6 50 ; shot r4_shelf

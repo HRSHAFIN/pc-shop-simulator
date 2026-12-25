@@ -5,6 +5,8 @@ public sealed partial class World
 {
     public const int SeniorSkill = 6, SeniorDays = 5;
     private double SeniorRaise => Data.Staff.SeniorPay;
+    /// <summary>The wage of somebody after becoming a senior.</summary>
+    public Taka SeniorWage(Staff s) => (s.Wage * SeniorRaise).To(10);
 
     public static Msg TitleOf(Staff s) => T($"role.{s.Role}.{(s.Rank == 0 ? "name" : "senior")}");
     /// <summary>The title inside a sentence.</summary>
@@ -66,7 +68,7 @@ public sealed partial class World
         if (S.Day - s.HiredDay < SeniorDays) return T("career.can-be-promoted-after-days", SeniorDays);
         if (!apply) return null;
         s.Rank = 1;
-        s.Wage = (s.Wage * SeniorRaise).To(10);
+        s.Wage = SeniorWage(s);
         s.Morale = Math.Min(100, s.Morale + 22);
         Count("promoted");
         Say("promoted", s.Id, 0, 0, 0, s.Name);

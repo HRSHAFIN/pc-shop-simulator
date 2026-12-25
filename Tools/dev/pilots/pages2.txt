@@ -2,13 +2,13 @@
 start seed=5 days=16 ticks=2600 ; wait 0.6
 at 3.2 -10.9 ; look 4.6 1.0 -11.6
 post school ; post pallet ; post contract
-page Overview ; shot q1 10
-close ; page Companies ; shot q2 10
+page overview ; shot q1 10
+close ; page companies ; shot q2 10
 ui Accept the order ; wait 0.3 ; ui Set aside ; wait 0.3 ; shot q3 10
-close ; page Staff ; shot q4 10
-close ; page Reviews ; shot q5 10
-close ; page Finance ; shot q6 10
-close ; page Handbook ; row Thieves ; wait 0.2 ; shot q7 10
-close ; page Shop ; shot q8 10
+close ; page staff ; shot q4 10
+close ; page reviews ; shot q5 10
+close ; page finance ; shot q6 10
+close ; page handbook ; row Thieves ; wait 0.2 ; shot q7 10
+close ; page shop ; shot q8 10
 close ; sheet day ; shot q9 10
 close ; sheet endday ; shot qa 10

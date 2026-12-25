@@ -6,7 +6,7 @@ namespace PCShop.UI;
 public partial class SettingsPage : VBoxContainer, IPaged
 {
     private static Settings S => App.I.Settings;
-    private static string _tab = "Picture";
+    private static string _tab = "picture";
     private VBoxContainer _body = null!;
     private HBoxContainer _tabs = null!;
     private string? _waiting;
@@ -26,21 +26,20 @@ public partial class SettingsPage : VBoxContainer, IPaged
 
     private static void Apply() => S.Apply(App.I.GetViewport(), App.I.Env);
 
-    private static readonly string[] Tabs = ["Picture", "Sound", "Play", "Controls"];
-    public void Leaf(int by) { _tab = Tabs[(Array.IndexOf(Tabs, _tab) + by + Tabs.Length) % Tabs.Length]; Ui.Click?.Invoke(); Fill(); }
+    private static (string Id, string Name)[] Tabs => [("picture", T("settings.picture")), ("sound", T("settings.sound")), ("play", T("settings.play")), ("controls", T("settings.controls"))];
+    public void Leaf(int by) { var all = Tabs; _tab = all[(Array.FindIndex(all, t => t.Id == _tab) + by + all.Length) % all.Length].Id; Ui.Click?.Invoke(); Fill(); }
 
     private void Fill()
     {
         Ui.Clear(_tabs); Ui.Clear(_body);
-        foreach (string t in Tabs)
+        foreach (var (tab, name) in Tabs)
         {
-            string tab = t;
-            var b = Ui.Button(t, () => { _tab = tab; Fill(); }, "flat");
-            if (t == _tab) b.AddToGroup("start");
-            if (t == _tab) b.AddThemeStyleboxOverride("normal", Ui.Box(new Color(Ui.Teal, 0.18f), 8, Ui.Teal, 1, 14, 7));
+            var b = Ui.Button(name, () => { _tab = tab; Fill(); }, "flat");
+            if (tab == _tab) b.AddToGroup("start");
+            if (tab == _tab) b.AddThemeStyleboxOverride("normal", Ui.Box(new Color(Ui.Teal, 0.18f), 8, Ui.Teal, 1, 14, 7));
             _tabs.AddChild(b);
         }
-        switch (_tab) { case "Picture": Picture(); break; case "Sound": Sounds(); break; case "Play": Play(); break; default: Keys(); break; }
+        switch (_tab) { case "picture": Picture(); break; case "sound": Sounds(); break; case "play": Play(); break; default: Keys(); break; }
     }
 
     // ---- rows
@@ -51,14 +50,14 @@ public partial class SettingsPage : VBoxContainer, IPaged
         _body.AddChild(Ui.Row(16, l, c).Min(0, 38));
     }
 
-    private void Choice(string name, string[] options, string now, Action<string> set, string tip = "")
+    private void Choice<T>(string name, (T Value, string Text)[] options, T now, Action<T> set, string tip = "")
     {
         var row = Ui.Row(4);
-        foreach (string o in options)
+        foreach (var (value, text) in options)
         {
-            var b = Ui.Button(o, () => { set(o); Apply(); Fill(); });
+            var b = Ui.Button(text, () => { set(value); Apply(); Fill(); });
             b.AddThemeFontSizeOverride("font_size", 15);
-            if (o == now) b.AddThemeStyleboxOverride("normal", Ui.Box(new Color("17332f"), 8, Ui.Teal, 2, 14, 7));
+            if (EqualityComparer<T>.Default.Equals(value, now)) b.AddThemeStyleboxOverride("normal", Ui.Box(new Color("17332f"), 8, Ui.Teal, 2, 14, 7));
             row.AddChild(b);
         }
         Line(name, row, tip);
@@ -85,62 +84,64 @@ public partial class SettingsPage : VBoxContainer, IPaged
 
     private void Picture()
     {
-        Choice("Quality", Settings.Presets, S.Preset, p => S.UsePreset(p), "Sets everything below to values that fit together");
-        Choice("Window", ["Fullscreen", "Borderless", "Window"], S.Window, v => S.Window = v);
-        Choice("Size of texts and windows", ["Small", "Normal", "Large", "Very large"], S.UiScale switch { < 0.95f => "Small", < 1.05f => "Normal", < 1.18f => "Large", _ => "Very large" }, v => S.UiScale = v switch { "Small" => 0.88f, "Normal" => 1, "Large" => 1.12f, _ => 1.25f });
-        Switch("Vertical sync", S.VSync, v => S.VSync = v, "Prevents torn pictures");
-        Choice("Frame limit", ["Off", "60", "90", "120", "144"], S.FpsCap == 0 ? "Off" : S.FpsCap.ToString(), v => S.FpsCap = v == "Off" ? 0 : int.Parse(v));
-        Slide("Field of view", S.Fov, 50, 95, 1, v => $"{v:0}°", v => S.Fov = v);
-        Slide("Brightness", S.Brightness, 0.7f, 1.4f, 0.02f, Percent, v => S.Brightness = v);
+        Choice(T("settings.quality"), [.. Settings.Presets.Select(p => (p, Settings.NameOf(p)))], S.Preset, p => S.UsePreset(p), T("settings.sets-everything-below-to-values"));
+        Choice(T("settings.window"), [("Fullscreen", T("settings.fullscreen")), ("Borderless", T("settings.borderless")), ("Window", T("settings.windowed"))], S.Window, v => S.Window = v);
+        Choice(T("settings.size-of-texts-and-windows"), [(0.88f, T("settings.size-small")), (1, T("settings.size-normal")), (1.12f, T("settings.size-large")), (1.25f, T("settings.size-largest"))], S.UiScale switch { < 0.95f => 0.88f, < 1.05f => 1, < 1.18f => 1.12f, _ => 1.25f }, v => S.UiScale = v);
+        Switch(T("settings.vertical-sync"), S.VSync, v => S.VSync = v, T("settings.prevents-torn-pictures"));
+        Choice(T("settings.frame-limit"), [(0, T("settings.off")), .. new[] { 60, 90, 120, 144 }.Select(n => (n, n.ToString()))], S.FpsCap, v => S.FpsCap = v);
+        Slide(T("settings.field-of-view"), S.Fov, 50, 95, 1, v => $"{v:0}°", v => S.Fov = v);
+        Slide(T("settings.brightness"), S.Brightness, 0.7f, 1.4f, 0.02f, Percent, v => S.Brightness = v);
         void Own() { S.Preset = "Own"; }
-        Slide("Picture detail", S.RenderScale, 0.5f, 1, 0.01f, Percent, v => { S.RenderScale = v; Own(); }, true, "Lower values are drawn smaller and enlarged again. Faster, a little softer.");
-        Choice("Smooth edges", ["Off", "FXAA", "SMAA", "TAA + SMAA", "MSAA"], S.AntiAliasing, v => { S.AntiAliasing = v; Own(); });
-        Choice("Shadows", ["Low", "Medium", "High", "Ultra"], new[] { "Low", "Medium", "High", "Ultra" }[Math.Clamp(S.Shadows, 0, 3)], v => { S.Shadows = Array.IndexOf(["Low", "Medium", "High", "Ultra"], v); Own(); });
-        Switch("Contact shadows", S.AmbientOcclusion, v => { S.AmbientOcclusion = v; Own(); }, "Darkens corners and gaps");
-        Switch("Bounced light", S.BounceLight, v => { S.BounceLight = v; Own(); });
-        Switch("Reflections", S.Reflections, v => { S.Reflections = v; Own(); });
-        Switch("Glow", S.Glow, v => { S.Glow = v; Own(); });
-        Choice("Boxes and labels", ["Half", "Full"], S.FullTextures ? "Full" : "Half", v => { S.FullTextures = v == "Full"; Own(); }, "Sharpness of printed boxes. Works from the next start.");
-        Choice("People in the street", ["Few", "Some", "Many"], new[] { "Few", "Some", "Many" }[Math.Clamp(S.Crowd, 0, 2)], v => { S.Crowd = Array.IndexOf(["Few", "Some", "Many"], v); Own(); });
+        Slide(T("settings.picture-detail"), S.RenderScale, 0.5f, 1, 0.01f, Percent, v => { S.RenderScale = v; Own(); }, true, T("settings.lower-values-are-drawn-smaller"));
+        Choice(T("settings.smooth-edges"), [("Off", T("settings.off")), .. new[] { "FXAA", "SMAA", "TAA + SMAA", "MSAA" }.Select(n => (n, n))], S.AntiAliasing, v => { S.AntiAliasing = v; Own(); });
+        Choice(T("settings.shadows"), [.. Settings.Presets.Select((p, i) => (i, Settings.NameOf(p)))], Math.Clamp(S.Shadows, 0, 3), v => { S.Shadows = v; Own(); });
+        Switch(T("settings.contact-shadows"), S.AmbientOcclusion, v => { S.AmbientOcclusion = v; Own(); }, T("settings.darkens-corners-and-gaps"));
+        Switch(T("settings.bounced-light"), S.BounceLight, v => { S.BounceLight = v; Own(); });
+        Switch(T("settings.reflections"), S.Reflections, v => { S.Reflections = v; Own(); });
+        Switch(T("settings.glow"), S.Glow, v => { S.Glow = v; Own(); });
+        Choice(T("settings.boxes-and-labels"), [(false, T("settings.half")), (true, T("settings.full"))], S.FullTextures, v => { S.FullTextures = v; Own(); }, T("settings.sharpness-of-printed-boxes-works"));
+        Choice(T("settings.people-in-the-street"), [(0, T("settings.few")), (1, T("settings.some")), (2, T("settings.many"))], Math.Clamp(S.Crowd, 0, 2), v => { S.Crowd = v; Own(); });
     }
 
     private void Sounds()
     {
         void Volume(string name, float now, Action<float> set) => Slide(name, now, 0, 1, 0.01f, Percent, v => { set(v); App.I.Sound.Apply(S); }, false);
-        Volume("Everything", S.Master, v => S.Master = v); Volume("Music", S.Music, v => S.Music = v); Volume("Effects", S.Effects, v => S.Effects = v); Volume("Surroundings", S.Ambience, v => S.Ambience = v);
+        Volume(T("settings.everything"), S.Master, v => S.Master = v); Volume(T("settings.music"), S.Music, v => S.Music = v); Volume(T("settings.effects"), S.Effects, v => S.Effects = v); Volume(T("settings.surroundings"), S.Ambience, v => S.Ambience = v);
     }
 
     private void Play()
     {
         var name = Ui.Typed(new LineEdit { Text = S.PlayerName, MaxLength = 18, CustomMinimumSize = new Vector2(270, 38) });
-        name.TextChanged += t => S.PlayerName = t.Trim() == "" ? "Owner" : t.Trim();
-        Line("Your name", name, "Friends see it when you play together");
-        Slide("Mouse speed", S.Sensitivity, 0.2f, 3, 0.05f, Percent, v => S.Sensitivity = v, false);
-        Slide("Stick speed", S.StickSpeed, 0.3f, 2.5f, 0.05f, Percent, v => S.StickSpeed = v, false, "How fast you turn with a controller");
-        Switch("Up looks down", S.InvertY, v => S.InvertY = v, "Mouse and stick work the other way round");
-        Switch("Controller trembles", S.Rumble, v => { S.Rumble = v; Pad.Rumble(0.4f, 0.2f, 0.15f); });
-        Switch("Head movement", S.HeadBob, v => S.HeadBob = v, "The view moves slightly while walking");
-        Switch("Key hints", S.Hints, v => { S.Hints = v; App.I.Game?.Hud?.ShowKeys(); });
-        Switch("Help with change", S.ChangeHelp, v => S.ChangeHelp = v, "Shows how much change is due and can count it for you");
+        name.TextChanged += t => S.PlayerName = t.Trim() == "" ? Settings.DefaultName : t.Trim();
+        Line(T("settings.your-name"), name, T("settings.friends-see-it-when-you"));
+        Slide(T("settings.mouse-speed"), S.Sensitivity, 0.2f, 3, 0.05f, Percent, v => S.Sensitivity = v, false);
+        Slide(T("settings.stick-speed"), S.StickSpeed, 0.3f, 2.5f, 0.05f, Percent, v => S.StickSpeed = v, false, T("settings.how-fast-you-turn-with"));
+        Switch(T("settings.up-looks-down"), S.InvertY, v => S.InvertY = v, T("settings.mouse-and-stick-work-the"));
+        Switch(T("settings.controller-trembles"), S.Rumble, v => { S.Rumble = v; Pad.Rumble(0.4f, 0.2f, 0.15f); });
+        Switch(T("settings.head-movement"), S.HeadBob, v => S.HeadBob = v, T("settings.the-view-moves-slightly-while"));
+        Switch(T("settings.key-hints"), S.Hints, v => { S.Hints = v; App.I.Game?.Hud?.ShowKeys(); });
+        Choice(T("settings.digits-of-amounts"), [(true, new Sim.Taka(125_000).Write(true)), (false, new Sim.Taka(125_000).Write(false))], S.BengaliDigits, v => { if (S.BengaliDigits == v) return; S.BengaliDigits = v; Callable.From(App.I.Reword).CallDeferred(); });
+        if (Languages.All() is { Count: > 1 } all) Choice(T("settings.language"), [.. all], S.Language, v => { if (S.Language == v) return; S.Language = v; Callable.From(App.I.Reword).CallDeferred(); });
+        Switch(T("settings.help-with-change"), S.ChangeHelp, v => S.ChangeHelp = v, T("settings.shows-how-much-change-is"));
     }
 
     private void Keys()
     {
-        _body.AddChild(Ui.Row(16, Ui.Label("Click a key to change it. Escape cancels.", 15, Ui.Soft).Wide(), Ui.Label("Controller", 15, Ui.Soft).Centre().Min(80)));
+        _body.AddChild(Ui.Row(16, Ui.Label(T("settings.click-a-key-to-change"), 15, Ui.Soft).Wide(), Ui.Label(T("settings.controller"), 15, Ui.Soft).Centre().Min(80)));
         Control Caps(params string[] all) { var r = Ui.Row(5); r.Alignment = BoxContainer.AlignmentMode.Center; r.CustomMinimumSize = new Vector2(80, 0); foreach (string c in all) if (c != "") r.AddChild(new PadCap(c)); return r; }
-        foreach (var (id, text, _, _) in Controls.All)
+        foreach (var (id, _, _) in Controls.All)
         {
-            var b = Ui.Button(Controls.KeyName(id) switch { "LMB" => "Left mouse button", "RMB" => "Right mouse button", "MMB" => "Middle mouse button", var k => k }, () => { }).Min(210);
+            var b = Ui.Button(Controls.KeyName(id) switch { "LMB" => T("settings.left-mouse-button"), "RMB" => T("settings.right-mouse-button"), "MMB" => T("settings.middle-mouse-button"), var k => k }, () => { }).Min(210);
             string action = id;
-            b.Pressed += () => { if (_waitButton != null) Fill(); _waiting = action; _waitButton = b; b.Text = "Press a key…"; };
-            Line(text, Ui.Row(16, b, Caps(Pad.For(id))));
+            b.Pressed += () => { if (_waitButton != null) Fill(); _waiting = action; _waitButton = b; b.Text = T("settings.press-a-key"); };
+            Line(Controls.NameOf(id), Ui.Row(16, b, Caps(Pad.For(id))));
         }
-        _body.AddChild(Ui.Row(Ui.Spring(), Ui.Button("Back to standard keys", () => { S.Keys.Clear(); Controls.Setup(S); Fill(); })));
-        _body.AddChild(Ui.Label("Controller in windows, at the till and at the workbench", 17, null, true));
+        _body.AddChild(Ui.Row(Ui.Spring(), Ui.Button(T("settings.back-to-standard-keys"), () => { S.Keys.Clear(); Controls.Setup(S); Fill(); })));
+        _body.AddChild(Ui.Label(T("settings.controller-in-windows-at-the"), 17, null, true));
         foreach (var (what, caps) in new (string, string[])[]
         {
-            ("Move the pointer", ["L"]), ("Jump to the next button, move a slider", ["Up", "Left"]), ("Press, type into a field", ["A"]), ("Back", ["B"]), ("Next step", ["Y"]), ("Take a part out, turn furniture", ["X"]),
-            ("Scroll, look around", ["R"]), ("Turn pages", ["LB", "RB"]), ("Further away, closer", ["LT", "RT"]),
+            (T("settings.move-the-pointer"), ["L"]), (T("settings.jump-to-the-next-button"), ["Up", "Left"]), (T("settings.press-type-into-a-field"), ["A"]), (T("common.back"), ["B"]), (T("common.next-step"), ["Y"]), (T("settings.take-a-part-out-turn"), ["X"]),
+            (T("settings.scroll-look-around"), ["R"]), (T("settings.turn-pages"), ["LB", "RB"]), (T("settings.further-away-closer"), ["LT", "RT"]),
         }) Line(what, Caps(caps));
     }
 
@@ -155,7 +156,7 @@ public partial class SettingsPage : VBoxContainer, IPaged
         {
             // A key can only do one thing: the action that had it before gets the old key of this one.
             string had = Controls.Bound(S, _waiting);
-            foreach (var (id, _, _, _) in Controls.All) if (id != _waiting && Controls.Bound(S, id) == bound) S.Keys[id] = had;
+            foreach (var (id, _, _) in Controls.All) if (id != _waiting && Controls.Bound(S, id) == bound) S.Keys[id] = had;
             S.Keys[_waiting] = bound;
             Controls.Setup(S);
             App.I.Game?.Hud?.ShowKeys();

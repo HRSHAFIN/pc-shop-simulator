@@ -1,2 +1,2 @@
 # Two new pages of the handbook.
-start seed=9 days=6 ticks=300 ; wait 0.5 ; level 4 ; page Handbook ; wait 0.4 ; row Bad deliveries ; wait 0.4 ; shot bad ; row Better tools ; wait 0.4 ; shot tools
+start seed=9 days=6 ticks=300 ; wait 0.5 ; level 4 ; page handbook ; wait 0.4 ; row Bad deliveries ; wait 0.4 ; shot bad ; row Better tools ; wait 0.4 ; shot tools

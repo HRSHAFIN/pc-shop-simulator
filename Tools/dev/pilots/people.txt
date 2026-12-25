@@ -15,8 +15,6 @@ shot h5_goods
 cashpay
 next ; wait 0.5 ; next ; wait 0.5 ; cashpay
 shot h6_scanned
-space 6 0.3 ; cashpay ; next ; wait 0.5
-shot h7_money
 ui Count it ; wait 0.4
 shot h8_change
 ui Give the change ; wait 0.6

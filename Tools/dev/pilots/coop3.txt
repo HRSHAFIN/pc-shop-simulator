@@ -1,5 +1,5 @@
 # Playing together with the newer parts of the game, the host: a power cut, a letter, a company order and a seller are waiting.
-start seed=5 days=12 ticks=900 name=Harbour_PC ; wait 0.4 ; level 6 ; cash 20000 ; hire cashier ; hire driver ; post contract ; post door ; seller ; strike
+start seed=5 days=12 ticks=900 name=Harbour_PC ; wait 0.4 ; level 6 ; cash 2400000 ; hire cashier ; hire driver ; post contract ; post door ; seller ; strike
 host ; at 2.2 -6.4 ; look -1.6 1.0 -2.5 ; wait 9 ; tick host
 autoplay ; wait 4 ; tick host ; shot h3_shop
-wait 6 ; tick host ; page Companies ; shot h3_companies 10 ; close ; wait 5 ; tick host
+wait 6 ; tick host ; page companies ; shot h3_companies 10 ; close ; wait 5 ; tick host

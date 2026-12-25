@@ -15,7 +15,7 @@ public partial class Loading : Control
         Ui.Full(this);
         var back = new ColorRect { Color = Ui.Ink }; Ui.Full(back); AddChild(back);
         var mid = new CenterContainer(); Ui.Full(mid); AddChild(mid);
-        _what = Ui.Label("Opening the boxes", 17, Ui.Soft).Centre();
+        _what = Ui.Label(T("menu.opening-the-boxes"), 17, Ui.Soft).Centre();
         _bar = Ui.Bar(0, 1, Ui.Teal, 6);
         _bar.CustomMinimumSize = new Vector2(420, 6);
         mid.AddChild(Ui.Col(22, Logo(1.1f), _bar, _what));
@@ -43,11 +43,11 @@ public partial class Loading : Control
 
     public async Task Run()
     {
-        await Step("Reading the catalogue", 0.05, App.I.LoadData);
-        await Step("Printing the boxes", 0.15, () => Goods.Load(App.I.Data, !App.I.Settings.FullTextures));
+        await Step(T("menu.reading-the-catalogue"), 0.05, App.I.LoadData);
+        await Step(T("menu.printing-the-boxes"), 0.15, () => Goods.Load(App.I.Data, !App.I.Settings.FullTextures));
         var names = App.I.Data.Furniture.Select(f => f.Model).Concat(App.I.Data.Products.Select(p => "Products/" + p.Id).Where(Models.Exists)).Distinct().ToList();
-        for (int i = 0; i < names.Count; i += 12) { int from = i; await Step("Setting up the shop", 0.3 + 0.6 * i / names.Count, () => { foreach (string n in names.Skip(from).Take(12)) Models.Get(n); }); }
-        await Step("Switching on the lights", 0.95, App.I.Sound.Load);
+        for (int i = 0; i < names.Count; i += 12) { int from = i; await Step(T("menu.setting-up-the-shop"), 0.3 + 0.6 * i / names.Count, () => { foreach (string n in names.Skip(from).Take(12)) Models.Get(n); }); }
+        await Step(T("menu.switching-on-the-lights"), 0.95, App.I.Sound.Load);
     }
 
     public void Leave()

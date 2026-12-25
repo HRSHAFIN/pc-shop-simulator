@@ -104,11 +104,11 @@ public partial class Stage : Control
     public void Show(ProductDef p) { var (node, size) = ProductModel.Make(p); Set(node, size, ProductModel.Pose(p)); }
 
     /// <summary>Shows a closed box, with the marks its history has left on it.</summary>
-    public void ShowBox(ProductDef p, bool worn = false, bool used = false)
+    public void ShowBox(ProductDef p, bool worn = false, Condition state = Condition.New)
     {
         var size = new Vector3(p.W, p.H, p.D);
         var box = new BoxCloud();
-        box.Set([new BoxItem(Transform3D.Identity, size, Goods.Layer(p.Id), worn, used)]);
+        box.Set([new BoxItem(Transform3D.Identity, size, Goods.Layer(p.Id), worn, state)]);
         Set(box, size, new Basis(Vector3.Up, Mathf.DegToRad(-32)));
     }
 

@@ -7,7 +7,7 @@ next ; wait 1.5
 shot c2_scan
 mode off
 service repair ; wait 0.4
-page Workshop ; wait 0.4
+page workshop ; wait 0.4
 shot c3_workshop
 close
 mode service ; wait 0.6

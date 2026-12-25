@@ -1,5 +1,5 @@
 # Controller: a folded-out list on the Staff page; prompts at a shelf; asking someone about their pockets.
-start seed=9 days=14 ticks=1500 ; wait 0.6 ; level 6 ; cash 20000 ; hire cashier ; hire driver ; hire technician
-page Staff ; pad Guide ; wait 0.4 ; pad Right ; wait 0.2 ; shot p6_staff ; pad Right ; wait 0.2 ; pad Right ; wait 0.2 ; pad Right ; wait 0.2 ; shot p6_right ; pad A ; wait 0.4 ; shot p6_list ; pad Down ; wait 0.1 ; pad Down ; wait 0.2 ; shot p6_list2 ; pad A ; wait 0.4 ; shot p6_chosen
+start seed=9 days=14 ticks=1500 ; wait 0.6 ; level 6 ; cash 2400000 ; hire cashier ; hire driver ; hire technician
+page staff ; pad Guide ; wait 0.4 ; pad Right ; wait 0.2 ; shot p6_staff ; pad Right ; wait 0.2 ; pad Right ; wait 0.2 ; pad Right ; wait 0.2 ; shot p6_right ; pad A ; wait 0.4 ; shot p6_list ; pad Down ; wait 0.1 ; pad Down ; wait 0.2 ; shot p6_list2 ; pad A ; wait 0.4 ; shot p6_chosen
 close ; wait 0.3
 start seed=5 days=9 ticks=2500 ; wait 0.6 ; pad Guide ; thief hidden ; helpat thief ; wait 0.35 ; shot p6_look ; pad Y ; wait 0.5 ; shot p6_ask

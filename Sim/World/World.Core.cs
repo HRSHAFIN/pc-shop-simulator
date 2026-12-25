@@ -149,10 +149,14 @@ public sealed partial class World
     private static string Clean(string s, string fallback) { s = new string((s ?? "").Where(c => !char.IsControl(c)).ToArray()).Trim(); return s.Length == 0 ? fallback : s.Length > 24 ? s[..24].Trim() : s; }
 
     public int Minute => S.Clock / 10;
-    public string ClockText => $"{Minute / 60:00}:{Minute % 60:00}";
+    public string ClockText => Time(Minute);
+    /// <summary>A time in the shop, from minutes after midnight.</summary>
+    public static string Time(int minute) => $"{minute / 60:00}:{minute % 60:00}";
     /// <summary>The name of a weekday, counted from 0 for Monday.</summary>
     public static Msg Weekday(int n) => T($"weekday.{n % 7}");
     public static Msg WeekdayOf(int day) => Weekday(day - 1);
+    /// <summary>The name of a weekday in two or three letters, 0 is Monday.</summary>
+    public static Msg DayShort(int n) => T($"weekday-short.{n % 7}");
 
     public Unit U(int id) => _units[id];
     public bool HasUnit(int id) => _units.ContainsKey(id);

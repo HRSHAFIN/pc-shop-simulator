@@ -14,7 +14,7 @@ line = '=' * 100
 part = lambda title, text: f'\n\n{line}\n{title}\n{line}\n\n{text.strip()}\n'
 out = 'PC Shop Simulator: licences\n\nThis game contains work of other people. Their terms allow this use; most of them ask that these texts travel with the game.\nEverything not named here was made for this game. All product and company names in the game are invented.\n'
 out += part('1. People and their movements: Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocketbox)', read(root / 'ArtSource/rocketbox/LICENSE.md'))
-out += part('2. Lettering: Barlow (https://github.com/jpt/barlow)', read(root / 'Game/Assets/Fonts/OFL.txt'))
+out += part('2. Lettering: Barlow (https://github.com/jpt/barlow) and Anek Bangla (https://github.com/EkType/Anek). "Bengali Digits" is cut out of Anek Bangla and scaled for this game', read(root / 'Game/Assets/Fonts/OFL-AnekBangla.txt').lstrip('\ufeff').splitlines()[0] + '\n' + read(root / 'Game/Assets/Fonts/OFL.txt'))
 out += part('3. Lettering that appears only as pictures on boxes and signs, all under the SIL Open Font License 1.1 (text: see 2)', '\n'.join(brand))
 out += part('4. Public domain (CC0). No terms; named here with thanks', '''Surfaces, street props and some furniture: Poly Haven, https://polyhaven.com
 Sounds: rubberduck on OpenGameArt (100 CC0 SFX; https://opengameart.org/content/100-cc0-sfx-2; https://opengameart.org/content/80-cc0-rpg-sfx; https://opengameart.org/content/100-cc0-metal-and-wood-sfx)

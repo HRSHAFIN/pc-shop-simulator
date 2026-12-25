@@ -37,7 +37,7 @@ public partial class FirstStart : Node
         App.I.Settings.Apply(GetViewport(), App.I.Env);
         App.I.Settings.Save();
         GD.Print($"First start: {ms:0.0} ms for a picture at High, quality {App.I.Settings.Preset}");
-        if (App.I.Settings.Preset != "High") App.I.Note($"The picture quality was set to {App.I.Settings.Preset} to suit your graphics card. You can change it in the settings.");
+        if (App.I.Settings.Preset != "High") App.I.Note(T("game.the-picture-quality-was-set", Settings.NameOf(App.I.Settings.Preset)));
         QueueFree();
     }
 }

@@ -429,6 +429,7 @@ public sealed partial class World
     {
         var w = c.Wants.Find(x => !x.Done);
         if (w == null) return T("customer.im-just-looking-around-thanks");
+        if (c.Visit == "sell") return T("customer.i-have-to-sell", GameData.One(w.Category), w.Story);
         Msg use = c.Type switch
         {
             CustomerType.Gamer => T("customer.for-gaming"), CustomerType.Creator => T("customer.for-video-work"), CustomerType.Office => T("customer.for-the-office"), CustomerType.Student => T("customer.for-my-studies"), CustomerType.Enthusiast => T("customer.for-a-serious-build"), CustomerType.FirstTimer => T("customer.and-i-dont-know-much"), _ => T("customer.and-i-want-good-value"),

@@ -21,11 +21,12 @@ public sealed class Session(World w)
     public event Action<int>? Applied;
     public World.Bot? Bot;
     public double Played;
-    public string? File;
+    /// <summary>The place among the saves where saving by hand puts this game. Null until it has one.</summary>
+    public string? Slot;
     private double _due;
 
     /// <summary>Tries an action. Returns null when it is done (or on its way to the host), or the reason why not.</summary>
-    public string? Do(Cmd c)
+    public Msg? Do(Cmd c)
     {
         if (Net is { IsHost: false } net)
         {
@@ -36,12 +37,12 @@ public sealed class Session(World w)
         return Apply(Me, c);
     }
 
-    public string? Do(Op op, int a = 0, int b = 0, int c = 0, float x = 0, float z = 0, string s = "", long n = 0) => Do(new Cmd(op, a, b, c, x, z, s, n));
+    public Msg? Do(Op op, int a = 0, int b = 0, int c = 0, float x = 0, float z = 0, string s = "", long n = 0) => Do(new Cmd(op, a, b, c, x, z, s, n));
 
     /// <summary>Runs an action here and, as host, tells everybody.</summary>
-    public string? Apply(int actor, Cmd c)
+    public Msg? Apply(int actor, Cmd c)
     {
-        string? no = W.Do(actor, c);
+        var no = W.Do(actor, c);
         if (no == null) Net?.Record(actor, c);
         Drain();
         if (no == null) Echo(actor);

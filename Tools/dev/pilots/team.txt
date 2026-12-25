@@ -1,6 +1,6 @@
 # The team with its week, a change of job, and the driver on the way out.
-start seed=9 days=14 ticks=1500 ; wait 0.6 ; level 6 ; cash 20000
-hire cashier ; hire driver ; hire packer ; hire technician
-page Staff ; shot s1 10
-close ; page Overview ; shot s2 10
-close ; page Handbook ; row Company ; wait 0.2 ; shot s3 10
+start seed=9 days=14 ticks=1500 ; wait 0.6 ; level 6 ; cash 2400000
+applicants ; hire cashier ; hire driver ; hire packer ; hire technician
+page staff ; shot s1 10
+close ; page overview ; shot s2 10
+close ; page handbook ; row Company ; wait 0.2 ; shot s3 10

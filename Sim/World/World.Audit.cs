@@ -62,6 +62,9 @@ public sealed partial class World
         return u.Id;
     }
 
+    /// <summary>For automated checks: people apply for work today.</summary>
+    public void SendApplicants() => NewApplicants();
+
     /// <summary>For automated checks: a full carton on the floor.</summary>
     public Carton ConjureCarton(string product, float x, float z, int rot = 0)
     {
