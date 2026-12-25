@@ -2,21 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cpi5luri2jvh"
-path.bptc="res://.godot/imported/sticker_used.png-6e2d06bb855ce75c193da91f24fa8086.bptc.ctex"
+uid="uid://cnrndwm35qt7m"
+path="res://.godot/imported/adapter-oakline-dock.webp-7f55414bd2d164f514a12a67c43aea7e.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Textures/Screens/sticker_used.png"
-dest_files=["res://.godot/imported/sticker_used.png-6e2d06bb855ce75c193da91f24fa8086.bptc.ctex"]
+source_file="res://Assets/Textures/Photos/adapter-oakline-dock.webp"
+dest_files=["res://.godot/imported/adapter-oakline-dock.webp-7f55414bd2d164f514a12a67c43aea7e.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

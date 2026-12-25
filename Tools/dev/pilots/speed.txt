@@ -1,0 +1,5 @@
+# Time per picture: the full shop from two places, the street from two places. Used by speed.sh.
+load res://Data/showcase.json ; wait 1 ; hour 13 ; preset High ; at 1.6 -1.0 ; look -4 1.2 -8 ; wait 3 ; shot full 30
+at -1.0 -1.2 40 -8 ; wait 2 ; shot full2 30
+at -4.0 7.5 ; look -1 1.6 0 ; wait 3 ; shot street 30
+at 6 8 ; look 30 2 4 ; wait 2 ; shot street2 30

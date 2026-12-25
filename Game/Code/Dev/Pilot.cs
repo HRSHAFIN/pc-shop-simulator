@@ -18,6 +18,8 @@ public partial class Pilot : Node
     private int _frames, _measured;
     private string? _shot;
     private Action? _let;
+    private Reader? _reader;
+    private Camera3D? _cam;
     private AudioEffectRecord? _tape;
     private Game G => App.I.Game;
     private World W => G.W;
@@ -31,6 +33,8 @@ public partial class Pilot : Node
             foreach (string part in raw.Split('#')[0].Split(';')) if (part.Trim() != "") _lines.Enqueue(part.Trim());
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
         ProcessPriority = -10;
+        if (Args.Has("words") || Args.Has("fits")) _reader = new Reader(GetTree());
+        if (Args.Has("fast")) Engine.TimeScale = F(Args.Get("fast"));
     }
 
     private static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
@@ -38,6 +42,8 @@ public partial class Pilot : Node
 
     public override void _Process(double delta)
     {
+        _reader?.Look(IsInstanceValid(G) ? G : null);
+        if (_reader is { Shaping: true }) return;
         if (_shot != null)
         {
             var rid = GetViewport().GetViewportRid();
@@ -52,12 +58,13 @@ public partial class Pilot : Node
         for (int i = 0; i < 100 && _lines.Count + _repeat.Count > 0; i++)
         {
             string line = (_repeat.Count > 0 ? _repeat : _lines).Dequeue();
+            if (line.Contains('@')) line = System.Text.RegularExpressions.Regex.Replace(line, "@([a-z]+)", m => (W.S.Staff.Find(s => s.Role == m.Groups[1].Value)?.Id ?? 0).ToString()); // @packer: the number of the first packer
             string[] a = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             string rest = line[a[0].Length..].Trim();
             try { if (Run(a, rest)) return; }
             catch (Exception e) { GD.PrintErr($"PILOT {line}: {e.GetType().Name} {e.Message}\n{e.StackTrace}"); }
         }
-        if (_lines.Count + _repeat.Count == 0 && _shot == null) { GD.Print("PILOT done"); SetProcess(false); App.I.Quit(); }
+        if (_lines.Count + _repeat.Count == 0 && _shot == null) { _reader?.Write(); GD.Print("PILOT done"); SetProcess(false); App.I.Quit(); }
     }
 
     private static void Button(string name, bool down)
@@ -76,6 +83,23 @@ public partial class Pilot : Node
     private static void Press(string action, bool down) => Input.ParseInputEvent(new InputEventAction { Action = action, Pressed = down, Strength = down ? 1 : 0 });
 
     /// <summary>Carries out one command. Returns true when time has to pass before the next one.</summary>
+    /// <summary>Damages the newest saved game of the test folder, to see what the menu makes of it: half, empty, noise, bit or text.</summary>
+    private static void Spoil(string how)
+    {
+        string dir = ProjectSettings.GlobalizePath("user://test/saves"), file = new DirectoryInfo(dir).GetFiles("*.shop").MaxBy(f => f.LastWriteTimeUtc)!.FullName;
+        byte[] b = File.ReadAllBytes(file);
+        switch (how)
+        {
+            case "half": b = b[..(b.Length / 2)]; break;
+            case "empty": b = []; break;
+            case "noise": new Random(1).NextBytes(b); break;
+            case "bit": b[^200] ^= 1; break;
+            case "text": b = System.Text.Encoding.UTF8.GetBytes("This is not a saved game."); break;
+        }
+        File.WriteAllBytes(file, b);
+        GD.Print($"PILOT spoiled {Path.GetFileName(file)}: {how}");
+    }
+
     private bool Run(string[] a, string rest)
     {
         switch (a[0])
@@ -85,11 +109,17 @@ public partial class Pilot : Node
             case "quit": _lines.Clear(); return false;
             case "menu": App.I.ToMenu(rest); _wait = 0.5; return true;
             // eye X Y Z  X Y Z: the camera behind the menu stands there and looks at that point.
+            // cam X Y Z TOX TOY TOZ FOV: a camera of its own anywhere in the shop; cam off: back to the eyes of the player.
+            case "cam":
+                if (a[1] == "off") { _cam?.QueueFree(); _cam = null; G.P.Camera.MakeCurrent(); return false; }
+                if (!IsInstanceValid(_cam)) { _cam = new Camera3D { Near = 0.02f, Far = 400 }; G.AddChild(_cam); }
+                _cam!.LookAtFromPosition(new Vector3(F(a[1]), F(a[2]), F(a[3])), new Vector3(F(a[4]), F(a[5]), F(a[6]))); _cam.Fov = a.Length > 7 ? F(a[7]) : 60; _cam.MakeCurrent(); _wait = 0.4; return true;
             case "eye": G._demoLook = (new Vector3(F(a[1]), F(a[2]), F(a[3])), new Vector3(F(a[4]), F(a[5]), F(a[6]))); _wait = 0.7; return true;
             case "view": G._demoTime = F(a[1]) * 14; _wait = 1.6; return true;
             case "start": Start(a); _wait = 0.4; return true;
+            case "spoil": Spoil(a[1]); return false;
             case "save": File.WriteAllText(rest.Replace("res://", ProjectSettings.GlobalizePath("res://")), W.Save()); return false;
-            case "load" when rest.EndsWith(".shop"): App.I.Play(new Session(Saves.Read(App.I.Data, rest.Replace("res://", ProjectSettings.GlobalizePath("res://"))).World)); _wait = 0.4; return true;
+            case "load" when rest.EndsWith(".shop"): App.I.Play(Saves.Open(App.I.Data, new SaveInfo { File = rest.Replace("res://", ProjectSettings.GlobalizePath("res://")) })); _wait = 0.4; return true;
             case "load": App.I.Play(new Session(World.Load(App.I.Data, File.ReadAllText(rest.Replace("res://", ProjectSettings.GlobalizePath("res://")))))); _wait = 0.4; return true;
             case "uiscale": App.I.Settings.UiScale = a[1].ToFloat(); App.I.Settings.Apply(GetViewport(), App.I.Env); _wait = 0.2; return true;
             case "preset": App.I.Settings.UsePreset(a[1]); App.I.Settings.Apply(GetViewport(), App.I.Env); _wait = 0.3; return true;
@@ -124,12 +154,14 @@ public partial class Pilot : Node
                 if (a[1] == "off") { G.LeaveMode(); _wait = 0.6; return true; }
                 int id = a.Length > 2 && int.TryParse(a[2], out int n) ? n : 0;
                 int At(params string[] kinds) => id != 0 ? id : (kinds[0] == "service" ? W.S.Customers.Find(c => c.Doing == Doing.AtService)?.Till : 0) is > 0 and int where ? where : W.S.Furniture.First(f => kinds.Contains(W.Data.F(f.Def).Kind)).Id;
+                if (a[1] is "till" or "service") NoCashier();
                 G.Enter(a[1] switch { "till" => new TillMode(At("counter")), "service" => new TillMode(At("service")), "bench" => new BenchMode(At("bench")), "pack" => new PackMode(At("packing")), "build" => new BuildMode(a.Length > 2 ? a[2] : ""), _ => throw new ArgumentException("no mode " + a[1]) });
                 _wait = 0.9; return true;
             // The shop.
             case "do": Do(a); return false;
-            case "cash": W.S.Cash = long.Parse(a[1]) * 100; return false;
-            case "level": W.S.Level = I(a[1]); W.S.Xp = World.LevelXp[W.S.Level]; return false;
+            case "alone": foreach (var s in W.S.Staff.ToArray()) W.Do(1, new Cmd(Op.Dismiss, s.Id)); return false; // lets everybody go
+            case "cash": W.S.Cash = new Taka(long.Parse(a[1])); return false;
+            case "level": W.S.Level = I(a[1]); W.S.Xp = W.LevelXp[W.S.Level]; return false;
             case "sky": G.Outside.Day.Force = a.Length > 1 ? a[1].ToFloat() : null; return false;
             case "weather": W.S.Weather = a[1]; return false;
             case "ticks": Ticks(I(a[1])); return false;
@@ -140,19 +172,21 @@ public partial class Pilot : Node
             case "give": Give(a); return false;
             // make PRODUCT [COUNT]: new items in the player's hands. part PRODUCT …: new parts on the first workbench.
             case "make": for (int i = 0; i < (a.Length > 2 ? I(a[2]) : 1); i++) W.Conjure(a[1], G.S.Me); return false;
-            case "used": Run(["make", .. a.Skip(1)], rest); foreach (int u in W.HandOf(G.S.Me).Units) W.U(u).Used = true; return false;
-            case "usedall": foreach (var u in W.S.Units) u.Used = true; return false; // everything in the shop is second-hand
+            case "bin": foreach (int u in W.HandOf(G.S.Me).Units.ToArray()) W.Do(G.S.Me, new Cmd(Op.PutInCarton, 0, u)); W.HandOf(G.S.Me).Units.Clear(); return false; // empty hands
+            case "used": case "opened": case "refurbished": Run(["make", .. a.Skip(1)], rest); foreach (int u in W.HandOf(G.S.Me).Units) W.U(u).Condition = Enum.Parse<Condition>(a[0], true); return false;
+            case "usedall": foreach (var u in W.S.Units) u.Condition = a.Length > 1 ? (Condition)(1 + u.Id % 3) : Condition.Used; return false; // everything in the shop is second-hand; with "mixed": in every condition
             case "part": foreach (string p in a.Skip(1)) W.Conjure(p, G.S.Me, W.S.Furniture.First(f => W.Data.F(f.Def).Kind == "bench").Id); return false;
             case "space": for (int i = 1; i < I(a[1]); i++) { _repeat.Enqueue("key Space"); _repeat.Enqueue("wait " + (a.Length > 2 ? a[2] : "0.4")); } goto case "next";
             case "next": Run(["key", "Space"], ""); return true;
             case "bench": (G.Mode as BenchMode)?.ViewFrom(F(a[1]), F(a[2]), F(a[3])); return false;
             case "service": // someone who comes for a repair, build, return, pickup or collect; the bot deals with everyone before
+                NoCashier();
                 for (int i = 0; i < 60000 && !W.S.Customers.Exists(c => c.Visit == a[1] && c.Doing == Doing.AtService); i++) { if (!W.S.Customers.Exists(c => c.Visit == a[1] && c.Doing != Doing.Leave)) _bot.Step(); G.S.StepOnce(); }
                 return false;
             case "cashpay": foreach (var t in W.S.Tills) t.Card = false; return false;
             case "run": for (int i = I(a[1]); i > 0; i--) G.S.StepOnce(); return false;
             case "until": // goods at the till, someone who wants help or haggles
-                for (int i = 0; i < 20000 && !(a[1] switch { "till" => W.S.Tills.Exists(t => t.Customer != 0 && t.Units.Count > 0), "paycard" or "payphone" or "paycash" => W.S.Tills.Exists(t => { if (t.Step == TillStep.Scan && t.Units.Count > t.Scanned.Count) W.Do(G.S.Me, new Cmd(Op.Scan, t.Id)); return t.Step == TillStep.Pay && W.CustomerById(t.Customer) is { } k && a[1][3..] == (!t.Card ? "cash" : World.ByPhone(k) ? "phone" : "card") || t.Step == TillStep.Pay && W.Do(G.S.Me, new Cmd(Op.TakePayment, t.Id)) != null || t.Step == TillStep.Change && W.Do(G.S.Me, new Cmd(Op.GiveChange, t.Id, N: t.Tendered - t.Due)) != null; }), "order" or "pickup" or "collect" or "return" or "sell" => W.S.Tills.Exists(t => W.CustomerById(t.Customer) is { } k && k.Doing == Doing.AtService && k.Visit == a[1]), "help" => W.S.Customers.Exists(c => c.Doing == Doing.WantHelp), "van" => G.Outside.Life.Due() < 12, "night" => W.S.Phase == Phase.Night, "driver" => W.S.WebOrders.Exists(o => o.Status == "out"), "street" => W.S.Staff.Exists(s => s.Role == "driver" && s.Z > 1.5f), "post" => G.Outside.Life.Post.Due() < (a.Length > 2 ? F(a[2]) : 45), "sit" => W.S.Customers.Exists(c => c.Doing == Doing.Sit && !c.Moving), "walk" => W.S.Customers.Exists(c => { var d = G.P.GlobalPosition - new Vector3(c.X, G.P.GlobalPosition.Y, c.Z); return c.Moving && d.Length() is > 1.7f and < 2.6f && d.Normalized().Dot(new Vector3(c.DirX, 0, c.DirZ)) > 0.985f; }), "demo" => W.S.Customers.Exists(c => c.Doing == Doing.Demo && !c.Moving), _ => W.S.Customers.Exists(c => c.Doing == Doing.Haggle) }); i++) { if (a.Length > 2 && i < I(a[2])) _bot.Step(); G.S.StepOnce(); }
+                for (int i = 0; i < 20000 && !(a[1] switch { "till" => W.S.Tills.Exists(t => t.Customer != 0 && t.Units.Count > 0), "paycard" or "payphone" or "paycash" => W.S.Tills.Exists(t => { if (t.Step == TillStep.Scan && t.Units.Count > t.Scanned.Count) W.Do(G.S.Me, new Cmd(Op.Scan, t.Id)); return t.Step == TillStep.Pay && W.CustomerById(t.Customer) is { } k && a[1][3..] == (!t.Card ? "cash" : World.ByPhone(k) ? "phone" : "card") || t.Step == TillStep.Pay && W.Do(G.S.Me, new Cmd(Op.TakePayment, t.Id)) != null || t.Step == TillStep.Change && W.Do(G.S.Me, new Cmd(Op.GiveChange, t.Id, N: (t.Tendered - t.Due).N)) != null; }), "order" or "pickup" or "collect" or "return" or "sell" => W.S.Tills.Exists(t => W.CustomerById(t.Customer) is { } k && k.Doing == Doing.AtService && k.Visit == a[1]), "help" => W.S.Customers.Exists(c => c.Doing == Doing.WantHelp), "van" => G.Outside.Life.Due() < 12, "night" => W.S.Phase == Phase.Night, "driver" => W.S.WebOrders.Exists(o => o.Status == "out"), "street" => W.S.Staff.Exists(s => s.Role == "driver" && s.Z > 1.5f), "post" => G.Outside.Life.Post.Due() < (a.Length > 2 ? F(a[2]) : 45), "sit" => W.S.Customers.Exists(c => c.Doing == Doing.Sit && !c.Moving), "walk" => W.S.Customers.Exists(c => { var d = G.P.GlobalPosition - new Vector3(c.X, G.P.GlobalPosition.Y, c.Z); return c.Moving && d.Length() is > 1.7f and < 2.6f && d.Normalized().Dot(new Vector3(c.DirX, 0, c.DirZ)) > 0.985f; }), "demo" => W.S.Customers.Exists(c => c.Doing == Doing.Demo && !c.Moving), _ => W.S.Customers.Exists(c => c.Doing == Doing.Haggle) }); i++) { if (a.Length > 2 && i < I(a[2])) _bot.Step(); G.S.StepOnce(); }
                 return false;
             case "show": case "hide": Toggle(a[1], a[0] == "show"); return false;
             case "census": Census(); return false;
@@ -213,7 +247,16 @@ public partial class Pilot : Node
             case "seller": W.SendSeller(); return false;
             // laptop FAULT: a laptop with this fault (or "upgrade") stands on the workbench.
             // laptop FAULT [MODEL]: on a free workbench; laptop FAULT shelf: it waits on the job shelf.
-            case "repair": W.Do(G.S.Me, new Cmd(Op.BenchPc, W.BringPc(a.Length > 1 ? a[1] : "").Id, W.S.Furniture.First(f => W.Data.F(f.Def).Kind == "bench").Id)); return false;
+            case "repair": // repair deadgpu: machines without the part that should be broken go home again
+                Pc sick;
+                for (int i = 0; ; i++)
+                {
+                    sick = W.BringPc(a.Length > 1 ? a[1] : "");
+                    if (a.Length < 2 || i > 30 || W.S.Jobs[^1].Fault == a[1]) break;
+                    W.S.Jobs.RemoveAt(W.S.Jobs.Count - 1); W.S.Pcs.Remove(sick);
+                }
+                if (W.Do(G.S.Me, new Cmd(Op.BenchPc, sick.Id, W.S.Furniture.First(f => W.Data.F(f.Def).Kind == "bench").Id)) is { } notNow) GD.PrintErr("PILOT repair: " + notNow);
+                return false;
             case "laptop": { var pc = W.BringLaptop(a[1], a.Length > 2 && a[2] != "shelf" ? a[2] : ""); if (a[^1] != "shelf") W.Do(G.S.Me, new Cmd(Op.BenchPc, pc.Id, W.S.Furniture.First(f => W.Data.F(f.Def).Kind == "bench" && W.PcOn(f.Id) == null).Id)); return false; }
             case "post": W.Post(a[1]); return false;
             // contract: accepts the newest company order and puts everything it needs aside, so that somebody comes for it.
@@ -249,14 +292,18 @@ public partial class Pilot : Node
             // carton PRODUCT X Z [ROT] [crushed|short]: a full carton on the floor, or one from a careless supplier.
             case "carton": { var made = W.ConjureCarton(a[1], F(a[2]), F(a[3]), a.Length > 4 && int.TryParse(a[4], out int r) ? r : 0); if (a[^1] is "crushed" or "short") W.Spoil(made, a[^1] == "crushed"); return false; }
             case "cartons": foreach (var full in W.S.Cartons) GD.Print($"CARTON {full.Id} {full.Product} {full.Units.Count} x {full.X:0.00} y {full.Y:0.00} z {full.Z:0.00} rack {full.Rack}{(full.Crushed ? " crushed" : "")}{(W.Sealed(full) ? "" : " open")}"); return false;
-            case "tools": foreach (var t in World.Tools) if (a.Length < 2 || a.Contains(t.Id)) { if (!W.HasTool(t.Id)) W.S.Tools.Add(t.Id); } return false;
+            case "tools": foreach (var t in W.Economy.Tools) if (a.Length < 2 || a.Contains(t.Id)) { if (!W.HasTool(t.Id)) W.S.Tools.Add(t.Id); } return false;
             case "basket": (G.Baskets.TryGetValue("cityparts", out var order) ? order : G.Baskets["cityparts"] = [])[a[1]] = I(a[2]); return false; // PRODUCT CARTONS, at the first supplier
+            case "applicants": W.SendApplicants(); return false;
+            case "buytool": if (W.Do(G.S.Me, new Cmd(Op.BuyTool, S: a[1])) is { } why) GD.PrintErr("PILOT " + why); return false;
             case "shopper": W.SendShopper(a[1]); return false; // somebody who wants one thing of this category
             case "stock":
                 for (int i = 1; i < (a.Length > 1 ? I(a[1]) : 1); i++) { _repeat.Enqueue("stock"); _repeat.Enqueue("wait 0.35"); }
                 foreach (var f in W.S.Furniture) for (int level = 0; level < W.Data.F(f.Def).Levels.Count; level++) for (float x = -W.Data.F(f.Def).W / 2; x < W.Data.F(f.Def).W / 2; x += 0.1f) if (W.Check(G.S.Me, new Cmd(Op.StockUnit, f.Id, level, 0, x)) == null) { G.S.Do(Op.StockUnit, f.Id, level, 0, x); return false; }
                 GD.PrintErr("PILOT no room on the shelves"); return false;
-            case "shot": _shot = a[1]; _frames = a.Length > 2 ? I(a[2]) : 24; _gpu = _cpu = 0; _measured = 0; return true;
+            case "shot": if (_reader is { Quick: true }) return false; // only the texts are read
+                if (_reader != null) { _reader.Shape(); return true; }
+                _shot = a[1]; _frames = a.Length > 2 ? I(a[2]) : 24; _gpu = _cpu = 0; _measured = 0; return true;
             case "aim": GD.Print($"PILOT aim {G.Interact.At} walking {G.Walking} eye {G.P.Camera.GlobalPosition} dir {G.P.Forward} prompts: {string.Join(" | ", G.Interact.Prompts.Select(p => p.Action + " " + p.Text + (p.No == null ? "" : " NO " + p.No)))}"); return false;
             case "list": foreach (var c in Visible<Control>(GetTree().Root)) if (c is Button { Text.Length: > 0 } b) GD.Print($"BUTTON '{b.Text}' {b.GetGlobalRect()}"); return false;
             default: throw new ArgumentException("unknown command");
@@ -349,7 +396,7 @@ public partial class Pilot : Node
             string[] kv = p.Split('=', 2);
             switch (kv[0]) { case "a": A = I(kv[1]); break; case "b": B = I(kv[1]); break; case "c": C = I(kv[1]); break; case "x": X = F(kv[1]); break; case "z": Z = F(kv[1]); break; case "s": S = kv[1].Replace('_', ' '); break; case "n": N = long.Parse(kv[1]); break; }
         }
-        string? no = G.S.Do(Enum.Parse<Op>(a[1]), A, B, C, X, Z, S, N);
+        var no = G.S.Do(Enum.Parse<Op>(a[1]), A, B, C, X, Z, S, N);
         if (no != null) GD.Print($"PILOT {string.Join(' ', a)} -> {no}");
     }
 
@@ -360,7 +407,7 @@ public partial class Pilot : Node
         {
             var f = W.S.Furniture.SelectMany(x => x.Lanes).FirstOrDefault(l => l.Product == a[1] && l.Units.Count > 0);
             var k = W.S.Cartons.Find(x => x.Product == a[1] && x.Units.Count > 0);
-            string? no = f != null ? G.S.Do(Op.TakeUnit, f.Id) : k != null ? G.S.Do(Op.TakeUnit, k.Id) : "not in stock";
+            var no = f != null ? G.S.Do(Op.TakeUnit, f.Id) : k != null ? G.S.Do(Op.TakeUnit, k.Id) : Msg.Plain("not in stock");
             if (no != null) GD.Print($"PILOT give {a[1]} -> {no}");
         }
     }
@@ -379,8 +426,25 @@ public partial class Pilot : Node
         foreach (var c in n.GetChildren()) { if (c is Control { Visible: false } or CanvasLayer { Visible: false }) continue; if (c is T t) yield return t; foreach (var k in Visible<T>(c)) yield return k; }
     }
 
+    /// <summary>Nobody works at the counters, so that the player can.</summary>
+    private void NoCashier() { foreach (var s in W.S.Staff.Where(s => s.Role == "cashier").ToArray()) W.Do(1, new Cmd(Op.Dismiss, s.Id)); }
+
+    // ---- other languages
+
+    private static Lang? _english;
+    /// <summary>An English text of a play script in the language of the game: the first part of a text up to a value is enough.</summary>
+    private static IEnumerable<string> Local(string english)
+    {
+        yield return english;
+        if (App.I.Settings.Language == "en") yield break;
+        if (_english == null) { _english = Languages.Load("en"); App.I.Data.AddTexts(_english); }
+        static string Start(string t) => t.Split('{')[0].Trim();
+        foreach (string id in _english.Ids) if (_english.Pattern(id).Contains(english) && Start(Lang.Current.Pattern(id)) is { Length: > 2 } t) yield return t;
+    }
+
     private void UiPress(string text)
     {
+        if (Local(text).FirstOrDefault(t => Visible<Button>(GetTree().Root).Any(b => !b.Disabled && (b.Text.Contains(t) || b.TooltipText.Contains(t) || Visible<Label>(b).Any(l => l.Text.Contains(t))))) is { } here) text = here;
         var b = Visible<Button>(GetTree().Root).LastOrDefault(b => !b.Disabled && b.Text.Contains(text)) ?? Visible<Button>(GetTree().Root).LastOrDefault(b => !b.Disabled && b.TooltipText.Contains(text)) ?? Visible<Button>(GetTree().Root).LastOrDefault(b => !b.Disabled && Visible<Label>(b).Any(l => l.Text.Contains(text)));
         if (b == null) { GD.PrintErr($"PILOT no button '{text}'"); return; }
         if (b.ToggleMode) b.ButtonPressed = !b.ButtonPressed;
@@ -389,6 +453,7 @@ public partial class Pilot : Node
 
     private void RowPress(string text)
     {
+        if (Local(text).FirstOrDefault(t => Visible<ClickRow>(GetTree().Root).Any(r => Visible<Label>(r).Any(l => l.Text.Contains(t)))) is { } here) text = here;
         var r = Visible<ClickRow>(GetTree().Root).FirstOrDefault(r => Visible<Label>(r).Any(l => l.Text.Contains(text)));
         if (r == null) GD.PrintErr($"PILOT no row '{text}'"); else r.Press();
     }

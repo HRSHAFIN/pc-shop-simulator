@@ -7,13 +7,13 @@ public class PcTests
     World w = World.Create(DataTests.Data, new NewGame { Seed = 3, Mode = "sandbox" });
     int Bench => w.S.Furniture.First(f => f.Def == "Workbench").Id;
 
-    void Ok(Op op, int a = 0, int b = 0, int c = 0, string s = "", float x = 0) { string? no = w.Do(1, new Cmd(op, a, b, c, x, S: s)); Assert.True(no == null, $"{op} {s}: {no}"); }
-    string No(Op op, int a = 0, int b = 0, int c = 0, string s = "", float x = 0) { string? no = w.Do(1, new Cmd(op, a, b, c, x, S: s)); Assert.NotNull(no); return no!; }
+    void Ok(Op op, int a = 0, int b = 0, int c = 0, string s = "", float x = 0) { var no = w.Do(1, new Cmd(op, a, b, c, x, S: s)); Assert.True(no == null, $"{op} {s}: {no}"); }
+    string No(Op op, int a = 0, int b = 0, int c = 0, string s = "", float x = 0) { var no = w.Do(1, new Cmd(op, a, b, c, x, S: s)); Assert.NotNull(no); return no.Value.ToString(); }
 
     /// <summary>Puts a brand-new item on the bench.</summary>
     int Part(string product, Defect d = Defect.None)
     {
-        var u = new Unit { Id = ++w.S.NextId, Product = product, At = Place.Tray, AtId = Bench, Defect = d, Cost = 100 };
+        var u = new Unit { Id = ++w.S.NextId, Product = product, At = Place.Tray, AtId = Bench, Defect = d, Cost = new(100) };
         w.S.Units.Add(u);
         w = World.Load(DataTests.Data, w.Save());
         return u.Id;
@@ -21,7 +21,7 @@ public class PcTests
 
     Pc NewBuild()
     {
-        var job = new PcJob { Id = ++w.S.NextId, Kind = "build", Status = "open", Customer = "Ada Test", Day = 1, DueDay = 5, Budget = 500_000, Labour = 9_500, NeedRam = 16, NeedSsd = 500, NeedScore = 1000 };
+        var job = new PcJob { Id = ++w.S.NextId, Kind = "build", Status = "open", Customer = "Ada Test", Day = 1, DueDay = 5, Budget = new(600_000), Labour = new(4_000), NeedRam = 16, NeedSsd = 500, NeedScore = 1000 };
         w.S.Jobs.Add(job);
         Ok(Op.StartJob, job.Id, Bench);
         return w.PcById(job.Pc)!;
@@ -69,13 +69,13 @@ public class PcTests
         for (int i = 0; i < 100; i++) w.Step();
         Ok(Op.StressTest, id);
         for (int i = 0; i < 100; i++) w.Step();
-        Assert.True(pc.Tested && pc.Score > 1000, pc.Screen);
+        Assert.True(pc.Tested && pc.Score > 1000, pc.Screen.ToString());
         Assert.Equal("Switch it off.", No(Op.FinishJob, id));
         Ok(Op.Power, id);
         Ok(Op.FinishJob, id);
         Assert.Equal("done", w.JobById(pc.Job)!.Status);
         Assert.False(pc.Linked);
-        Assert.True(w.JobById(pc.Job)!.Parts > 0);
+        Assert.True(w.JobById(pc.Job)!.Parts > Taka.Zero);
         Assert.Empty(w.Audit());
     }
 
@@ -122,7 +122,7 @@ public class PcTests
         var weak = Try(coolers[0].Id, 1); var strong = Try(coolers[^1].Id, 1); var dry = Try(coolers[^1].Id, 0);
         Assert.True(weak.CpuTemp > strong.CpuTemp + 8, $"weak {weak.CpuTemp}, strong {strong.CpuTemp}");
         Assert.True(dry.CpuTemp > strong.CpuTemp + 15, $"no paste {dry.CpuTemp}, paste {strong.CpuTemp}");
-        Assert.True(strong.Stable, strong.Text);
+        Assert.True(strong.Stable, strong.Text.ToString());
     }
 }
 
@@ -132,8 +132,8 @@ public class LaptopTests
 {
     readonly World w = World.Create(DataTests.Data, new NewGame { Seed = 4, Mode = "sandbox" });
     int Bench => w.S.Furniture.First(f => f.Def == "Workbench").Id;
-    string? Try(Op op, int a = 0, int b = 0, string s = "", float x = 0) => w.Do(1, new Cmd(op, a, b, 0, x, S: s));
-    void Ok(Op op, int a = 0, int b = 0, string s = "", float x = 0) { string? no = Try(op, a, b, s, x); Assert.True(no == null, $"{op} {s}: {no}"); }
+    Msg? Try(Op op, int a = 0, int b = 0, string s = "", float x = 0) => w.Do(1, new Cmd(op, a, b, 0, x, S: s));
+    void Ok(Op op, int a = 0, int b = 0, string s = "", float x = 0) { var no = Try(op, a, b, s, x); Assert.True(no == null, $"{op} {s}: {no}"); }
     static ProductDef Mobile(string kind) => DataTests.Data.Products.First(p => p.Category == "mobile" && p.Spec.Kind == kind);
     void Wait(int ticks) { for (int i = 0; i < ticks; i++) w.Step(); }
 
@@ -152,7 +152,7 @@ public class LaptopTests
             Assert.False(w.Simulate(pc).Stable, fault);
             // Heat is the one thing a careless owner can overlook; it comes back as a bad review.
             Assert.Equal(fault is "dust" or "paste", w.Unfinished(job, pc).Count == 0);
-            Assert.True(job.Title != "" && job.Story != "" && World.FaultText(job.Fault) != "", fault);
+            Assert.False(job.Title.Empty || job.Story.Empty || World.FaultText(job.Fault).Empty, fault);
             string slot = job.FaultSlot;
             void Open() { if (pc.PanelOn) Ok(Op.Panel, pc.Id); if (pc.Cables.Contains("batt")) Ok(Op.Cable, pc.Id, s: "batt"); }
             void Swap(string s, string product) { if (pc.Part(s)!.Screwed) Ok(Op.Screw, pc.Id, s: s); Ok(Op.Uninstall, pc.Id, s: s); Ok(Op.Install, pc.Id, Part(product), s); if (PcRules.NeedsScrews(s)) Ok(Op.Screw, pc.Id, s: s); }
@@ -186,8 +186,8 @@ public class LaptopTests
             Ok(Op.Power, pc.Id);
             Ok(Op.FinishJob, pc.Id);
             Assert.Equal("done", job.Status);
-            Assert.True(job.Parts > 0 == fault.StartsWith("dead"), fault);
-            foreach (int u in w.TrayOf(Bench).ToArray()) { string? no = w.Do(1, new Cmd(Op.TrayTake, Bench, u, 1)); Assert.True(no == null, no); }
+            Assert.True(job.Parts > Taka.Zero == fault.StartsWith("dead"), fault);
+            foreach (int u in w.TrayOf(Bench).ToArray()) { var no = w.Do(1, new Cmd(Op.TrayTake, Bench, u, 1)); Assert.True(no == null, $"{no}"); }
             Assert.Empty(w.Audit());
             w.S.Pcs.Clear(); w.S.Units.RemoveAll(u => u.At == Place.Pc); // room on the shelf for the next one
         }
@@ -229,7 +229,7 @@ public abstract class Repairs(int seed)
     public void Every_fault_has_a_symptom_and_can_be_repaired()
     {
         var g = World.Create(DataTests.Data, new NewGame { Seed = (ulong)seed + 100 });
-        g.S.Cash = 9_000_000; g.S.Level = 5; g.S.Xp = World.LevelXp[5];
+        g.S.Cash = new Taka(10_800_000); g.S.Level = 5; g.S.Xp = g.LevelXp[5];
         var bot = new World.Bot(g) { Web = false, Hires = false, Expands = false };
         int done = 0;
         while (g.S.Day <= 6)

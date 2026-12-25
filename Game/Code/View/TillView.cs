@@ -43,10 +43,11 @@ public partial class TillView : Node3D
     private static readonly Vector3 Slipped = new(-0.15f, 1.14f, 0.36f);
 
     /// <summary>Banknotes go from the customer into the drawer, or back as change.</summary>
-    public void Notes(bool taken)
+    public void Notes(bool taken, Taka amount)
     {
+        if (Banknote.Of(amount) is not { } n) return;
         Vector3 hand = new(0.16f, 1.17f, 0.30f), drawer = new(0.50f, 0.94f, -0.40f);
-        var n = Models.Spawn(this, "Props/Note", taken ? hand : drawer);
+        AddChild(n);
         void Go(float p) { float e = p * p * (3 - 2 * p); n.Position = (taken ? hand : drawer).Lerp(taken ? drawer : hand, e) + new Vector3(0, 0.05f * MathF.Sin(MathF.PI * e), 0); n.Rotation = new Vector3(0, 1.3f - 0.9f * (taken ? e : 1 - e), 0); }
         Go(0);
         var t = CreateTween();
@@ -138,8 +139,8 @@ public partial class TillView : Node3D
         var back = new ColorRect { Color = new Color(done ? "0f6b4f" : pay ? "f2f4f3" : "0d1718") };
         void Text(string s, float y, int size, Color c) { var l = Ui.Label(s, size, c, true); l.HorizontalAlignment = HorizontalAlignment.Center; l.Position = new Vector2(6, y); l.Size = new Vector2(228, size * 1.3f); l.ClipText = true; back.AddChild(l); }
         var ink = new Color("14201f");
-        if (pay) { Text(Money.Full(t.Due), 30, 44, ink); Text("Tap or insert", 104, 26, new Color("3f5a56")); }
-        else if (done) { Text("Approved", 54, 42, Colors.White); }
+        if (pay) { Text(Money.Text(t.Due), 30, 44, ink); Text(T("till.tap-or-insert"), 104, 26, new Color("3f5a56")); }
+        else if (done) { Text(T("till.approved"), 54, 42, Colors.White); }
         else Text(w.S.ShopName, 62, 32, Ui.Teal);
         _reader.Show(back);
     }
@@ -191,19 +192,21 @@ public partial class TillView : Node3D
         var back = new ColorRect { Color = new Color("0f1416") };
         var bar = new ColorRect { Color = Ui.TealDark }; back.AddChild(bar);
         bar.SetAnchorsPreset(Control.LayoutPreset.TopWide); bar.OffsetBottom = 58;
-        void Text(string s, float x, float y, int size, Color c, bool bold = false, bool right = false)
+        void Text(string s, float x, float y, int size, Color c, bool bold = false, bool right = false, float wide = 0)
         {
+            if (wide == 0) wide = right ? 300 : 440;
+            size = Ui.Shrink(s, size, wide, bold);
             var l = Ui.Label(s, size, c, bold); if (right) l.HorizontalAlignment = HorizontalAlignment.Right;
-            l.Position = new Vector2(x, y); l.Size = new Vector2(right ? 300 : 440, size * 1.3f); l.ClipText = true; back.AddChild(l);
+            l.Position = new Vector2(x, y); l.Size = new Vector2(wide, size * 1.3f); l.ClipText = true; back.AddChild(l);
         }
         Text(w.S.ShopName, 24, 11, 28, Colors.White, true);
-        if (t.Customer == 0) { Text("Next customer, please", 24, 190, 36, Ui.Soft, true); _screen.Show(back); return; }
+        if (t.Customer == 0) { Text(T("till.next-customer-please"), 24, 190, 36, Ui.Soft, true, false, 642); _screen.Show(back); return; }
         int from = Math.Max(0, t.Scanned.Count - 6), y = 76;
         foreach (int id in t.Scanned.Skip(from))
-            if (w.HasUnit(id) && w.CustomerById(t.Customer) is { } c) { Text(w.Data.P(w.U(id).Product).Name, 24, y, 25, Ui.Text); Text(Money.Full(w.UnitPriceFor(c, id)), 366, y, 25, Ui.Text, false, true); y += 39; }
+            if (w.HasUnit(id) && w.CustomerById(t.Customer) is { } c) { Text(w.Data.P(w.U(id).Product).Name, 24, y, 25, Ui.Text, false, false, 420); Text(Money.Text(w.UnitPriceFor(c, id)), 456, y, 25, Ui.Text, false, true, 210); y += 39; }
         var line = new ColorRect { Color = Ui.Line, Position = new Vector2(24, 330), Size = new Vector2(642, 2) }; back.AddChild(line);
-        Text(t.Step switch { TillStep.Change => "Cash " + Money.Full(t.Tendered), TillStep.Done => t.Card ? "Approved" : "Thank you", TillStep.Pay => !t.Card ? "Cash" : w.CustomerById(t.Customer) is { } k && Sim.World.ByPhone(k) ? "Phone" : "Card", _ => "Total" }, 24, 350, 36, Ui.Soft, true);
-        Text(Money.Full(t.Due), 326, 340, 50, Ui.Teal, true, true);
+        Text(t.Step switch { TillStep.Change => T("till.cash", t.Tendered), TillStep.Done => t.Card ? T("till.approved") : T("till.thank-you-2"), TillStep.Pay => !t.Card ? T("common.cash") : w.CustomerById(t.Customer) is { } k && Sim.World.ByPhone(k) ? T("till.phone") : T("till.card"), _ => T("common.total") }, 24, 350, 36, Ui.Soft, true, false, 330);
+        Text(Money.Text(t.Due), 366, 340, 50, Ui.Teal, true, true);
         _screen.Show(back);
     }
 }

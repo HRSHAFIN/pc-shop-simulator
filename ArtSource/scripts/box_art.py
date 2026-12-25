@@ -162,7 +162,7 @@ def nyvane(a, p, img, acc):
 def brackwell(a, p, img, acc):
     a.im.paste((241, 242, 239), (0, 0, a.W, a.H)); f = facts(p); m = a.u * .06; a.d.rounded_rectangle([m, a.H * .20, a.W - m, a.H * .72], a.u * .09, fill=acc); ink = BLACK; c2 = mix(acc, (255, 255, 255), .22)
     for i in range(5): a.d.rounded_rectangle([m + (i + 1) * a.u * .045, a.H * .20 + (i + 1) * a.u * .045, a.W - m - (i + 1) * a.u * .045, a.H * .72 - (i + 1) * a.u * .045], a.u * .07, outline=c2, width=max(2, int(a.u * .006)))
-    a.photo(img, .5, .46, .84, .46, .55); a.txt(.06, .135, "brackwell", .115, .8, ink, "Brackwell"); w = p["Model"].rsplit(" ", 2); a.txt(.06, .86, w[0], .13, .46, ink); a.txt(.94, .865, f[0], .19, .5, mix(acc, BLACK, .15), "Bold", "rs"); a.txt(.06, .945, " \u00b7 ".join(f[1:]), .066, .88, (96, 100, 104), "Medium")
+    a.photo(img, .5, .46, .84, .46, .55); a.txt(.06, .135, "brackwell", .115, .8, ink, "Brackwell"); w = p["Model"].rsplit(" ", 2); s = a.txt(.94, .865, f[0], .19, .5, mix(acc, BLACK, .15), "Bold", "rs"); a.txt(.06, .86, w[0], .13, .84 - font(s).getlength(f[0]) / a.W, ink); a.txt(.06, .945, " \u00b7 ".join(f[1:]), .066, .88, (96, 100, 104), "Medium")
 
 
 def kraft(a):
@@ -264,7 +264,8 @@ def top(p, w, d, acc, img=None):
         a.txt(.06, .24, "PELLORY", .11, .5, (52, 36, 24), "Pellory", "ls", .10); a.txt(.06, .72, p["Model"], .15, .5, (52, 36, 24)); a.txt(.06, .81, p["Tagline"], .055, .48, (52, 36, 24), "Medium"); return a.im
     if p["Brand"] == "Pellory": ink = (52, 36, 24); a.d.rectangle([0, a.H * .44, a.W, a.H * .56], fill=(170, 134, 92))
     else: a.d.rectangle([0, a.H * .90, a.W, a.H], fill=acc if paper != acc else mix(acc, (0, 0, 0), .25))
-    a.d.text((a.H * .22, a.H * .46), NAMES.get(p["Brand"], p["Brand"].upper()), font=fit(NAMES.get(p["Brand"], p["Brand"].upper()), a.H * .34, a.W * .42, p["Brand"]), fill=ink, anchor="lm"); a.d.text((a.W - a.H * .22, a.H * .46), p["Model"], font=fit(p["Model"], a.H * .36, a.W * .42), fill=ink, anchor="rm"); return a.im
+    room = a.W - a.H * .44 - min(a.W * .06, a.H * .3); name = NAMES.get(p["Brand"], p["Brand"].upper()); f = fit(name, a.H * .34, room * .5, p["Brand"])  # both names share the line
+    a.d.text((a.H * .22, a.H * .46), name, font=f, fill=ink, anchor="lm"); a.d.text((a.W - a.H * .22, a.H * .46), p["Model"], font=fit(p["Model"], a.H * .36, room - f.getlength(name)), fill=ink, anchor="rm"); return a.im
 
 
 if __name__ == "__main__":

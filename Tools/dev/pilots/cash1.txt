@@ -1,0 +1,6 @@
+# Paying with notes: in the customer's hand, on their way into the drawer, and the change.
+start seed=5 days=1 ticks=60 ; wait 0.5
+until paycash ; mode till ; wait 1.6
+hide hud ; cam 3.75 1.45 -3.45 3.02 1.03 -3.42 24 ; wait 0.6 ; shot c1 ; show hud ; cam off
+key Space ; wait 0.05 ; shot c2 ; wait 0.05 ; shot c3 ; wait 0.9 ; ui Count it ; wait 0.3 ; shot c4
+key Space ; wait 0.05 ; shot c5 ; wait 0.05 ; shot c6

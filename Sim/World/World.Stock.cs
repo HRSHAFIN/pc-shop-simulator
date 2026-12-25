@@ -36,7 +36,7 @@ public sealed partial class World
         StockVersion++;
     }
 
-    private Unit NewUnit(string product, long cost, string supplier)
+    private Unit NewUnit(string product, Taka cost, string supplier)
     {
         var u = new Unit { Id = NewId(), Product = product, Cost = cost, Supplier = supplier, At = Place.Lost };
         S.Units.Add(u);
@@ -63,20 +63,20 @@ public sealed partial class World
 
     /// <summary>The cheapest furniture that has room for this product, when nothing in the shop has any. Otherwise null.</summary>
     public FurnitureDef? MissingShelf(ProductDef p) => S.Furniture.Exists(f => LevelsFor(Data.F(f.Def), p).Length > 0) ? null : ShelfFor(p);
-    private FurnitureDef? ShelfFor(ProductDef p) => Data.Furniture.Where(d => LevelsFor(d, p).Length > 0).MinBy(d => d.PriceCents);
+    private FurnitureDef? ShelfFor(ProductDef p) => Data.Furniture.Where(d => LevelsFor(d, p).Length > 0).MinBy(d => d.Price);
 
     /// <summary>Tells where a box goes that is too big for the shelf somebody aims at.</summary>
-    private string Elsewhere(FurnitureDef d, ProductDef p) => LevelsFor(d, p).Length > 0 ? " The lowest one has room." : ShelfFor(p) is { } other ? $" It fits on a {other.Name.ToLowerInvariant()}." : "";
+    private Msg Elsewhere(FurnitureDef d, ProductDef p) => LevelsFor(d, p).Length > 0 ? T("stock.the-lowest-one-has-room") : ShelfFor(p) is { } other ? T("stock.it-fits-on-a", other.InText) : default;
 
     /// <summary>Where a box would go when aiming at x on a shelf: an existing lane, or a gap for a new one.</summary>
-    public (Lane? Lane, float X, string? Refusal) FindSpot(Furniture f, int level, float x, ProductDef p)
+    public (Lane? Lane, float X, Msg? Refusal) FindSpot(Furniture f, int level, float x, ProductDef p)
     {
         var def = Data.F(f.Def);
-        if (!def.HoldsStock || level < 0 || level >= def.Levels.Count) return (null, 0, "Goods cannot go there.");
+        if (!def.HoldsStock || level < 0 || level >= def.Levels.Count) return (null, 0, T("stock.goods-cannot-go-there"));
         var (deep, high) = LaneFit(def.Levels[level], p);
-        if (deep * high == 0) return (null, 0, $"{p.Model} is too {(high == 0 ? "tall" : "deep")} for this shelf.{Elsewhere(def, p)}");
+        if (deep * high == 0) return (null, 0, high == 0 ? T("stock.too-tall", p.Model, Elsewhere(def, p)) : T("stock.too-deep", p.Model, Elsewhere(def, p)));
         float w = LaneWidth(p);
-        if (w > def.UsableWidth) return (null, 0, $"{p.Model} is too wide for this shelf.{Elsewhere(def, p)}");
+        if (w > def.UsableWidth) return (null, 0, T("stock.is-too-wide-for-this", p.Model, Elsewhere(def, p)));
         Lane? near = null;
         float best = 0.12f;
         foreach (var l in f.Lanes)
@@ -85,14 +85,14 @@ public sealed partial class World
             float lw = LaneWidth(Data.P(l.Product));
             float away = x < l.X ? l.X - x : x > l.X + lw ? x - l.X - lw : 0;
             if (l.Product == p.Id && away < best && l.Units.Count < Capacity(f, l)) { near = l; best = away; }
-            else if (l.Product != p.Id && away == 0 && l.Units.Count == 0) return (null, 0, "This spot is labelled for something else. Clear the label first.");
+            else if (l.Product != p.Id && away == 0 && l.Units.Count == 0) return (null, 0, T("stock.this-spot-is-labelled-for"));
         }
         if (near != null) return (near, near.X, null);
         // Slide the new lane into the nearest gap.
         float want = Math.Clamp(x - w / 2, 0, def.UsableWidth - w), found = -1, dist = 0.45f;
         foreach (float c in Gaps(f, level, w, def.UsableWidth, want))
             if (Math.Abs(c - want) < dist) { found = c; dist = Math.Abs(c - want); }
-        return found < 0 ? (null, 0, "No room here.") : (null, found, null);
+        return found < 0 ? (null, 0, T("stock.no-room-here")) : (null, found, null);
     }
 
     private IEnumerable<float> Gaps(Furniture f, int level, float w, float total, float want)
@@ -114,7 +114,7 @@ public sealed partial class World
         f.Lanes.Add(lane);
         _lanes.Add(lane.Id, (lane, f));
         _labels++;
-        if (!S.Prices.ContainsKey(p.Id)) S.Prices[p.Id] = Det.ShopPrice(_market[p.Id].Price);
+        if (!S.Prices.ContainsKey(p.Id)) S.Prices[p.Id] = _market[p.Id].Price.Shop();
         return lane;
     }
 
@@ -179,6 +179,8 @@ public sealed partial class World
 
     /// <summary>Items the shop owns and could still sell, wherever they are inside.</summary>
     public int Owned(string product) { int n = 0; foreach (var u in S.Units) if (u.Product == product && u.At is Place.Lane or Place.Carton or Place.Hand or Place.Tray && u.Product == product && u.Reserved == 0) n++; return n; }
+    /// <summary>How many of them are new, opened, refurbished or used.</summary>
+    public int Owned(string product, Condition c) { int n = 0; foreach (var u in S.Units) if (u.Product == product && u.Condition == c && u.At is Place.Lane or Place.Carton or Place.Hand or Place.Tray && u.Product == product && u.Condition == c && u.Reserved == 0) n++; return n; }
     public int OnShelf(string product) { int n = 0; foreach (var f in S.Furniture) foreach (var l in f.Lanes) if (l.Product == product) foreach (int id in l.Units) if (U(id).Reserved == 0) n++; return n; }
     public int Ordered(string product) { int n = 0; foreach (var o in S.Orders) if (!o.Arrived) foreach (var l in o.Lines) if (l.Product == product) n += l.Qty; return n; }
 
@@ -233,7 +235,7 @@ public sealed partial class World
     }
 
     /// <summary>Why a carton cannot be put down here, or null.</summary>
-    public string? DropProblem(ProductDef p, float x, float z, int rot)
+    public Msg? DropProblem(ProductDef p, float x, float z, int rot)
     {
         var (hx, hz) = (rot & 1) == 0 ? (p.Pack.W / 2, p.Pack.D / 2) : (p.Pack.D / 2, p.Pack.W / 2);
         foreach (var f in S.Furniture)
@@ -241,21 +243,21 @@ public sealed partial class World
             var d = Data.F(f.Def);
             if (d.Walkable) continue;
             var (x0, z0, x1, z1) = Nav.Footprint(f, d);
-            if (x + hx > x0 + 0.01f && x - hx < x1 - 0.01f && z + hz > z0 + 0.01f && z - hz < z1 - 0.01f) return $"The {d.Name.ToLowerInvariant()} is in the way.";
+            if (x + hx > x0 + 0.01f && x - hx < x1 - 0.01f && z + hz > z0 + 0.01f && z - hz < z1 - 0.01f) return T("common.the-is-in-the-way", d.InText);
         }
         bool room = z - hz > 0.28f && z + hz < 3.3f && x - hx > -13f && x + hx < 5.4f; // the pavement
         foreach (var r in Data.Building.RoomsAt(S.Stage)) room |= x - hx > r.X0 + 0.01f && x + hx < r.X1 - 0.01f && z - hz > r.Z0 + 0.01f && z + hz < r.Z1 - 0.01f;
-        if (!room) return "Too close to the wall.";
-        return StackTop(p, x, z, rot) + p.Pack.H > 1.95f ? "That stack is high enough." : null;
+        if (!room) return T("stock.too-close-to-the-wall");
+        return StackTop(p, x, z, rot) + p.Pack.H > 1.95f ? T("stock.that-stack-is-high-enough") : null;
     }
 
-    private string? PickCarton(int actor, in Cmd c, bool apply)
+    private Msg? PickCarton(int actor, in Cmd c, bool apply)
     {
-        if (!_cartons.TryGetValue(c.A, out var k)) return "That carton is gone.";
-        if (k.Holder != 0) return k.Holder == actor ? "You already have it." : "Someone else is carrying it.";
+        if (!_cartons.TryGetValue(c.A, out var k)) return T("stock.that-carton-is-gone");
+        if (k.Holder != 0) return k.Holder == actor ? T("stock.you-already-have-it") : T("stock.someone-else-is-carrying-it");
         var h = HandOf(actor);
-        if (h.Carton != 0) return "Your hands are full.";
-        if (h.Units.Count > 0) return "Put down what you are holding first.";
+        if (h.Carton != 0) return T("stock.your-hands-are-full");
+        if (h.Units.Count > 0) return T("stock.put-down-what-you-are");
         if (!apply) return null;
         k.Holder = actor;
         k.Rack = 0;
@@ -268,14 +270,14 @@ public sealed partial class World
         return null;
     }
 
-    private string? DropCarton(int actor, in Cmd c, bool apply)
+    private Msg? DropCarton(int actor, in Cmd c, bool apply)
     {
         var h = HandOf(actor);
-        if (h.Carton == 0) return "You are not carrying a carton.";
+        if (h.Carton == 0) return T("stock.you-are-not-carrying-a");
         var k = _cartons[h.Carton];
         var p = Data.P(k.Product);
         // Staff may squeeze a carton in anywhere inside; players see where it goes and get a clear answer.
-        if (actor > MaxPlayers ? !Nav.Inside(c.X, c.Z) : DropProblem(p, c.X, c.Z, c.A) is not null) return DropProblem(p, c.X, c.Z, c.A) ?? "Not there.";
+        if (actor > MaxPlayers ? !Nav.Inside(c.X, c.Z) : DropProblem(p, c.X, c.Z, c.A) is not null) return DropProblem(p, c.X, c.Z, c.A) ?? T("stock.not-there");
         if (!apply) return null;
         Stand(k, c.X, c.Z, c.A);
         h.Carton = 0;
@@ -288,16 +290,16 @@ public sealed partial class World
     public const float RackSlotWidth = 0.46f;
     public bool SlotFree(int rack, int slot) { foreach (var k in S.Cartons) if (k.Rack == rack && k.Slot == slot) return false; return true; }
 
-    private string? RackCarton(int actor, in Cmd c, bool apply)
+    private Msg? RackCarton(int actor, in Cmd c, bool apply)
     {
         var h = HandOf(actor);
-        if (h.Carton == 0) return "You are not carrying a carton.";
-        if (FurnitureById(c.A) is not { } f || Data.F(f.Def).Kind != "rack") return "Cartons go on a stock rack.";
-        if (c.B < 0 || c.B >= Data.F(f.Def).Levels.Count * SlotsPerLevel) return "Not there.";
-        if (!SlotFree(c.A, c.B)) return "That space is taken.";
+        if (h.Carton == 0) return T("stock.you-are-not-carrying-a");
+        if (FurnitureById(c.A) is not { } f || Data.F(f.Def).Kind != "rack") return T("stock.cartons-go-on-a-stock");
+        if (c.B < 0 || c.B >= Data.F(f.Def).Levels.Count * SlotsPerLevel) return T("stock.not-there");
+        if (!SlotFree(c.A, c.B)) return T("stock.that-space-is-taken");
         var size = Data.P(_cartons[h.Carton].Product).Pack;
-        if (size.H > Data.F(f.Def).Levels[c.B / SlotsPerLevel].Clear) return "This carton is too tall for the rack.";
-        if (size.D > RackSlotWidth || size.W > 0.72f) return "This carton is too big for the rack.";
+        if (size.H > Data.F(f.Def).Levels[c.B / SlotsPerLevel].Clear) return T("stock.this-carton-is-too-tall");
+        if (size.D > RackSlotWidth || size.W > 0.72f) return T("stock.this-carton-is-too-big");
         if (!apply) return null;
         var k = _cartons[h.Carton];
         k.Holder = 0; k.Rack = c.A; k.Slot = c.B;
@@ -308,13 +310,13 @@ public sealed partial class World
     }
 
     /// <summary>Puts one box from the carried carton on a shelf. A furniture, B level, X position.</summary>
-    private string? StockUnit(int actor, in Cmd c, bool apply)
+    private Msg? StockUnit(int actor, in Cmd c, bool apply)
     {
         var h = HandOf(actor);
-        if (h.Carton == 0) return "Pick up a carton first.";
+        if (h.Carton == 0) return T("stock.pick-up-a-carton-first");
         var k = _cartons[h.Carton];
-        if (k.Units.Count == 0) return "The carton is empty.";
-        if (FurnitureById(c.A) is not { } f) return "Goods cannot go there.";
+        if (k.Units.Count == 0) return T("stock.the-carton-is-empty");
+        if (FurnitureById(c.A) is not { } f) return T("stock.goods-cannot-go-there");
         var p = Data.P(k.Product);
         var (lane, x, no) = FindSpot(f, c.B, c.X, p);
         if (no != null || !apply) return no;
@@ -325,12 +327,12 @@ public sealed partial class World
         return null;
     }
 
-    private string? BinCarton(int actor, in Cmd c, bool apply)
+    private Msg? BinCarton(int actor, in Cmd c, bool apply)
     {
         var h = HandOf(actor);
         int id = c.A != 0 ? c.A : h.Carton;
-        if (!_cartons.TryGetValue(id, out var k)) return "Nothing to throw away.";
-        if (k.Units.Count > 0) return "There is still stock in this carton.";
+        if (!_cartons.TryGetValue(id, out var k)) return T("stock.nothing-to-throw-away");
+        if (k.Units.Count > 0) return T("stock.there-is-still-stock-in");
         if (!apply) return null;
         RemoveCarton(k);
         Say("bin", id, actor);
@@ -348,19 +350,19 @@ public sealed partial class World
 
     // ---- single items in the hand
 
-    private string? TakeUnit(int actor, in Cmd c, bool apply)
+    private Msg? TakeUnit(int actor, in Cmd c, bool apply)
     {
         var h = HandOf(actor);
-        if (h.Carton != 0) return "Put the carton down first.";
+        if (h.Carton != 0) return T("common.put-the-carton-down-first");
         List<int> from;
         if (_lanes.TryGetValue(c.A, out var l)) from = l.Lane.Units;
-        else if (_cartons.TryGetValue(c.A, out var k)) { if (k.Holder != 0) return "Someone is carrying that carton."; from = k.Units; }
-        else return "Nothing to take here.";
-        if (from.Count == 0) return "Empty.";
+        else if (_cartons.TryGetValue(c.A, out var k)) { if (k.Holder != 0) return T("stock.someone-is-carrying-that-carton"); from = k.Units; }
+        else return T("stock.nothing-to-take-here");
+        if (from.Count == 0) return T("stock.empty");
         int pick = c.B != 0 ? from.IndexOf(c.B) : from.Count - 1;
-        if (pick < 0) return "That item is gone.";
+        if (pick < 0) return T("stock.that-item-is-gone");
         var u = U(from[pick]);
-        if (!CanCarry(actor, h, Data.P(u.Product))) return "You cannot carry more.";
+        if (!CanCarry(actor, h, Data.P(u.Product))) return T("common.you-cannot-carry-more");
         if (!apply) return null;
         Move(u, Place.Hand, actor);
         Say("take", u.Id, actor);
@@ -368,12 +370,12 @@ public sealed partial class World
     }
 
     /// <summary>Puts the last picked item (or item C) on a shelf. A furniture, B level, X position.</summary>
-    private string? PutUnit(int actor, in Cmd c, bool apply)
+    private Msg? PutUnit(int actor, in Cmd c, bool apply)
     {
         var h = HandOf(actor);
-        if (h.Units.Count == 0) return "Your hands are empty.";
+        if (h.Units.Count == 0) return T("common.your-hands-are-empty");
         int id = c.C != 0 && h.Units.Contains(c.C) ? c.C : h.Units[^1];
-        if (FurnitureById(c.A) is not { } f) return "Goods cannot go there.";
+        if (FurnitureById(c.A) is not { } f) return T("stock.goods-cannot-go-there");
         var u = U(id);
         var p = Data.P(u.Product);
         var (lane, x, no) = FindSpot(f, c.B, c.X, p);
@@ -384,24 +386,24 @@ public sealed partial class World
         return null;
     }
 
-    private string? PutInCarton(int actor, in Cmd c, bool apply)
+    private Msg? PutInCarton(int actor, in Cmd c, bool apply)
     {
         var h = HandOf(actor);
-        if (h.Units.Count == 0) return "Your hands are empty.";
-        if (!_cartons.TryGetValue(c.A, out var k)) return "That carton is gone.";
+        if (h.Units.Count == 0) return T("common.your-hands-are-empty");
+        if (!_cartons.TryGetValue(c.A, out var k)) return T("stock.that-carton-is-gone");
         int id = 0;
         foreach (int u in h.Units) if (U(u).Product == k.Product) id = u;
-        if (id == 0) return "This carton is for " + Data.P(k.Product).Name + ".";
-        if (k.Units.Count >= Data.P(k.Product).PackSize) return "The carton is full.";
+        if (id == 0) return T("stock.this-carton-is-for", Data.P(k.Product).Name);
+        if (k.Units.Count >= Data.P(k.Product).PackSize) return T("stock.the-carton-is-full");
         if (!apply) return null;
         Move(U(id), Place.Carton, k.Id);
         return null;
     }
 
-    private string? ClearLane(in Cmd c, bool apply)
+    private Msg? ClearLane(in Cmd c, bool apply)
     {
-        if (!_lanes.TryGetValue(c.A, out var l)) return "No label here.";
-        if (l.Lane.Units.Count > 0) return "Take the goods off first.";
+        if (!_lanes.TryGetValue(c.A, out var l)) return T("stock.no-label-here");
+        if (l.Lane.Units.Count > 0) return T("stock.take-the-goods-off-first");
         if (!apply) return null;
         l.Unit.Lanes.Remove(l.Lane);
         _lanes.Remove(c.A);
@@ -413,35 +415,37 @@ public sealed partial class World
     // ---- prices
 
     /// <summary>What a shopper pays now, after any sale.</summary>
-    public long PriceOf(string product)
-    {
-        long p = S.Prices.TryGetValue(product, out long v) ? v : Det.ShopPrice(_market[product].Price);
-        int off = S.Sale.GetValueOrDefault(product);
-        return off == 0 ? p : Math.Max(1, (long)Math.Round(p * (100 - off) / 100.0));
-    }
+    public Taka PriceOf(string product) => Less(S.Prices.TryGetValue(product, out var v) ? v : _market[product].Price.Shop(), S.Sale.GetValueOrDefault(product));
+
+    /// <summary>A price reduced by some percent.</summary>
+    public static Taka Less(Taka t, int percent) => percent == 0 ? t : Taka.Max(new(1), Fine(t * ((100 - percent) / 100.0)));
 
     /// <summary>Whether a carton holds used parts. Suppliers never mix them with new ones.</summary>
-    public bool HasUsed(Carton k) => k.Units.Count > 0 && U(k.Units[0]).Used;
+    public Condition StateOf(Carton k) => k.Units.Count > 0 ? U(k.Units[0]).Condition : Condition.New;
 
-    /// <summary>Used goods cost less than new ones, in percent.</summary>
-    public const int UsedOff = 20;
+    /// <summary>By how many percent goods in this condition are cheaper than new ones.</summary>
+    public int OffFor(Condition c) => Economy.Conditions.TryGetValue(c, out var r) ? r.Off : 0;
 
-    /// <summary>What this very item costs: the price of the product, less for a used one.</summary>
-    public long PriceFor(Unit u) { long p = PriceOf(u.Product); return u.Used ? Math.Max(1, (long)Math.Round(p * (100 - UsedOff) / 100.0)) : p; }
+    /// <summary>What this very item costs: the price of the product, less if it is not new.</summary>
+    public Taka PriceFor(Unit u) => Less(PriceOf(u.Product), OffFor(u.Condition));
 
-    private string? SetPrice(in Cmd c, bool apply)
+    /// <summary>How many days of warranty the buyer of this item gets.</summary>
+    public int WarrantyOf(Unit u) => WarrantyOf(Data.P(u.Product), u.Condition);
+    public int WarrantyOf(ProductDef p, Condition c) => Economy.Conditions.TryGetValue(c, out var r) ? Math.Min(p.WarrantyDays, r.Warranty) : p.WarrantyDays;
+
+    private Msg? SetPrice(in Cmd c, bool apply)
     {
-        if (!Data.HasProduct(c.S)) return "Unknown product.";
-        if (c.N < 1) return "A price must be above zero.";
-        if (c.N > 2_000_000) return "That price is too high.";
-        if (apply) { S.Prices[c.S] = c.N; Count("priced"); StockVersion++; Say("price", 0, 0, 0, 0, c.S, c.N); }
+        if (!Data.HasProduct(c.S)) return T("common.unknown-product");
+        if (c.N < 1) return T("stock.a-price-must-be-above");
+        if (c.N > 3_000_000) return T("stock.that-price-is-too-high");
+        if (apply) { S.Prices[c.S] = new(c.N); Count("priced"); StockVersion++; Say("price", 0, 0, 0, 0, c.S, new(c.N)); }
         return null;
     }
 
-    private string? SetSale(in Cmd c, bool apply)
+    private Msg? SetSale(in Cmd c, bool apply)
     {
-        if (!Data.HasProduct(c.S)) return "Unknown product.";
-        if (c.A is < 0 or > 70) return "Choose a discount from 0 to 70 percent.";
+        if (!Data.HasProduct(c.S)) return T("common.unknown-product");
+        if (c.A is < 0 or > 70) return T("stock.choose-a-discount-from-0");
         if (!apply) return null;
         if (c.A == 0) S.Sale.Remove(c.S); else S.Sale[c.S] = c.A;
         StockVersion++;

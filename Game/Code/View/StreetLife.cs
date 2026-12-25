@@ -251,7 +251,7 @@ public partial class StreetLife : Node3D
 
     public void Happened(SimEvent e)
     {
-        if (e.Kind == "courier") _courier.Sent(e.Text);
+        if (e.Kind == "courier") _courier.Sent(e.Text.Raw);
         if (e.Kind != "delivery" || !_van.Visible || !_van.Stay || _van.ToStop > 9) return;
         // The simulation has already put the cartons down; the picture catches up.
         var list = _g.W.S.Cartons.Where(k => k.Rack == 0 && k.Holder == 0 && k.Z > 0).OrderByDescending(k => k.Id).Take(e.B).OrderBy(k => k.Y).ThenBy(k => k.Id).ToList();

@@ -4,7 +4,6 @@ namespace PCShop.Sim;
 public sealed partial class World
 {
     public const int BuildLevel = 2;
-    public const long LabourRepair = 5500, LabourBuild = 9500;
     private readonly Dictionary<int, List<int>> _trays = [];
 
     /// <summary>Loose parts lying on a bench.</summary>
@@ -59,7 +58,7 @@ public sealed partial class World
             s.ReturnDay = 0;
             var c = Make(Archetypes[0]);
             c.Name = s.Customer; c.Look = s.Look; c.Female = s.Female; c.Type = CustomerType.Visitor; c.Visit = "return"; c.UnitId = s.Unit; c.Offer = s.Price;
-            c.Wants.Add(new Want { Category = Data.P(s.Product).Category, Brand = s.Product, Fits = s.Why });
+            c.Wants.Add(new Want { Category = Data.P(s.Product).Category, Brand = s.Product, Why = s.Why });
             Spawn(c);
             return true;
         }
@@ -91,14 +90,14 @@ public sealed partial class World
     }
 
     /// <summary>A complete, working, somewhat used PC belonging to a customer.</summary>
-    private Pc UsedPc(int job, string owner)
+    private Pc UsedPc(int job)
     {
         int lvl = Math.Max(2, S.Level);
         for (int tries = 0; ; tries++)
         {
             var parts = PickUsed(tries < 40 ? lvl : 2);
             if (parts == null) continue;
-            var pc = new Pc { Id = NewId(), Job = job, Name = owner + "'s PC", PanelOn = true, Os = "ok", Paste = 1, Dust = _rJobs.Between(0.05, 0.35) };
+            var pc = new Pc { Id = NewId(), Job = job, Name = T("jobs.customers-pc"), PanelOn = true, Os = "ok", Paste = 1, Dust = _rJobs.Between(0.05, 0.35) };
             S.Pcs.Add(pc);
             Equip(pc, parts);
             if (Simulate(pc).Stable) return pc;
@@ -111,8 +110,8 @@ public sealed partial class World
     {
         foreach (var (slot, p) in parts)
         {
-            var u = NewUnit(p.Id, 0, "customer");
-            u.Used = true;
+            var u = NewUnit(p.Id, Taka.Zero, "customer");
+            u.Condition = Condition.Used;
             u.At = Place.Pc; u.AtId = pc.Id;
             pc.Parts.Add(new PcPart { Slot = slot, Unit = u.Id, Screwed = PcRules.NeedsScrews(slot) });
         }
@@ -145,11 +144,11 @@ public sealed partial class World
     private void OfferRepair()
     {
         if (S.Level >= LaptopLevel && _rJobs.Chance(0.34)) { OfferLaptop(); return; }
-        var job = new PcJob { Id = NewId(), Kind = "repair", Day = S.Day, DueDay = S.Day + _rJobs.Range(1, 4), Labour = LabourRepair };
-        var pc = UsedPc(job.Id, "Customer");
+        var job = new PcJob { Id = NewId(), Kind = "repair", Day = S.Day, DueDay = S.Day + _rJobs.Range(1, 4), Labour = Economy.Labour.Repair };
+        var pc = UsedPc(job.Id);
         job.Pc = pc.Id;
         if (S.Level >= 2 && _rJobs.Chance(0.25) && MakeUpgrade(job, pc)) { Offer(job, "repair"); return; }
-        job.Kind = "repair"; job.Labour = LabourRepair; job.NeedRam = job.NeedSsd = job.NeedScore = 0;
+        job.Kind = "repair"; job.Labour = Economy.Labour.Repair; job.NeedRam = job.NeedSsd = job.NeedScore = 0;
         Break(job, pc);
         Offer(job, "repair");
     }
@@ -157,13 +156,13 @@ public sealed partial class World
     /// <summary>For tests and trials: an accepted repair of a PC with a certain fault, waiting on the job shelf.</summary>
     public Pc BringPc(string fault)
     {
-        var job = new PcJob { Id = NewId(), Kind = "repair", Day = S.Day, DueDay = S.Day + 2, Labour = LabourRepair, Customer = "Mina Weber", Female = true, Status = "open" };
-        var pc = UsedPc(job.Id, "Customer");
+        var job = new PcJob { Id = NewId(), Kind = "repair", Day = S.Day, DueDay = S.Day + 2, Labour = Economy.Labour.Repair, Customer = "Mina Weber", Female = true, Status = "open" };
+        var pc = UsedPc(job.Id);
         job.Pc = pc.Id;
         Break(job, pc, fault);
         S.Jobs.Add(job);
         (pc.Shelf, pc.Slot) = FreeJobSlot()!.Value;
-        pc.Name = "Mina's PC";
+        pc.Name = NameFor(job, pc);
         Say("job", job.Id);
         return pc;
     }
@@ -171,22 +170,22 @@ public sealed partial class World
     private bool MakeUpgrade(PcJob job, Pc pc)
     {
         job.Kind = "upgrade";
-        job.Labour = 3900;
+        job.Labour = Economy.Labour.Upgrade;
         switch (_rJobs.Range(0, 3))
         {
             case 0:
                 int now = RamOf(pc), want = now < 16 ? 16 : now < 32 ? 32 : 64;
                 if (!Data.Products.Any(p => p.Category == "ram" && p.Spec.Mem == PartOf(pc, "motherboard")!.Spec.Mem && p.Spec.SizeGb >= want && Around(p, S.Level))) return false;
                 job.NeedRam = want;
-                job.Title = $"Upgrade to {want} GB of memory";
-                job.Story = $"It gets slow when I have many things open. Could you put in {want} GB of memory?";
+                job.Title = T("jobs.upgrade-to-gb-of-memory", want);
+                job.Story = T("jobs.it-gets-slow-when-i", want);
                 break;
             case 1:
                 int size = StorageOf(pc) < 1000 ? 1000 : 2000 + StorageOf(pc) / 1000 * 1000;
                 if (size > 4000 || (size > 1000 && S.Level < 3)) return false;
                 job.NeedSsd = size;
-                job.Title = $"Upgrade to {SizeText(size)} of storage";
-                job.Story = $"My drive is always full. I'd like at least {SizeText(size)} in total.";
+                job.Title = T("jobs.upgrade-to-of-storage", SizeText(size));
+                job.Story = T("jobs.my-drive-is-always-full", SizeText(size));
                 break;
             default:
                 int score = Simulate(pc).Score;
@@ -195,11 +194,11 @@ public sealed partial class World
                 if (better == null || score == 0) return false;
                 double old = PartOf(pc, "gpu")?.Spec.Perf ?? 14;
                 job.NeedScore = (int)(score * Det.Pow(better.Spec.Perf / old, 0.62) * 0.95 / 100) * 100;
-                job.Title = "Faster graphics";
-                job.Story = $"New games stutter. I'd like it to reach {job.NeedScore:N0} points in the benchmark.";
+                job.Title = T("jobs.faster-graphics");
+                job.Story = T("jobs.new-games-stutter-id-like", job.NeedScore);
                 break;
         }
-        job.Budget = 45_000 + 15_000 * S.Level;
+        job.Budget = Economy.Budgets.Upgrade.At(S.Level);
         job.Fault = "none";
         return true;
     }
@@ -238,20 +237,26 @@ public sealed partial class World
             job.Fault = f;
             job.FaultSlot = slot;
             if (slot != "" && pc.Part(slot) is { } broken) job.OldPart = U(broken.Unit).Product;
-            job.Title = !r.Lights ? "PC is dead" : !r.Picture ? (r.Code == "A0" ? "Switches itself off" : "No picture") : !r.Boots ? "Does not start up" : pc.Os == "virus" ? "Slow and full of pop-ups" : "Hot and noisy";
-            job.Story = !r.Lights ? "Yesterday it worked. Now I press the button and nothing happens at all."
-                : r.Code == "A0" ? "It starts for a few seconds and then just goes off again."
-                : !r.Picture ? "The fans are spinning, but my screen stays black."
-                : !r.Boots ? "It turns on, but it never gets to my desktop."
-                : pc.Os == "virus" ? "My nephew installed something. Now there are windows everywhere and it crawls."
-                : "It has become really loud and hot, and games slow down after a few minutes.";
-            job.Labour = f switch { "virus" or "corrupt" => 4900, "dust" or "paste" => 5900, _ when f.StartsWith("dead") => 6500, _ => 4500 };
-            job.Budget = 30_000 + 10_000 * S.Level;
+            job.Title = !r.Lights ? T("jobs.pc-is-dead") : !r.Picture ? (r.Code == "A0" ? T("jobs.switches-itself-off") : T("jobs.no-picture")) : !r.Boots ? T("jobs.does-not-start-up") : pc.Os == "virus" ? T("jobs.slow-and-full-of-pop") : T("jobs.hot-and-noisy");
+            job.Story = !r.Lights ? T("jobs.yesterday-it-worked-now-i")
+                : r.Code == "A0" ? T("jobs.it-starts-for-a-few")
+                : !r.Picture ? T("jobs.the-fans-are-spinning-but")
+                : !r.Boots ? T("common.it-turns-on-but-it")
+                : pc.Os == "virus" ? T("jobs.my-nephew-installed-something-now")
+                : T("jobs.it-has-become-really-loud");
+            job.Labour = LabourFor(f);
+            job.Budget = Economy.Budgets.Repair.At(S.Level);
             return;
         }
         pc.Os = "corrupt";
-        job.Fault = "corrupt"; job.Title = "Does not start up"; job.Story = "It turns on, but it never gets to my desktop."; job.Labour = 4900; job.Budget = 30_000;
+        job.Fault = "corrupt"; job.Title = T("jobs.does-not-start-up"); job.Story = T("common.it-turns-on-but-it"); job.Labour = LabourFor("corrupt"); job.Budget = Economy.Budgets.Repair.At(S.Level);
     }
+
+    /// <summary>What the work on a fault costs the customer, parts not included.</summary>
+    private Taka LabourFor(string fault) => fault switch { "virus" or "corrupt" => Economy.Labour.Software, "dust" or "paste" => Economy.Labour.Cleaning, _ when fault.StartsWith("dead") => Economy.Labour.Replace, _ => Economy.Labour.Plug };
+
+    /// <summary>What a machine on the bench is called: "Mina's PC".</summary>
+    private Msg NameFor(PcJob job, Pc pc) => Laptop(pc) ? T("jobs.s-laptop", FirstName(job.Customer)) : T("jobs.s-pc", FirstName(job.Customer));
 
     private void Mend(Pc pc)
     {
@@ -260,17 +265,17 @@ public sealed partial class World
         foreach (string c in CablesNeeded(pc)) if (!pc.Cables.Contains(c)) pc.Cables.Add(c);
     }
 
-    public static string FaultText(string fault) => fault switch
+    public static Msg FaultText(string fault) => fault switch
     {
-        "deadpsu" => "The power supply had failed.", "deadram" => "The memory was defective.", "looseram" => "The memory was not pushed in properly.", "deadgpu" => "The graphics card had failed.", "loosegpu" => "The graphics card had come loose.",
-        "dust" => "It was choked with dust and the thermal paste had dried out.", "paste" => "The thermal paste had dried out.", "deaddrive" => "The drive had failed.", "corrupt" => "The operating system was damaged.", "virus" => "It was infected with malware.",
-        "cable-eps" => "The processor power plug was loose.", "cable-gpu" => "The graphics card had no power.", "cable-drive" => "The drive cable had come off.", "deadcooler" => "The cooler's fan had failed.", "fanplug" => "The fan was not plugged in.",
-        "deadbattery" => "The battery was worn out.", "deaddisplay" => "The screen was cracked.", "deadkeyboard" => "The keyboard was ruined by tea.", "cable-screen" => "The screen cable had come off the board.", _ => "",
+        "deadpsu" => T("jobs.the-power-supply-had-failed"), "deadram" => T("jobs.the-memory-was-defective"), "looseram" => T("jobs.the-memory-was-not-pushed"), "deadgpu" => T("jobs.the-graphics-card-had-failed"), "loosegpu" => T("jobs.the-graphics-card-had-come"),
+        "dust" => T("jobs.it-was-choked-with-dust"), "paste" => T("jobs.the-thermal-paste-had-dried"), "deaddrive" => T("jobs.the-drive-had-failed"), "corrupt" => T("jobs.the-operating-system-was-damaged"), "virus" => T("jobs.it-was-infected-with-malware"),
+        "cable-eps" => T("jobs.the-processor-power-plug-was"), "cable-gpu" => T("jobs.the-graphics-card-had-no"), "cable-drive" => T("jobs.the-drive-cable-had-come"), "deadcooler" => T("jobs.the-coolers-fan-had-failed"), "fanplug" => T("jobs.the-fan-was-not-plugged"),
+        "deadbattery" => T("jobs.the-battery-was-worn-out"), "deaddisplay" => T("jobs.the-screen-was-cracked"), "deadkeyboard" => T("jobs.the-keyboard-was-ruined-by"), "cable-screen" => T("jobs.the-screen-cable-had-come"), _ => default,
     };
 
     private void OfferBuild()
     {
-        var job = new PcJob { Id = NewId(), Kind = "build", Day = S.Day, DueDay = S.Day + _rJobs.Range(3, 6), Labour = LabourBuild };
+        var job = new PcJob { Id = NewId(), Kind = "build", Day = S.Day, DueDay = S.Day + _rJobs.Range(3, 6), Labour = Economy.Labour.Build };
         // Work backwards from parts that are really available, so every order can be fulfilled.
         var gpus = Data.Products.Where(p => p.Category == "gpu" && Around(p, S.Level)).OrderBy(p => p.Spec.Perf).ToList();
         var gpu = gpus[_rJobs.Range(0, gpus.Count)];
@@ -281,22 +286,22 @@ public sealed partial class World
         job.NeedScore = (int)(Det.Pow(g, 0.62) * Det.Pow(c, 0.38) * 50 * r * 0.94 / 100) * 100;
         job.NeedRam = ram; job.NeedSsd = ssd;
         if (S.Level >= 2 && _rJobs.Chance(0.25)) job.NeedColor = _rJobs.Chance(0.6) ? "white" : "black";
-        long Cheapest(string cat, Func<ProductDef, bool> ok) => Data.Products.Where(p => p.Category == cat && ok(p) && Around(p, S.Level)).Select(p => _market[p.Id].Price).DefaultIfEmpty(9_000).Min();
+        Taka Cheapest(string cat, Func<ProductDef, bool> ok) => Data.Products.Where(p => p.Category == cat && ok(p) && Around(p, S.Level)).Select(p => _market[p.Id].Price).DefaultIfEmpty(new Taka(11_000)).Min();
         int watts = (int)((45 + gpu.Spec.Watts + cpu.Spec.Watts) * 1.2);
-        long parts = _market[gpu.Id].Price + _market[cpu.Id].Price + Cheapest("motherboard", p => p.Spec.Socket == cpu.Spec.Socket) + Cheapest("ram", p => p.Spec.Mem == "DDR5" && p.Spec.SizeGb >= ram) + Cheapest("ssd", p => p.Spec.SizeGb >= ssd)
+        var parts = _market[gpu.Id].Price + _market[cpu.Id].Price + Cheapest("motherboard", p => p.Spec.Socket == cpu.Spec.Socket) + Cheapest("ram", p => p.Spec.Mem == "DDR5" && p.Spec.SizeGb >= ram) + Cheapest("ssd", p => p.Spec.SizeGb >= ssd)
             + Cheapest("psu", p => p.Spec.Watts >= watts) + Cheapest("case", p => p.Spec.GpuMaxMm >= gpu.Spec.LengthMm) + Cheapest("cooler", p => p.Spec.CoolWatts >= cpu.Spec.Watts * 1.1);
-        job.Budget = (long)((parts * _rJobs.Between(1.12, 1.35) + job.Labour) / 5000) * 5000;
-        string use = gpu.Spec.Perf switch { < 60 => "everyday things and a little gaming", < 90 => "gaming in the evening", < 130 => "new games at high settings", _ => "gaming without compromises" };
-        job.Title = $"Custom PC, {job.NeedScore:N0} points";
-        job.Story = $"I'd like a PC for {use}. At least {job.NeedScore:N0} points, {ram} GB of memory and {SizeText(ssd)} of storage{(job.NeedColor != "" ? $", in a {job.NeedColor} case" : "")}. I can spend {Det.Money(job.Budget)}.";
+        job.Budget = (parts * _rJobs.Between(1.12, 1.35) + job.Labour).Down(1_000);
+        Msg use = gpu.Spec.Perf switch { < 60 => T("jobs.everyday-things-and-a-little"), < 90 => T("jobs.gaming-in-the-evening"), < 130 => T("jobs.new-games-at-high-settings"), _ => T("jobs.gaming-without-compromises") };
+        job.Title = T("jobs.custom-pc-points", job.NeedScore);
+        job.Story = T("jobs.id-like-a-pc-for", use, job.NeedScore, ram, SizeText(ssd), job.NeedColor != "" ? T("jobs.in-a-case", T($"colour.{job.NeedColor}")) : "", job.Budget);
         job.Fault = "none";
         Offer(job, "build");
     }
 
-    private Customer? Visitor(int id, string visit, out string? bad)
+    private Customer? Visitor(int id, string visit, out Msg? bad)
     {
         var c = CustomerById(id);
-        bad = c == null || c.Visit != visit ? "They have left." : c.Doing != Doing.AtService ? "They are still waiting in line." : null;
+        bad = c == null || c.Visit != visit ? T("common.they-have-left") : c.Doing != Doing.AtService ? T("jobs.they-are-still-waiting-in") : null;
         return c;
     }
 
@@ -307,35 +312,35 @@ public sealed partial class World
         GoHome(c, "");
     }
 
-    private string? AcceptJob(in Cmd c, bool apply)
+    private Msg? AcceptJob(in Cmd c, bool apply)
     {
         var k = CustomerById(c.A);
-        if (k == null || k.Visit is not ("repair" or "build")) return "They have left.";
-        if (k.Doing != Doing.AtService) return "They are still waiting in line.";
+        if (k == null || k.Visit is not ("repair" or "build")) return T("common.they-have-left");
+        if (k.Doing != Doing.AtService) return T("jobs.they-are-still-waiting-in");
         var job = JobById(k.JobId)!;
         var slot = FreeJobSlot();
-        if (job.Pc != 0 && slot == null) return "There is no free place on a job shelf.";
+        if (job.Pc != 0 && slot == null) return T("jobs.there-is-no-free-place");
         if (!apply) return null;
         job.Status = "open";
         job.Day = S.Day;
-        if (PcById(job.Pc) is { } pc) { pc.Shelf = slot!.Value.Shelf; pc.Slot = slot.Value.Slot; pc.Name = job.Customer.Split(' ')[0] + (Laptop(pc) ? "'s laptop" : "'s PC"); }
-        else { job.Deposit = job.Budget / 5 / 1000 * 1000; EarnTaxed(job.Deposit, "services", "Deposit: " + job.Customer); }
+        if (PcById(job.Pc) is { } pc) { pc.Shelf = slot!.Value.Shelf; pc.Slot = slot.Value.Slot; pc.Name = NameFor(job, pc); }
+        else { job.Deposit = DepositFor(job); EarnTaxed(job.Deposit, "services", T("jobs.deposit", job.Customer)); }
         k.JobId = 0;
         k.Bought = true;
-        Speak(k, "Thank you! Call me when it's ready.");
+        Speak(k, T("jobs.thank-you-call-me-when"));
         Say("job", job.Id);
         Count("accepted");
         Served(k, 0.95);
         return null;
     }
 
-    private string? DeclineJob(in Cmd c, bool apply)
+    private Msg? DeclineJob(in Cmd c, bool apply)
     {
         var k = CustomerById(c.A);
-        if (k == null || k.Visit is not ("repair" or "build")) return "They have left.";
+        if (k == null || k.Visit is not ("repair" or "build")) return T("common.they-have-left");
         if (!apply) return null;
         DropOffer(k);
-        Speak(k, "Oh well. I'll ask somewhere else.");
+        Speak(k, T("jobs.oh-well-ill-ask-somewhere"));
         LeaveTill(k);
         GoHome(k, "");
         return null;
@@ -357,46 +362,69 @@ public sealed partial class World
         StockVersion++;
     }
 
+    /// <summary>What a customer pays ahead when a new PC is ordered.</summary>
+    public static Taka DepositFor(PcJob job) => (job.Budget / 5).Down(500);
+
     /// <summary>A customer wants to return something. A customer, B: 1 refund, 2 replace, 3 refuse.</summary>
-    private string? ReturnChoice(in Cmd c, bool apply)
+    private Msg? ReturnChoice(in Cmd c, bool apply)
     {
-        var k = Visitor(c.A, "return", out string? bad);
+        var k = Visitor(c.A, "return", out Msg? bad);
         if (k == null || bad != null) return bad;
         string product = k.Wants[0].Brand;
         var p = Data.P(product);
-        bool faulty = !k.Wants[0].Fits.StartsWith("I changed") && !k.Wants[0].Fits.StartsWith("It isn't");
+        var (faulty, covered, pays, sold) = ReturnCase(k);
         Unit? fresh = null;
         if (c.B == 2)
         {
             foreach (var u in S.Units) if (u.Product == product && !u.Used && u.Reserved == 0 && u.At is Place.Lane or Place.Carton) { fresh = u; break; }
-            if (fresh == null) return $"No other {p.Model} in stock.";
+            if (fresh == null) return T("jobs.no-other-in-stock", p.Model);
         }
-        if (c.B is < 1 or > 3) return "Choose what to do.";
+        if (c.B is < 1 or > 3) return T("common.choose-what-to-do");
         if (!apply) return null;
-        if (c.B == 1) { Pay(k.Offer, "refunds", "Refund: " + p.Name); S.TaxDue -= TaxIn(k.Offer); }
+        if (c.B == 1) { Pay(k.Offer, "refunds", T("jobs.refund", p.Name)); S.TaxDue -= TaxIn(k.Offer); }
         if (c.B == 2) { S.Today.CostOfGoods += fresh!.Cost; Discard(fresh); }
         if (c.B != 3)
         {
-            if (faulty) Earn((long)(_market[product].Price * 0.72), "claims", "Supplier claim: " + p.Name);
-            else { var u = NewUnit(product, (long)(_market[product].Price * 0.72), "return"); PutAwaySomewhere(u); }
+            if (pays > Taka.Zero) Earn(pays, "claims", T("jobs.supplier-claim", p.Name));
+            if (!faulty)
+            {
+                // It has been opened, so it is worth less from now on.
+                var u = NewUnit(product, (sold?.Cost ?? _market[product].Price * 0.9) * 0.9, "return");
+                u.Condition = sold is { Condition: not Condition.New } ? sold.Condition : Condition.Opened;
+                PutAwaySomewhere(u);
+            }
             k.Bought = true;
-            Speak(k, "Thank you, that was easy.");
+            Speak(k, covered || !faulty ? T("jobs.thank-you-that-was-easy") : T("jobs.you-did-not-have-to"));
+            if (faulty && !covered) AddReview(k.Name, 96, T("jobs.helped-after-the-warranty", T($"category.{p.Category}.bare")), false);
             AddXp(4);
             Served(k, 1);
             return null;
         }
-        if (faulty) AddReview(k.Name, 8, $"Sold me a broken {GameData.One(p.Category).Split(' ', 2)[1]} and refused to take it back!", false);
-        Speak(k, faulty ? "This is outrageous!" : "I had to try.");
-        Served(k, 0.1);
+        if (faulty && covered) AddReview(k.Name, 8, T("jobs.sold-me-a-broken-and", T($"category.{p.Category}.bare")), false);
+        Speak(k, !faulty ? T("jobs.i-had-to-try") : covered ? T("jobs.this-is-outrageous") : T("jobs.the-warranty-is-over"));
+        k.Visit = "returned"; // they had their answer
+        Served(k, !faulty ? 0.3 : covered ? 0.1 : 0.45);
         return null;
     }
 
+    /// <summary>What a return is about: whether the item is broken, whether its warranty still runs, and what the supplier then pays the shop. For the dialog at the counter, too.</summary>
+    public (bool Faulty, bool Covered, Taka SupplierPays, Sold? Sale) ReturnCase(Customer k)
+    {
+        var sold = S.SoldLog.Find(s => s.Unit == k.UnitId);
+        bool faulty = Faulty(k.Wants.Count > 0 ? k.Wants[0].Why : ""), covered = sold == null || S.Day <= sold.Until;
+        var from = Array.Find(Suppliers, s => s.Id == sold?.Supplier);
+        return (faulty, covered, faulty && covered && from != null ? (sold!.Cost * from.Pays).To(10) : Taka.Zero, sold);
+    }
+
+    /// <summary>Whether something that is brought back is broken. Otherwise it only did not suit.</summary>
+    public static bool Faulty(string why) => why is "dead" or "crash" or "scratch";
+
     /// <summary>Gives a finished PC or a web order to the customer who came for it.</summary>
-    private string? HandOver(in Cmd c, bool apply)
+    private Msg? HandOver(in Cmd c, bool apply)
     {
         var k = CustomerById(c.A);
-        if (k == null || k.Visit is not ("collect" or "pickup" or "order")) return "They have left.";
-        if (k.Doing != Doing.AtService) return "They are still waiting in line.";
+        if (k == null || k.Visit is not ("collect" or "pickup" or "order")) return T("common.they-have-left");
+        if (k.Doing != Doing.AtService) return T("jobs.they-are-still-waiting-in");
         var company = k.Visit == "order" ? ContractById(k.OrderId) : null;
         if (company != null && OrderProblem(company) is { } missing) return missing;
         if (!apply) return null;
@@ -410,11 +438,11 @@ public sealed partial class World
                 o.Status = "delivered";
                 Count("shipped");
             }
-            Say("sale", k.Till, k.Id, 0, 0, "", o?.Total ?? 0);
+            Say("sale", k.Till, k.Id, 0, 0, "", o?.Total ?? default);
         }
         else if (JobById(k.JobId) is { } job)
         {
-            long price = JobPrice(job);
+            var price = JobPrice(job);
             EarnTaxed(price - job.Deposit, "services", job.Title);
             Say("sale", k.Till, k.Id, 0, 0, "", price - job.Deposit);
             job.Status = "collected";
@@ -428,33 +456,33 @@ public sealed partial class World
             // Problems nobody noticed show up at home.
             double q = r.Stable ? 0.9 + (pc!.Tested ? 0.1 : 0) : 0.2;
             k.Quality = q; k.Fit = r.Stable ? 1 : 0.3; k.PriceFeel = price > job.Budget * 0.97 ? 0.6 : 0.9; k.Wait = Math.Min(k.Wait, 1 - late * 0.3);
-            if (!r.Stable) { Note($"{job.Customer}: \"{r.Text}\" They are not happy with your work.", "bad"); AddReview(job.Customer, 18, "Paid for it, and at home: " + r.Text, false); }
+            if (!r.Stable) { Note(T("jobs.they-are-not-happy-with", job.Customer, r.Text), "bad"); AddReview(job.Customer, 18, T("jobs.paid-for-it-and-at", r.Text), false); }
             if (pc != null) RemovePc(pc);
         }
         k.Bought = true;
-        Speak(k, company != null ? _rJobs.Pick(["Perfect, all there. Thank you!", "Great, my colleagues are waiting for it."]) : k.Visit == "pickup" ? _rJobs.Pick(["Great, thank you!", "That was quick. Thanks!"]) : _rJobs.Pick(["Great, thank you!", "Wonderful, as good as new.", "Thanks! See you."]));
+        Speak(k, company != null ? _rJobs.Pick([T("jobs.perfect-all-there-thank-you"), T("jobs.great-my-colleagues-are-waiting")]) : k.Visit == "pickup" ? _rJobs.Pick([T("common.great-thank-you"), T("jobs.that-was-quick-thanks")]) : _rJobs.Pick([T("common.great-thank-you"), T("jobs.wonderful-as-good-as-new"), T("jobs.thanks-see-you")]));
         Served(k, 1);
         return null;
     }
 
-    public long JobPrice(PcJob job)
+    public Taka JobPrice(PcJob job)
     {
-        long price = job.Labour + job.Parts;
+        var price = job.Labour + job.Parts;
         int late = Math.Max(0, S.Day - job.DueDay);
-        if (late > 0) price = price * Math.Max(50, 100 - 15 * late) / 100;
-        return job.Kind == "build" ? Math.Min(price, job.Budget) : Math.Min(price, job.Budget + job.Labour);
+        if (late > 0) price *= Math.Max(0.50, 1 - 0.15 * late);
+        return job.Kind == "build" ? Taka.Min(price, job.Budget) : Taka.Min(price, job.Budget + job.Labour);
     }
 
     // ---- moving PCs
 
-    private string? StartJob(in Cmd c, bool apply)
+    private Msg? StartJob(in Cmd c, bool apply)
     {
-        if (JobById(c.A) is not { Status: "open", Kind: "build" } job) return "This is not an open build.";
-        if (job.Pc != 0) return "This build has already been started.";
-        if (FurnitureById(c.B) is not { } f || Data.F(f.Def).Kind != "bench") return "You need a workbench.";
-        if (PcOn(c.B) != null) return "There is already a PC on this bench.";
+        if (JobById(c.A) is not { Status: "open", Kind: "build" } job) return T("jobs.this-is-not-an-open");
+        if (job.Pc != 0) return T("jobs.this-build-has-already-been");
+        if (FurnitureById(c.B) is not { } f || Data.F(f.Def).Kind != "bench") return T("jobs.you-need-a-workbench");
+        if (PcOn(c.B) != null) return T("jobs.there-is-already-a-pc");
         if (!apply) return null;
-        var pc = new Pc { Id = NewId(), Job = job.Id, Name = job.Customer.Split(' ')[0] + "'s new PC", Bench = c.B };
+        var pc = new Pc { Id = NewId(), Job = job.Id, Name = T("jobs.s-new-pc", FirstName(job.Customer)), Bench = c.B };
         S.Pcs.Add(pc);
         job.Pc = pc.Id;
         Say("pcmoved", pc.Id);
@@ -462,23 +490,23 @@ public sealed partial class World
     }
 
     /// <summary>Moves a PC from the shelf to a bench. A PC, B bench.</summary>
-    private string? BenchPc(int actor, in Cmd c, bool apply)
+    private Msg? BenchPc(int actor, in Cmd c, bool apply)
     {
-        if (PcById(c.A) is not { } pc) return "That PC is gone.";
-        if (FurnitureById(c.B) is not { } f || Data.F(f.Def).Kind != "bench") return "You need a workbench.";
-        if (PcOn(c.B) != null) return "There is already a PC on this bench.";
-        if (JobById(pc.Job) is { Status: "done" }) return "This job is finished and waits for its owner.";
+        if (PcById(c.A) is not { } pc) return T("jobs.that-pc-is-gone");
+        if (FurnitureById(c.B) is not { } f || Data.F(f.Def).Kind != "bench") return T("jobs.you-need-a-workbench");
+        if (PcOn(c.B) != null) return T("jobs.there-is-already-a-pc");
+        if (JobById(pc.Job) is { Status: "done" }) return T("jobs.this-job-is-finished-and");
         if (!apply) return null;
         pc.Bench = c.B; pc.Shelf = 0; pc.Slot = 0;
         Say("pcmoved", pc.Id, actor);
         return null;
     }
 
-    private string? ShelvePc(in Cmd c, bool apply)
+    private Msg? ShelvePc(in Cmd c, bool apply)
     {
-        if (PcById(c.A) is not { } pc || pc.Bench == 0) return "That PC is not on a bench.";
-        if (pc.Busy != "") return "Wait until it has finished.";
-        if (FreeJobSlot() is not { } s) return "There is no free place on a job shelf.";
+        if (PcById(c.A) is not { } pc || pc.Bench == 0) return T("jobs.that-pc-is-not-on");
+        if (pc.Busy != "") return T("jobs.wait-until-it-has-finished");
+        if (FreeJobSlot() is not { } s) return T("jobs.there-is-no-free-place");
         if (!apply) return null;
         pc.On = pc.Linked = false;
         pc.Bench = 0; pc.Shelf = s.Shelf; pc.Slot = s.Slot;
@@ -486,12 +514,12 @@ public sealed partial class World
         return null;
     }
 
-    private string? TrayPut(int actor, in Cmd c, bool apply)
+    private Msg? TrayPut(int actor, in Cmd c, bool apply)
     {
         var h = HandOf(actor);
-        if (h.Units.Count == 0) return "Your hands are empty.";
-        if (FurnitureById(c.A) is not { } f || Data.F(f.Def).Kind != "bench") return "You need a workbench.";
-        if (TrayOf(c.A).Count >= 16) return "The bench is full.";
+        if (h.Units.Count == 0) return T("common.your-hands-are-empty");
+        if (FurnitureById(c.A) is not { } f || Data.F(f.Def).Kind != "bench") return T("jobs.you-need-a-workbench");
+        if (TrayOf(c.A).Count >= 16) return T("jobs.the-bench-is-full");
         if (!apply) return null;
         Move(U(h.Units[^1]), Place.Tray, c.A);
         Say("tray", c.A);
@@ -499,70 +527,70 @@ public sealed partial class World
     }
 
     /// <summary>Takes a part from the bench. A bench, B unit, C 1: throw it away (old customer parts).</summary>
-    private string? TrayTake(int actor, in Cmd c, bool apply)
+    private Msg? TrayTake(int actor, in Cmd c, bool apply)
     {
-        if (!TrayOf(c.A).Contains(c.B)) return "That part is gone.";
+        if (!TrayOf(c.A).Contains(c.B)) return T("jobs.that-part-is-gone");
         if (c.C == 1)
         {
             var u = U(c.B);
             // A customer's good part may only go when something else has taken its place.
-            if (u.Supplier == "customer" && u.Defect == Defect.None && PcOn(c.A) is { } pc && !PcRules.SlotsFor(Data.P(u.Product)).Any(pc.Has)) return "This part works and belongs to the customer. Put it back.";
+            if (u.Supplier == "customer" && u.Defect == Defect.None && PcOn(c.A) is { } pc && !PcRules.SlotsFor(Data.P(u.Product)).Any(pc.Has)) return T("jobs.this-part-works-and-belongs");
             if (!apply) return null;
-            long scrap = u.Defect == Defect.Dead ? 200 : (long)(_market[u.Product].Price * 0.22);
-            if (u.Supplier == "customer" || u.Used || u.Defect == Defect.Dead) Earn(scrap, "scrap", "Recycled " + Data.P(u.Product).Model);
+            var scrap = u.Defect == Defect.Dead ? Economy.Scrap : (_market[u.Product].Price * 0.22).To(10);
+            if (u.Supplier == "customer" || u.Used || u.Defect == Defect.Dead) Earn(scrap, "scrap", T("jobs.recycled", Data.P(u.Product).Model));
             Discard(u);
             Say("bin", c.B, actor);
             return null;
         }
         var h = HandOf(actor);
-        if (h.Carton != 0) return "Put the carton down first.";
-        if (!CanCarry(actor, h, Data.P(U(c.B).Product))) return "You cannot carry more.";
-        if (U(c.B).Supplier == "customer") return "That is an old customer part. Recycle it.";
+        if (h.Carton != 0) return T("common.put-the-carton-down-first");
+        if (!CanCarry(actor, h, Data.P(U(c.B).Product))) return T("common.you-cannot-carry-more");
+        if (U(c.B).Supplier == "customer") return T("jobs.that-is-an-old-customer");
         if (apply) Move(U(c.B), Place.Hand, actor);
         return null;
     }
 
     // ---- working on a PC
 
-    private Pc? Work(int id, bool needOpen, out string? bad)
+    private Pc? Work(int id, bool needOpen, out Msg? bad)
     {
         var pc = PcById(id);
-        bad = pc == null ? "That PC is gone." : pc.Bench == 0 ? "Put the PC on a workbench first." : pc.Busy != "" ? "Wait until it has finished." : needOpen && pc.On ? "Switch it off first." : needOpen && pc.PanelOn ? Laptop(pc) ? "Turn it over and take the bottom cover off first." : "Take the side panel off first." : null;
+        bad = pc == null ? T("jobs.that-pc-is-gone") : pc.Bench == 0 ? T("jobs.put-the-pc-on-a") : pc.Busy != "" ? T("jobs.wait-until-it-has-finished") : needOpen && pc.On ? T("jobs.switch-it-off-first") : needOpen && pc.PanelOn ? Laptop(pc) ? T("jobs.turn-it-over-and-take") : T("jobs.take-the-side-panel-off") : null;
         return pc;
     }
 
     /// <summary>The same for one place in it: a laptop's screen and keyboard are reached from above, and nobody works inside while the battery is connected.</summary>
-    private Pc? WorkAt(int id, string slot, out string? bad)
+    private Pc? WorkAt(int id, string slot, out Msg? bad)
     {
         if (PcById(id) is { } it && Laptop(it) && FromAbove(slot))
         {
             var top = Work(id, false, out bad);
-            bad ??= it.On ? "Switch it off first." : !it.PanelOn ? "Put the cover back on and turn it over first." : null;
+            bad ??= it.On ? T("jobs.switch-it-off-first") : !it.PanelOn ? T("jobs.put-the-cover-back-on") : null;
             return top;
         }
         var pc = Work(id, true, out bad);
-        if (bad == null && Laptop(pc!) && slot is "ramA" or "m2a" or "cooler" && pc!.Cables.Contains("batt")) bad = "Unplug the battery first.";
+        if (bad == null && Laptop(pc!) && slot is "ramA" or "m2a" or "cooler" && pc!.Cables.Contains("batt")) bad = T("jobs.unplug-the-battery-first");
         return pc;
     }
 
     /// <summary>Installs a part lying on the bench. A PC, B unit, S slot (empty: first that fits).</summary>
-    private string? Install(in Cmd c, bool apply)
+    private Msg? Install(in Cmd c, bool apply)
     {
         int unit = c.B;
-        var pc = WorkAt(c.A, c.S != "" || !HasUnit(unit) ? c.S : PcRules.SlotsFor(Data.P(U(unit).Product)).FirstOrDefault() ?? "", out string? bad);
+        var pc = WorkAt(c.A, c.S != "" || !HasUnit(unit) ? c.S : PcRules.SlotsFor(Data.P(U(unit).Product)).FirstOrDefault() ?? "", out Msg? bad);
         if (pc == null || bad != null) return bad;
-        if (!TrayOf(pc.Bench).Contains(c.B)) return "Put the part on the bench first.";
+        if (!TrayOf(pc.Bench).Contains(c.B)) return T("jobs.put-the-part-on-the");
         var u = U(c.B);
         var p = Data.P(u.Product);
         string slot = c.S;
         if (slot == "")
         {
-            string? why = null;
-            foreach (string s in PcRules.SlotsFor(p)) { string? no = FitProblem(pc, s, p); if (no == null) { slot = s; break; } why ??= no; if (no != "Something is already installed there.") why = no; }
-            if (slot == "") return why ?? "This is not a PC part.";
+            Msg? why = null;
+            foreach (string s in PcRules.SlotsFor(p)) { var no = FitProblem(pc, s, p); if (no == null) { slot = s; break; } why ??= no; if (!pc.Has(s)) why = no; }
+            if (slot == "") return why ?? T("jobs.this-is-not-a-pc");
         }
         if (FitProblem(pc, slot, p) is { } problem) return problem;
-        if (u.Reserved != 0 && StandIn(u) == null) return "This one is set aside for an order, and there is no other.";
+        if (u.Reserved != 0 && StandIn(u) == null) return T("jobs.this-one-is-set-aside");
         if (!apply) return null;
         if (u.Reserved != 0) { StandIn(u)!.Reserved = u.Reserved; u.Reserved = 0; }
         Move(u, Place.Pc, pc.Id);
@@ -576,21 +604,21 @@ public sealed partial class World
         return null;
     }
 
-    private string? Uninstall(in Cmd c, bool apply)
+    private Msg? Uninstall(in Cmd c, bool apply)
     {
-        var pc = WorkAt(c.A, c.S, out string? bad);
+        var pc = WorkAt(c.A, c.S, out Msg? bad);
         if (pc == null || bad != null) return bad;
         string slot = c.S;
-        if (pc.Part(slot) is not { } part) return "Nothing is installed there.";
-        if (slot == "cpu" && pc.Has("cooler")) return "Take the cooler off first.";
-        if (slot == "motherboard" && pc.Parts.Exists(p => p.Slot is "cpu" or "cooler" or "gpu" || p.Slot.StartsWith("ram") || p.Slot.StartsWith("m2"))) return "Take the parts off the board first.";
-        if (slot == "case" && Laptop(pc)) return "That is the laptop itself.";
-        if (slot == "case" && pc.Parts.Count > 1) return "The case still has parts in it.";
-        if (part.Screwed && !HasTool("driver")) return "Undo the screws first.";
+        if (pc.Part(slot) is not { } part) return T("jobs.nothing-is-installed-there");
+        if (slot == "cpu" && pc.Has("cooler")) return T("common.take-the-cooler-off-first");
+        if (slot == "motherboard" && pc.Parts.Exists(p => p.Slot is "cpu" or "cooler" or "gpu" || p.Slot.StartsWith("ram") || p.Slot.StartsWith("m2"))) return T("jobs.take-the-parts-off-the");
+        if (slot == "case" && Laptop(pc)) return T("jobs.that-is-the-laptop-itself");
+        if (slot == "case" && pc.Parts.Count > 1) return T("jobs.the-case-still-has-parts");
+        if (part.Screwed && !HasTool("driver")) return T("jobs.undo-the-screws-first");
         string? cable = slot switch { "cooler" => "cpufan", "gpu" => "gpu", "battery" => "batt", _ when slot.StartsWith("drive") || slot.StartsWith("fan") => slot, _ => null };
-        if (cable != null && pc.Cables.Contains(cable)) return $"Unplug it first: {PcRules.CableName(cable)}.";
-        if (slot is "motherboard" or "psu" && pc.Cables.Exists(x => x is "atx" or "eps" || (slot == "psu" && x == "gpu"))) return "Unplug the power cables first.";
-        if (TrayOf(pc.Bench).Count >= 16) return "The bench is full.";
+        if (cable != null && pc.Cables.Contains(cable)) return T("jobs.unplug-it-first", PcRules.CableName(cable));
+        if (slot is "motherboard" or "psu" && pc.Cables.Exists(x => x is "atx" or "eps" || (slot == "psu" && x == "gpu"))) return T("jobs.unplug-the-power-cables-first");
+        if (TrayOf(pc.Bench).Count >= 16) return T("jobs.the-bench-is-full");
         if (!apply) return null;
         pc.Parts.Remove(part);
         if (part.Screwed) Say("screw", pc.Id, 0, 0, 0, slot);
@@ -603,24 +631,24 @@ public sealed partial class World
         return null;
     }
 
-    private string? ScrewPart(in Cmd c, bool apply)
+    private Msg? ScrewPart(in Cmd c, bool apply)
     {
-        var pc = Work(c.A, true, out string? bad);
+        var pc = Work(c.A, true, out Msg? bad);
         if (pc == null || bad != null) return bad;
-        if (pc.Part(c.S) is not { } part) return "Nothing is installed there.";
-        if (!PcRules.NeedsScrews(c.S)) return "This part has no screws.";
+        if (pc.Part(c.S) is not { } part) return T("jobs.nothing-is-installed-there");
+        if (!PcRules.NeedsScrews(c.S)) return T("jobs.this-part-has-no-screws");
         if (!apply) return null;
         part.Screwed = !part.Screwed;
         Say("screw", pc.Id, part.Screwed ? 1 : 0, 0, 0, c.S);
         return null;
     }
 
-    private string? CableOp(in Cmd c, bool apply)
+    private Msg? CableOp(in Cmd c, bool apply)
     {
-        var pc = Work(c.A, true, out string? bad);
+        var pc = Work(c.A, true, out Msg? bad);
         if (pc == null || bad != null) return bad;
         bool plugged = pc.Cables.Contains(c.S);
-        if (!plugged && !CablesNeeded(pc).Contains(c.S)) return "There is nothing to connect this to yet.";
+        if (!plugged && !CablesNeeded(pc).Contains(c.S)) return T("jobs.there-is-nothing-to-connect");
         if (!apply) return null;
         if (plugged) pc.Cables.Remove(c.S); else pc.Cables.Add(c.S);
         pc.Tested = false;
@@ -629,48 +657,48 @@ public sealed partial class World
     }
 
     /// <summary>Applies thermal paste. A PC, X amount (1 is right).</summary>
-    private string? PasteOp(in Cmd c, bool apply)
+    private Msg? PasteOp(in Cmd c, bool apply)
     {
-        var pc = Work(c.A, true, out string? bad);
+        var pc = Work(c.A, true, out Msg? bad);
         if (pc == null || bad != null) return bad;
-        if (!pc.Has("cpu") && !Laptop(pc)) return "Install the processor first.";
-        if (pc.Has("cooler")) return "Take the cooler off first.";
-        if (pc.PasteOld) return "Clean off the old paste first.";
+        if (!pc.Has("cpu") && !Laptop(pc)) return T("common.install-the-processor-first");
+        if (pc.Has("cooler")) return T("common.take-the-cooler-off-first");
+        if (pc.PasteOld) return T("jobs.clean-off-the-old-paste");
         if (!apply) return null;
         pc.Paste = Math.Clamp(Math.Round(pc.Paste + c.X, 3), 0, 3);
         Say("paste", pc.Id);
         return null;
     }
 
-    private string? CleanPaste(in Cmd c, bool apply)
+    private Msg? CleanPaste(in Cmd c, bool apply)
     {
-        var pc = Work(c.A, true, out string? bad);
+        var pc = Work(c.A, true, out Msg? bad);
         if (pc == null || bad != null) return bad;
-        if (pc.Has("cooler")) return "Take the cooler off first.";
-        if (pc.Paste <= 0) return "There is no paste to clean.";
+        if (pc.Has("cooler")) return T("common.take-the-cooler-off-first");
+        if (pc.Paste <= 0) return T("jobs.there-is-no-paste-to");
         if (!apply) return null;
         pc.Paste = 0; pc.PasteOld = false;
         Say("clean", pc.Id);
         return null;
     }
 
-    private string? DustOp(in Cmd c, bool apply)
+    private Msg? DustOp(in Cmd c, bool apply)
     {
-        var pc = Work(c.A, true, out string? bad);
+        var pc = Work(c.A, true, out Msg? bad);
         if (pc == null || bad != null) return bad;
-        if (pc.Dust < 0.02) return "It is already clean.";
+        if (pc.Dust < 0.02) return T("jobs.it-is-already-clean");
         if (!apply) return null;
         pc.Dust = Math.Max(0, pc.Dust - 0.25);
         Say("dust", pc.Id);
         return null;
     }
 
-    private string? PanelOp(in Cmd c, bool apply)
+    private Msg? PanelOp(in Cmd c, bool apply)
     {
-        var pc = Work(c.A, false, out string? bad);
+        var pc = Work(c.A, false, out Msg? bad);
         if (pc == null || bad != null) return bad;
-        if (!pc.Has("case")) return "There is no case yet.";
-        if (pc.On && Laptop(pc)) return "Switch it off first.";
+        if (!pc.Has("case")) return T("jobs.there-is-no-case-yet");
+        if (pc.On && Laptop(pc)) return T("jobs.switch-it-off-first");
         if (!apply) return null;
         pc.PanelOn = !pc.PanelOn;
         Say("panel", pc.Id, pc.PanelOn ? 1 : 0);
@@ -678,28 +706,28 @@ public sealed partial class World
     }
 
     /// <summary>Plugs the bench's screen, keyboard and power lead into a PC, or pulls them out again.</summary>
-    private string? LinkOp(in Cmd c, bool apply)
+    private Msg? LinkOp(in Cmd c, bool apply)
     {
-        var pc = Work(c.A, false, out string? bad);
+        var pc = Work(c.A, false, out Msg? bad);
         if (pc == null || bad != null) return bad;
-        if (Laptop(pc)) return "A laptop runs without any leads.";
-        if (pc.On) return "Switch it off first.";
-        if (!pc.Linked && (!pc.Has("psu") || !pc.Has("motherboard"))) return "It needs at least a board and a power supply.";
+        if (Laptop(pc)) return T("jobs.a-laptop-runs-without-any");
+        if (pc.On) return T("jobs.switch-it-off-first");
+        if (!pc.Linked && (!pc.Has("psu") || !pc.Has("motherboard"))) return T("jobs.it-needs-at-least-a");
         if (!apply) return null;
         pc.Linked = !pc.Linked;
         Say(pc.Linked ? "linked" : "unlinked", pc.Id);
         return null;
     }
 
-    private string? PowerOp(in Cmd c, bool apply)
+    private Msg? PowerOp(in Cmd c, bool apply)
     {
-        var pc = Work(c.A, false, out string? bad);
+        var pc = Work(c.A, false, out Msg? bad);
         if (pc == null || bad != null) return bad;
-        if (pc.On) { if (apply) { pc.On = false; pc.Screen = ""; Say("poweroff", pc.Id); } return null; }
+        if (pc.On) { if (apply) { pc.On = false; pc.Screen = default; Say("poweroff", pc.Id); } return null; }
         if (S.PowerOut) return NoPower;
-        if (Laptop(pc)) { if (!pc.PanelOn) return "Put the bottom cover back on first."; }
-        else if (!pc.Has("psu") || !pc.Has("motherboard")) return "It needs at least a board and a power supply.";
-        else if (!pc.Linked) return "Connect the screen, the keyboard and the power lead first.";
+        if (Laptop(pc)) { if (!pc.PanelOn) return T("jobs.put-the-bottom-cover-back"); }
+        else if (!pc.Has("psu") || !pc.Has("motherboard")) return T("jobs.it-needs-at-least-a");
+        else if (!pc.Linked) return T("jobs.connect-the-screen-the-keyboard");
         if (!apply) return null;
         var r = Simulate(pc);
         pc.On = r.Lights && r.Code != "A0";
@@ -708,42 +736,42 @@ public sealed partial class World
         return null;
     }
 
-    private string? NeedPicture(in Cmd c, out Pc? pc)
+    private Msg? NeedPicture(in Cmd c, out Pc? pc)
     {
-        pc = Work(c.A, false, out string? bad);
+        pc = Work(c.A, false, out Msg? bad);
         if (pc == null || bad != null) return bad;
-        if (!pc.On) return "Switch it on first.";
-        return Simulate(pc).Picture ? null : "There is no picture.";
+        if (!pc.On) return T("jobs.switch-it-on-first");
+        return Simulate(pc).Picture ? null : T("jobs.there-is-no-picture");
     }
 
     private void Start(Pc pc, string what, double seconds) { pc.Busy = what; pc.BusyTicks = pc.BusyTotal = (int)(seconds * TicksPerSecond * (HasTool("dock") ? 0.5 : 1)); }
 
-    private string? InstallOs(in Cmd c, bool apply)
+    private Msg? InstallOs(in Cmd c, bool apply)
     {
         if (NeedPicture(c, out var pc) is { } no) return no;
-        if (Simulate(pc!).Text.Contains("No boot device")) return "There is no working drive.";
+        if (!Drive(pc!)) return T("jobs.there-is-no-working-drive");
         if (!apply) return null;
-        Start(pc!, "Installing the operating system", 9);
+        Start(pc!, "install", 9);
         Say("busy", pc!.Id);
         return null;
     }
 
-    private string? CleanOs(in Cmd c, bool apply)
+    private Msg? CleanOs(in Cmd c, bool apply)
     {
         if (NeedPicture(c, out var pc) is { } no) return no;
-        if (!Simulate(pc!).Boots) return "The system does not start.";
+        if (!Simulate(pc!).Boots) return T("jobs.the-system-does-not-start");
         if (!apply) return null;
-        Start(pc!, "Scanning for malware", 6);
+        Start(pc!, "scan", 6);
         Say("busy", pc!.Id);
         return null;
     }
 
-    private string? StressTest(in Cmd c, bool apply)
+    private Msg? StressTest(in Cmd c, bool apply)
     {
         if (NeedPicture(c, out var pc) is { } no) return no;
-        if (!Simulate(pc!).Boots) return "The system does not start.";
+        if (!Simulate(pc!).Boots) return T("jobs.the-system-does-not-start");
         if (!apply) return null;
-        Start(pc!, "Running the benchmark", 7);
+        Start(pc!, "bench", 7);
         Say("busy", pc!.Id);
         return null;
     }
@@ -755,30 +783,30 @@ public sealed partial class World
             if (pc.BusyTicks <= 0 || --pc.BusyTicks > 0) continue;
             string what = pc.Busy;
             pc.Busy = "";
-            if (what.StartsWith("Installing")) { pc.Os = "ok"; pc.Tested = false; }
-            if (what.StartsWith("Scanning") && pc.Os == "virus") pc.Os = "ok";
+            if (what == "install") { pc.Os = "ok"; pc.Tested = false; }
+            if (what == "scan" && pc.Os == "virus") pc.Os = "ok";
             var r = Simulate(pc);
             pc.CpuTemp = r.CpuTemp; pc.GpuTemp = r.GpuTemp; pc.Code = r.Code;
             pc.Screen = r.Text;
-            if (what.StartsWith("Running"))
+            if (what == "bench")
             {
                 pc.Tested = true;
                 pc.Score = r.Stable ? r.Score : 0;
-                pc.Screen = r.Stable ? $"Passed: {r.Score:N0} points. Processor {r.CpuTemp} °C{(r.GpuTemp > 0 ? $", graphics {r.GpuTemp} °C" : "")}." : r.Text;
-                if (!r.Stable && !r.Text.StartsWith("It runs, but gets")) pc.On = false;
+                pc.Screen = r.Stable ? T("jobs.passed-points-processor-c", r.Score, r.CpuTemp, r.GpuTemp > 0 ? T("jobs.graphics-c", r.GpuTemp) : "") : r.Text;
+                if (!r.Stable && !r.Hot) pc.On = false;
             }
             Say("ready", pc.Id, r.Stable ? 1 : 0, 0, 0, pc.Screen);
         }
     }
 
-    private string? FinishJob(in Cmd c, bool apply)
+    private Msg? FinishJob(in Cmd c, bool apply)
     {
-        if (PcById(c.A) is not { } pc || JobById(pc.Job) is not { Status: "open" } job) return "This PC does not belong to an open job.";
-        if (pc.Bench == 0) return "Put the PC on a workbench first.";
-        if (pc.Busy != "") return "Wait until it has finished.";
+        if (PcById(c.A) is not { } pc || JobById(pc.Job) is not { Status: "open" } job) return T("jobs.this-pc-does-not-belong");
+        if (pc.Bench == 0) return T("jobs.put-the-pc-on-a");
+        if (pc.Busy != "") return T("jobs.wait-until-it-has-finished");
         var left = Unfinished(job, pc);
         if (left.Count > 0) return left[0];
-        if (FreeJobSlot() is not { } s) return "There is no free place on a job shelf.";
+        if (FreeJobSlot() is not { } s) return T("jobs.there-is-no-free-place");
         if (!apply) return null;
         CloseJob(job, pc, s);
         return null;
@@ -786,8 +814,8 @@ public sealed partial class World
 
     private void CloseJob(PcJob job, Pc pc, (int Shelf, int Slot) s)
     {
-        job.Parts = 0;
-        long cost = 0;
+        job.Parts = Taka.Zero;
+        var cost = Taka.Zero;
         foreach (var p in pc.Parts)
         {
             var u = U(p.Unit);
@@ -803,8 +831,8 @@ public sealed partial class World
         job.DoneDay = S.Day;
         job.DoneMinute = Minute;
         pc.Bench = 0; pc.Shelf = s.Shelf; pc.Slot = s.Slot; pc.On = pc.Linked = false;
-        Say("jobdone", job.Id, pc.Id, 0, 0, job.Fault is "none" or "" ? "" : FaultText(job.Fault));
-        Note($"Job finished: {job.Title}. {job.Customer} will pick it up.", "good");
+        Say("jobdone", job.Id, pc.Id, 0, 0, job.Fault is "none" or "" ? default : FaultText(job.Fault));
+        Note(T("jobs.job-finished-will-pick-it", job.Title, job.Customer), "good");
     }
 
     private void JobsMorning()
@@ -813,18 +841,18 @@ public sealed partial class World
         {
             j.Coming = false;
             if (j.Status != "open") continue;
-            if (S.Day == j.DueDay) Note($"Due today: {j.Title} for {j.Customer}.", "warn");
+            if (S.Day == j.DueDay) Note(T("jobs.due-today-for", j.Title, j.Customer), "warn");
             if (S.Day <= j.DueDay + 3) continue;
             j.Status = "cancelled";
-            if (j.Deposit > 0) Pay(j.Deposit, "refunds", "Deposit back: " + j.Customer);
+            if (j.Deposit > Taka.Zero) Pay(j.Deposit, "refunds", T("jobs.deposit-back", j.Customer));
             if (PcById(j.Pc) is { } pc)
             {
                 // Shop-owned parts go back to stock; the customer takes the rest.
                 foreach (var p in pc.Parts.ToArray()) if (U(p.Unit).Supplier != "customer") { pc.Parts.Remove(p); U(p.Unit).At = Place.Lost; PutAwaySomewhere(U(p.Unit)); }
                 RemovePc(pc);
             }
-            AddReview(j.Customer, 10, "Waited for days and nothing was done.", false);
-            Note($"{j.Customer} cancelled: {j.Title}.", "bad");
+            AddReview(j.Customer, 10, T("jobs.waited-for-days-and-nothing"), false);
+            Note(T("jobs.cancelled", j.Customer, j.Title), "bad");
         }
         S.Jobs.RemoveAll(j => j.Status is "collected" or "cancelled" && j.Day < S.Day - 12);
     }

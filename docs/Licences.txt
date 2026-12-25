@@ -32,9 +32,10 @@ SOFTWARE.
 
 
 ====================================================================================================
-2. Lettering: Barlow (https://github.com/jpt/barlow)
+2. Lettering: Barlow (https://github.com/jpt/barlow) and Anek Bangla (https://github.com/EkType/Anek). "Bengali Digits" is cut out of Anek Bangla and scaled for this game
 ====================================================================================================
 
+Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
 Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

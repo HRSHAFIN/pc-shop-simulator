@@ -9,6 +9,9 @@ public enum Phase { Morning, Open, Closing, Night }
 /// <summary>Hidden or visible condition of one item.</summary>
 public enum Defect { None, Dead, Unstable, Cosmetic }
 
+/// <summary>What an item has been through. Everybody can see it: it is written on the price tag.</summary>
+public enum Condition { New, Opened, Refurbished, Used }
+
 public enum Place { Gone, Lane, Carton, Hand, Basket, Till, Parcel, Pc, Tray, Lost }
 
 /// <summary>One physical item. It is always in exactly one place.</summary>
@@ -17,9 +20,11 @@ public sealed class Unit
     public int Id { get; set; }
     public string Product { get; set; } = "";
     /// <summary>What it cost to buy, delivery included.</summary>
-    public long Cost { get; set; }
+    public Taka Cost { get; set; }
     public Defect Defect { get; set; }
-    public bool Used { get; set; }
+    public Condition Condition { get; set; }
+    /// <summary>Not new any more: opened, refurbished or used.</summary>
+    [JsonIgnore] public bool Used => Condition != Condition.New;
     public string Supplier { get; set; } = "";
     public Place At { get; set; }
     /// <summary>Lane, carton, actor, customer, till, order or PC id, depending on the place.</summary>
@@ -82,20 +87,20 @@ public sealed class Complaint
     /// <summary>Pieces in the crushed carton, or how many are missing.</summary>
     public int Pieces { get; set; }
     /// <summary>What these pieces cost.</summary>
-    public long Value { get; set; }
+    public Taka Value { get; set; }
     public int Day { get; set; }
     /// <summary>Somebody has noticed it.</summary>
     public bool Found { get; set; }
 }
 
-public sealed class OrderLine { public string Product { get; set; } = ""; public int Qty { get; set; } public long Cost { get; set; } }
+public sealed class OrderLine { public string Product { get; set; } = ""; public int Qty { get; set; } public Taka Cost { get; set; } }
 
 public sealed class PurchaseOrder
 {
     public int Id { get; set; }
     public string Supplier { get; set; } = "";
     public List<OrderLine> Lines { get; set; } = [];
-    public long Total { get; set; }
+    public Taka Total { get; set; }
     public int Day { get; set; }
     public int DueDay { get; set; }
     /// <summary>Minute of the day the van arrives.</summary>
@@ -111,8 +116,8 @@ public sealed class MarketItem
     public double Noise { get; set; }
     /// <summary>Slowly falls as a product ages.</summary>
     public double Life { get; set; } = 1;
-    public long Price { get; set; }
-    public long Rival { get; set; }
+    public Taka Price { get; set; }
+    public Taka Rival { get; set; }
     public List<int> History { get; set; } = [];
 }
 
@@ -127,8 +132,10 @@ public sealed class NewsItem
     public double Demand { get; set; } = 1;
     public double Supply { get; set; } = 1;
     public double Visitors { get; set; } = 1;
-    public string Title { get; set; } = "";
-    public string Text { get; set; } = "";
+    /// <summary>The story from market.json, or "" for news about new models.</summary>
+    public string Story { get; set; } = "";
+    public Msg Title { get; set; }
+    public Msg Text { get; set; }
     /// <summary>News about single products touches only these: ids with commas between them.</summary>
     public string Products { get; set; } = "";
     /// <summary>The product in the picture.</summary>
@@ -144,13 +151,17 @@ public sealed class Want
     public string Category { get; set; } = "";
     public string Brand { get; set; } = "";
     public int MinPerf { get; set; }
-    public long Budget { get; set; }
+    public Taka Budget { get; set; }
     public int Qty { get; set; } = 1;
     public bool Done { get; set; }
     /// <summary>Furniture already looked at.</summary>
     public List<int> Seen { get; set; } = [];
     /// <summary>A match for the customer's own PC, for example "DDR5" or "CV5".</summary>
     public string Fits { get; set; } = "";
+    /// <summary>What somebody says who sells a used part.</summary>
+    public Msg Story { get; set; }
+    /// <summary>Why something is brought back: dead, crash, scratch, unfit or mind.</summary>
+    public string Why { get; set; } = "";
     /// <summary>Exactly this product and nothing else: the new model everybody talks about.</summary>
     public string Product { get; set; } = "";
     /// <summary>Has sat in the chair on display.</summary>
@@ -196,21 +207,22 @@ public sealed class Customer : Mover
     public double Service { get; set; } = 0.6;
     public double Quality { get; set; } = 0.8;
     public bool Bought { get; set; }
+    /// <summary>Why they leave: "" or stock, soldout, unsuitable, budget, price, looking, nohelp, advice, queue, caught or insulted.</summary>
     public string Reason { get; set; } = "";
-    public string Say { get; set; } = "";
+    public Msg Say { get; set; }
     public int SayTimer { get; set; }
-    /// <summary>"", repair, build, return, pickup, collect, sell or order.</summary>
+    /// <summary>"", repair, build, return, pickup, collect, sell or order; returned after a refusal.</summary>
     public string Visit { get; set; } = "";
     public int JobId { get; set; }
     public int OrderId { get; set; }
     public int UnitId { get; set; }
-    public long Offer { get; set; }
+    public Taka Offer { get; set; }
     public int Helper { get; set; }
     public double Discount { get; set; }
     public bool Female { get; set; }
     public int EnterTick { get; set; }
     /// <summary>What they paid on this visit.</summary>
-    public long Paid { get; set; }
+    public Taka Paid { get; set; }
     /// <summary>Came to take something without paying. Stolen is the item in their pocket, Spotted that somebody saw it.</summary>
     public bool Sly { get; set; }
     public int Stolen { get; set; }
@@ -218,7 +230,7 @@ public sealed class Customer : Mover
     /// <summary>The regular customer this is, or 0.</summary>
     public int Regular { get; set; }
     /// <summary>Selling something used: the least they accept, what is really wrong with it, and what a test showed.</summary>
-    public long Floor { get; set; }
+    public Taka Floor { get; set; }
     public Defect Hidden { get; set; }
     public Defect Found { get; set; }
     public bool Checked { get; set; }
@@ -237,8 +249,8 @@ public sealed class Till
     public List<int> Scanned { get; set; } = [];
     public TillStep Step { get; set; }
     public bool Card { get; set; }
-    public long Due { get; set; }
-    public long Tendered { get; set; }
+    public Taka Due { get; set; }
+    public Taka Tendered { get; set; }
     public int Timer { get; set; }
     /// <summary>Staff member working here, or 0.</summary>
     public int Staff { get; set; }
@@ -252,7 +264,7 @@ public sealed class WebOrder
     public List<OrderLine> Lines { get; set; } = [];
     /// <summary>pickup, local, standard or express.</summary>
     public string Method { get; set; } = "standard";
-    public long Total { get; set; }
+    public Taka Total { get; set; }
     public int Day { get; set; }
     public int ShipBy { get; set; }
     /// <summary>new, packing, packed, out, sent, delivered, returned or cancelled.</summary>
@@ -276,7 +288,7 @@ public sealed class Staff : Mover
     public int Skill { get; set; }
     public int Energy { get; set; } = 100;
     public double Morale { get; set; } = 70;
-    public long Wage { get; set; }
+    public Taka Wage { get; set; }
     public int HiredDay { get; set; }
     public bool Working { get; set; }
     public string Task { get; set; } = "";
@@ -284,7 +296,8 @@ public sealed class Staff : Mover
     public int Timer { get; set; }
     public int Post { get; set; }
     public int Xp { get; set; }
-    public string Status { get; set; } = "";
+    /// <summary>What they are doing, for people to read.</summary>
+    public Msg Status { get; set; }
     public bool Female { get; set; }
     /// <summary>Days off: one bit for each weekday, Monday first.</summary>
     public int Off { get; set; }
@@ -317,7 +330,7 @@ public sealed class Regular
     public int NextDay { get; set; }
     /// <summary>How much they like the shop, 0 to 100. Below a limit they stay away for good.</summary>
     public double Love { get; set; } = 60;
-    public long Spent { get; set; }
+    public Taka Spent { get; set; }
 }
 
 /// <summary>A company that wants many things at once, for a fixed price and by a certain day.</summary>
@@ -330,8 +343,8 @@ public sealed class Contract
     public bool Female { get; set; }
     /// <summary>Cost is the agreed price of one item.</summary>
     public List<OrderLine> Lines { get; set; } = [];
-    public long Price { get; set; }
-    public string Story { get; set; } = "";
+    public Taka Price { get; set; }
+    public Msg Story { get; set; }
     public int Day { get; set; }
     /// <summary>Last day to accept the offer.</summary>
     public int AnswerBy { get; set; }
@@ -345,7 +358,7 @@ public sealed class Contract
 }
 
 /// <summary>Something that lasts for some days, from the first to the last one. Cost is what it takes to put it right.</summary>
-public sealed class Effect { public string Kind { get; set; } = ""; public int From { get; set; } public int Until { get; set; } public long Cost { get; set; } }
+public sealed class Effect { public string Kind { get; set; } = ""; public int From { get; set; } public int Until { get; set; } public Taka Cost { get; set; } }
 
 /// <summary>A letter that asks for a decision.</summary>
 public sealed class Letter
@@ -355,7 +368,7 @@ public sealed class Letter
     public int Day { get; set; }
     /// <summary>Last day to answer.</summary>
     public int EndDay { get; set; }
-    public long Cost { get; set; }
+    public Taka Cost { get; set; }
     /// <summary>What it is about, for example a product.</summary>
     public string About { get; set; } = "";
     public int Amount { get; set; }
@@ -366,11 +379,11 @@ public sealed class Review
     public int Day { get; set; }
     public string Name { get; set; } = "";
     public int Stars { get; set; }
-    public string Text { get; set; } = "";
+    public Msg Text { get; set; }
     public bool Web { get; set; }
 }
 
-public sealed class LedgerEntry { public int Day { get; set; } public string Kind { get; set; } = ""; public long Cents { get; set; } public string Note { get; set; } = ""; }
+public sealed class LedgerEntry { public int Day { get; set; } public string Kind { get; set; } = ""; public Taka Amount { get; set; } public Msg Note { get; set; } }
 
 public sealed class DayStats
 {
@@ -382,29 +395,37 @@ public sealed class DayStats
     public int Jobs { get; set; }
     public double Satisfaction { get; set; }
     public int Rated { get; set; }
-    public long Cash { get; set; }
-    public long CostOfGoods { get; set; }
-    public SortedDictionary<string, long> Money { get; set; } = new(StringComparer.Ordinal);
-    public SortedDictionary<string, long> SalesByCategory { get; set; } = new(StringComparer.Ordinal);
+    public Taka Cash { get; set; }
+    public Taka CostOfGoods { get; set; }
+    public SortedDictionary<string, Taka> Money { get; set; } = new(StringComparer.Ordinal);
+    public SortedDictionary<string, Taka> SalesByCategory { get; set; } = new(StringComparer.Ordinal);
     public SortedDictionary<string, int> SoldByProduct { get; set; } = new(StringComparer.Ordinal);
-    /// <summary>Why people left without buying, for example "Too expensive|gpu".</summary>
+    /// <summary>Why people left without buying, for example "price|gpu". The reasons are those of <see cref="Customer.Reason"/>.</summary>
     public SortedDictionary<string, int> Lost { get; set; } = new(StringComparer.Ordinal);
     /// <summary>Items that were taken without paying, and what they had cost.</summary>
     public int Stolen { get; set; }
-    public long StolenValue { get; set; }
+    public Taka StolenValue { get; set; }
 }
 
-public sealed class Loan { public string Name { get; set; } = ""; public long Left { get; set; } public long PerDay { get; set; } public double Rate { get; set; } }
+/// <summary>A running loan. Id is that of the offer, or rescue for the emergency loan.</summary>
+public sealed class Loan { public string Id { get; set; } = ""; public Taka Left { get; set; } public Taka PerDay { get; set; } public double Rate { get; set; } [JsonIgnore] public Msg Name => T($"loan.{Id}"); }
 
 public sealed class Sold
 {
     public int Unit { get; set; }
     public string Product { get; set; } = "";
     public int Day { get; set; }
-    public long Price { get; set; }
+    public Taka Price { get; set; }
     public string Customer { get; set; } = "";
     public int ReturnDay { get; set; }
+    /// <summary>Why it will come back: dead, crash, scratch, unfit or mind.</summary>
     public string Why { get; set; } = "";
+    public Condition Condition { get; set; }
+    /// <summary>Who delivered it, and what it had cost: a supplier pays for faults under warranty.</summary>
+    public string Supplier { get; set; } = "";
+    public Taka Cost { get; set; }
+    /// <summary>The last day of its warranty.</summary>
+    public int Until { get; set; }
     public int Look { get; set; }
     public bool Female { get; set; }
 }
@@ -420,7 +441,7 @@ public sealed class Hand
 /// <summary>The whole saved game.</summary>
 public sealed class ShopState
 {
-    public int Version { get; set; } = 1;
+    public int Version { get; set; } = Upgrade.Now;
     public string ShopName { get; set; } = "Testbench";
     public string Mode { get; set; } = "career";
     public ulong Seed { get; set; }
@@ -434,8 +455,8 @@ public sealed class ShopState
     public int Stage { get; set; } = 1;
     public string Weather { get; set; } = "sun";
 
-    public long Cash { get; set; }
-    public long TaxDue { get; set; }
+    public Taka Cash { get; set; }
+    public Taka TaxDue { get; set; }
     public List<Loan> Loans { get; set; } = [];
     public List<LedgerEntry> Ledger { get; set; } = [];
     public List<DayStats> Days { get; set; } = [];
@@ -456,7 +477,7 @@ public sealed class ShopState
     public List<Furniture> Furniture { get; set; } = [];
     public List<Carton> Cartons { get; set; } = [];
     public List<Hand> Hands { get; set; } = [];
-    public SortedDictionary<string, long> Prices { get; set; } = new(StringComparer.Ordinal);
+    public SortedDictionary<string, Taka> Prices { get; set; } = new(StringComparer.Ordinal);
     public SortedDictionary<string, int> Sale { get; set; } = new(StringComparer.Ordinal);
 
     public List<MarketItem> Market { get; set; } = [];

@@ -19,7 +19,7 @@ public sealed partial class World
     private void JoinQueue(Customer c)
     {
         var t = TillFor(c);
-        if (t == null || t.Queue.Count >= QueueSpots(t.Id).Count) { Lost(c, "Queue too long", c.Basket.Count > 0 ? Data.P(U(c.Basket[0]).Product).Category : "service"); c.Wait = 0.1; DropBasket(c); GoHome(c, "Queue too long"); return; }
+        if (t == null || t.Queue.Count >= QueueSpots(t.Id).Count) { Lost(c, "queue", c.Basket.Count > 0 ? Data.P(U(c.Basket[0]).Product).Category : "service"); c.Wait = 0.1; DropBasket(c); GoHome(c, "queue"); return; }
         t.Queue.Add(c.Id);
         c.Till = t.Id;
         c.Spot = -1;
@@ -85,12 +85,12 @@ public sealed partial class World
         }
         c.Patience -= rate * c.PatienceRate * _comfort * 1.15 * (S.PowerOut ? 1.35 : 1) * (Active("stuffy") ? 1.3 : 1) / TicksPerSecond;
         c.Wait = Det.Clamp01(c.Patience / 88);
-        if (c.Patience > 0) { if (c.Patience is < 30 and > 29.8) Speak(c, _rCust.Pick(["Is anyone serving?", "This is taking a while...", "Hello?"])); return; }
-        Speak(c, "I don't have time for this.");
-        Lost(c, "Queue too long", c.Basket.Count > 0 ? Data.P(U(c.Basket[0]).Product).Category : "service");
+        if (c.Patience > 0) { if (c.Patience is < 30 and > 29.8) Speak(c, _rCust.Pick([T("till.is-anyone-serving"), T("till.this-is-taking-a-while"), T("till.hello")])); return; }
+        Speak(c, T("till.i-dont-have-time-for"));
+        Lost(c, "queue", c.Basket.Count > 0 ? Data.P(U(c.Basket[0]).Product).Category : "service");
         LeaveTill(c);
         DropBasket(c);
-        GoHome(c, "Queue too long");
+        GoHome(c, "queue");
     }
 
     private void LeaveTill(Customer c)
@@ -108,7 +108,7 @@ public sealed partial class World
     /// <summary>Does this customer hold a phone to the card reader instead of a card?</summary>
     public static bool ByPhone(Customer c) => ((uint)c.Id * 2654435761u >> 9) % 100 < 40;
 
-    private static void ClearTill(Till t) { t.Customer = 0; t.Units.Clear(); t.Scanned.Clear(); t.Step = TillStep.Idle; t.Due = t.Tendered = 0; t.Timer = 0; }
+    private static void ClearTill(Till t) { t.Customer = 0; t.Units.Clear(); t.Scanned.Clear(); t.Step = TillStep.Idle; t.Due = t.Tendered = Taka.Zero; t.Timer = 0; }
 
     private void DropBasket(Customer c) { foreach (int u in c.Basket.ToArray()) PutAwaySomewhere(U(u)); }
 
@@ -141,35 +141,35 @@ public sealed partial class World
         }
     }
 
-    public long UnitPriceFor(Customer c, int unit) => (long)Math.Round(PriceFor(U(unit)) * (1 - c.Discount));
+    public Taka UnitPriceFor(Customer c, int unit) => PriceFor(U(unit)) * (1 - c.Discount);
 
     /// <summary>Scans one item lying on the counter. A till, B unit (0: any).</summary>
-    private string? Scan(in Cmd c, bool apply)
+    private Msg? Scan(in Cmd c, bool apply)
     {
-        if (TillById(c.A) is not { } t || t.Customer == 0 || t.Step != TillStep.Scan) return "Nothing to scan.";
+        if (TillById(c.A) is not { } t || t.Customer == 0 || t.Step != TillStep.Scan) return T("till.nothing-to-scan");
         var k = CustomerById(t.Customer)!;
         int unit = c.B != 0 ? c.B : t.Units.Find(u => !t.Scanned.Contains(u));
-        if (unit == 0 || !t.Units.Contains(unit)) return "Nothing to scan.";
-        if (t.Scanned.Contains(unit)) return "Already scanned.";
+        if (unit == 0 || !t.Units.Contains(unit)) return T("till.nothing-to-scan");
+        if (t.Scanned.Contains(unit)) return T("till.already-scanned");
         if (S.PowerOut) return NoPower;
         if (!apply) return null;
         t.Scanned.Add(unit);
-        long price = UnitPriceFor(k, unit);
+        var price = UnitPriceFor(k, unit);
         t.Due += price;
         Say("beep", t.Id, unit, 0, 0, Data.P(U(unit).Product).Name, price);
         if (k.Basket.Count == 0 && t.Scanned.Count == t.Units.Count)
         {
             t.Step = TillStep.Pay;
-            Speak(k, t.Card ? _rCust.Pick<string>(ByPhone(k) ? ["With my phone, please.", "I'll pay by phone."] : ["Card, please.", "I'll pay by card."]) : _rCust.Pick(["Cash, please.", "I have cash."]));
+            Speak(k, t.Card ? _rCust.Pick<Msg>(ByPhone(k) ? [T("till.with-my-phone-please"), T("till.ill-pay-by-phone")] : [T("till.card-please"), T("till.ill-pay-by-card")]) : _rCust.Pick([T("till.cash-please"), T("till.i-have-cash")]));
             Say("pay", t.Id, t.Card ? 1 : 0);
         }
         return null;
     }
 
-    private string? TakePayment(in Cmd c, bool apply)
+    private Msg? TakePayment(in Cmd c, bool apply)
     {
-        if (TillById(c.A) is not { } t || t.Customer == 0 || t.Step != TillStep.Pay) return "Nobody is ready to pay.";
-        if (t.Card && S.PowerOut) return "The card reader has no power.";
+        if (TillById(c.A) is not { } t || t.Customer == 0 || t.Step != TillStep.Pay) return T("till.nobody-is-ready-to-pay");
+        if (t.Card && S.PowerOut) return T("till.the-card-reader-has-no");
         if (!apply) return null;
         if (t.Card) { Print(t); Say("card", t.Id, 0, 0, 0, "", t.Due); return null; }
         t.Tendered = CashOffered(t.Due);
@@ -179,46 +179,47 @@ public sealed partial class World
         return null;
     }
 
-    private long CashOffered(long due)
+    /// <summary>What somebody puts on the counter: the exact sum now and then, otherwise the next round sum in the notes people carry.</summary>
+    private Taka CashOffered(Taka due)
     {
         if (_rCust.Chance(0.12)) return due;
-        long step = due switch { < 1000 => _rCust.Pick([1000L, 2000L]), < 5000 => _rCust.Pick([1000L, 2000L, 5000L]), < 20000 => _rCust.Pick([2000L, 5000L]), _ => _rCust.Pick([5000L, 10000L]) };
-        return (due + step - 1) / step * step;
+        int step = due.N switch { < 100 => _rCust.Pick([50, 100]), < 500 => _rCust.Pick([100, 500]), < 2_000 => _rCust.Pick([100, 500, 1000]), _ => _rCust.Pick([500, 1000]) };
+        return (due + new Taka(step - 1)).Down(step);
     }
 
-    /// <summary>Hands back change. A till, N cents.</summary>
-    private string? GiveChange(in Cmd c, bool apply)
+    /// <summary>Hands back change. A till, N Taka.</summary>
+    private Msg? GiveChange(in Cmd c, bool apply)
     {
-        if (TillById(c.A) is not { } t || t.Step != TillStep.Change) return "No change is owed.";
-        long owed = t.Tendered - t.Due;
-        if (c.N < 0) return "Choose an amount.";
+        if (TillById(c.A) is not { } t || t.Step != TillStep.Change) return T("till.no-change-is-owed");
+        Taka owed = t.Tendered - t.Due, given = new(c.N);
+        if (c.N < 0) return T("till.choose-an-amount");
         if (!apply) return null;
         var k = CustomerById(t.Customer)!;
-        if (c.N < owed)
+        if (given < owed)
         {
             k.Service = Math.Max(0, k.Service - 0.15);
-            Speak(k, $"Excuse me, I should get {Det.Money(owed)} back.");
+            Speak(k, T("till.excuse-me-i-should-get", owed));
             Say("wrong", t.Id);
             return null;
         }
-        if (c.N > owed)
+        if (given > owed)
         {
-            Pay(c.N - owed, "till", "Too much change");
-            Note($"You gave {Det.Money(c.N - owed)} too much change.", "warn");
+            Pay(given - owed, "till", T("till.too-much-change"));
+            Note(T("till.you-gave-too-much-change", given - owed), "warn");
             k.Service = 1;
         }
         Print(t);
-        Say("change", t.Id, 0, 0, 0, "", c.N);
+        Say("change", t.Id, 0, 0, 0, "", given);
         return null;
     }
 
     private void FinishSale(Till t, Customer c)
     {
-        long total = 0;
+        var total = Taka.Zero;
         foreach (int id in t.Units.ToArray())
         {
             var u = U(id);
-            long price = UnitPriceFor(c, id);
+            var price = UnitPriceFor(c, id);
             total += price;
             BookSale(u, price, c);
         }
@@ -229,17 +230,17 @@ public sealed partial class World
         c.Service = Math.Max(c.Service, 0.7);
         t.Queue.Remove(c.Id);
         Say("sale", t.Id, c.Id, 0, 0, "", total);
-        AddXp((int)Math.Min(60, 2 + total / 2500));
-        if (_rCust.Chance(0.3)) Speak(c, _rCust.Pick(["Thanks, bye!", "Have a nice day!", "Thank you!"]));
+        AddXp((int)Math.Min(60, 2 + total.N / 3_000));
+        if (_rCust.Chance(0.3)) Speak(c, _rCust.Pick([T("till.thanks-bye"), T("till.have-a-nice-day"), T("till.thank-you")]));
         ClearTill(t);
         GoHome(c, "");
     }
 
     /// <summary>Books one sold item: money, statistics, and whether it will come back.</summary>
-    private void BookSale(Unit u, long price, Customer? c, string kind = "sales")
+    private void BookSale(Unit u, Taka price, Customer? c, string kind = "sales")
     {
         var p = Data.P(u.Product);
-        EarnTaxed(price, kind, p.Name);
+        EarnTaxed(price, kind, Msg.Plain(p.Name));
         S.Today.UnitsSold++;
         S.Today.CostOfGoods += u.Cost;
         S.Today.SalesByCategory[p.Category] = S.Today.SalesByCategory.GetValueOrDefault(p.Category) + price;
@@ -247,11 +248,12 @@ public sealed partial class World
         _market[p.Id].Demand = Math.Max(0.6, _market[p.Id].Demand - 0.004);
         Count("sold");
         double back = u.Defect switch { Defect.Dead => 0.95, Defect.Unstable => 0.75, Defect.Cosmetic => 0.25, _ => c is { Fit: < 0.5 } ? 0.22 : 0.018 };
-        var s = new Sold { Unit = u.Id, Product = p.Id, Day = S.Day, Price = price, Customer = c?.Name ?? "", Look = c?.Look ?? 0, Female = c?.Female ?? false };
+        var s = new Sold { Unit = u.Id, Product = p.Id, Day = S.Day, Price = price, Customer = c?.Name ?? "", Look = c?.Look ?? 0, Female = c?.Female ?? false, Condition = u.Condition, Supplier = u.Supplier, Cost = u.Cost, Until = S.Day + WarrantyOf(u) };
         if (_rCust.Chance(back))
         {
-            s.ReturnDay = S.Day + _rCust.Range(1, 6);
-            s.Why = u.Defect switch { Defect.Dead => "It doesn't work at all.", Defect.Unstable => "It keeps crashing.", Defect.Cosmetic => "It was scratched when I opened it.", _ => c is { Fit: < 0.5 } ? "It isn't what I needed." : "I changed my mind." };
+            // What is dead shows at once; what is unstable may take weeks.
+            s.ReturnDay = S.Day + (u.Defect == Defect.Unstable ? _rCust.Range(2, 26) : _rCust.Range(1, 6));
+            s.Why = u.Defect switch { Defect.Dead => "dead", Defect.Unstable => "crash", Defect.Cosmetic => "scratch", _ => c is { Fit: < 0.5 } ? "unfit" : "mind" };
         }
         S.SoldLog.Add(s);
         Discard(u);

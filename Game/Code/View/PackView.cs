@@ -35,14 +35,14 @@ public partial class PackView : Node3D
         if (o != null) Current(w, o);
         // Finished parcels pile up on the left, the big ones below.
         float y = Top;
-        foreach (var r in ready.OrderByDescending(r => Size(r).X * Size(r).Z))
+        foreach (var r in ready.OrderByDescending(r => Size(w, r).X * Size(w, r).Z))
         {
-            var s = Size(r);
+            var s = Size(w, r);
             if (y + s.Y > Top + 0.72f) continue;
             var n = new Node3D { Transform = new Transform3D(new Basis(Vector3.Up, Mathf.Pi / 2 + (r.Id * 37 % 9 - 4) * 0.012f), new Vector3(-0.62f, y, 0.04f)) };
             _done.AddChild(n);
             _parcels[r.Id] = n;
-            Closed(n, r, s);
+            Closed(w, n, r, s);
             y += s.Y;
         }
     }
@@ -51,15 +51,15 @@ public partial class PackView : Node3D
     private static float WorkX(string box) => box == "XL" ? 0.16f : 0.06f;
 
     /// <summary>What the camera should look at, and how far away it should be, for a box of this size.</summary>
-    public static (Vector3 At, float Far) Focus(string box) { var b = Array.Find(Sim.World.ShipBoxes, x => x.Id == box); return (new Vector3(box == "" ? 0.02f : WorkX(box) + 0.02f, Top + (b?.H ?? 0.1f) * 0.45f, 0.02f), 1.16f + (b == null ? 0.42f : b.H * 0.85f + b.W * 0.28f)); }
+    public static (Vector3 At, float Far) Focus(Sim.World w, string box) { var b = Array.Find(w.ShipBoxes, x => x.Id == box); return (new Vector3(box == "" ? 0.02f : WorkX(box) + 0.02f, Top + (b?.H ?? 0.1f) * 0.45f, 0.02f), 1.16f + (b == null ? 0.42f : b.H * 0.85f + b.W * 0.28f)); }
 
     /// <summary>Where a finished parcel stands, or null when it is not in sight.</summary>
     public Transform3D? Where(int order) => _parcels.TryGetValue(order, out var n) ? n.GlobalTransform : null;
     public float Height(int order) => _parcels.TryGetValue(order, out var n) ? n.Position.Y : 0;
     /// <summary>A closed parcel on its own, for the courier's cart.</summary>
-    public static Node3D Parcel(WebOrder o) { var n = new Node3D(); Closed(n, o, Size(o)); return n; }
+    public static Node3D Parcel(Sim.World w, WebOrder o) { var n = new Node3D(); Closed(w, n, o, Size(w, o)); return n; }
 
-    public static Vector3 Size(WebOrder o) { var b = Array.Find(Sim.World.ShipBoxes, x => x.Id == o.Box) ?? Sim.World.ShipBoxes[1]; return new Vector3(b.W, b.H, b.D); }
+    public static Vector3 Size(Sim.World w, WebOrder o) { var b = Array.Find(w.ShipBoxes, x => x.Id == o.Box) ?? w.ShipBoxes[1]; return new Vector3(b.W, b.H, b.D); }
 
     private void Current(Sim.World w, WebOrder o)
     {
@@ -81,8 +81,8 @@ public partial class PackView : Node3D
             var c = new BoxCloud(); at.AddChild(c); c.Set(list);
             return;
         }
-        var s = Size(o);
-        if (o.Taped) { Closed(at, o, s); return; }
+        var s = Size(w, o);
+        if (o.Taped) { Closed(w, at, o, s); return; }
         Open(at, s);
         // The goods at their places inside; they stand on the bottom, turned so that they fit.
         var inside = new List<BoxItem>();
@@ -110,7 +110,7 @@ public partial class PackView : Node3D
                 for (float z = -s.Z / 2 + 0.05f; z < s.Z / 2 - 0.03f; z += 0.082f)
                     at.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.05f, Height = 0.060f, RadialSegments = 16, Rings = 8, Material = wrap }, Transform = new Transform3D(new Basis(Vector3.Up, rng.Randf() * 3) * new Basis(Vector3.Right, rng.RandfRange(-0.3f, 0.3f)), new Vector3(x + rng.RandfRange(-0.01f, 0.01f), Math.Min(top, s.Y - 0.035f) + rng.RandfRange(-0.012f, 0.012f), z + rng.RandfRange(-0.01f, 0.01f))) });
         }
-        if (o.Paper) { Slab(at, new Vector3(0.105f, 0.0012f, 0.148f), new Vector3(0.02f, s.Y - 0.018f, 0.01f), White, new Basis(Vector3.Up, 0.3f)); at.AddChild(new Label3D { Text = "Thank you!", Font = Fonts.Bold, FontSize = 40, PixelSize = 0.0004f, Modulate = UI.Ui.TealDark, OutlineSize = 0, Transform = new Transform3D(new Basis(Vector3.Up, 0.3f) * new Basis(Vector3.Right, -Mathf.Pi / 2), new Vector3(0.02f, s.Y - 0.0168f, 0.01f)) }); }
+        if (o.Paper) { Slab(at, new Vector3(0.105f, 0.0012f, 0.148f), new Vector3(0.02f, s.Y - 0.018f, 0.01f), White, new Basis(Vector3.Up, 0.3f)); at.AddChild(new Label3D { Text = T("pack.thank-you"), Font = Fonts.Bold, FontSize = 40, PixelSize = 0.0004f, Modulate = UI.Ui.TealDark, OutlineSize = 0, Transform = new Transform3D(new Basis(Vector3.Up, 0.3f) * new Basis(Vector3.Right, -Mathf.Pi / 2), new Vector3(0.02f, s.Y - 0.0168f, 0.01f)) }); }
     }
 
     private static void Open(Node3D to, Vector3 s)
@@ -128,16 +128,16 @@ public partial class PackView : Node3D
         }
     }
 
-    private static void Closed(Node3D to, WebOrder o, Vector3 s)
+    private static void Closed(Sim.World w, Node3D to, WebOrder o, Vector3 s)
     {
         Slab(to, s, new Vector3(0, s.Y / 2, 0), Kraft);
         Slab(to, new Vector3(s.X + 0.0012f, 0.0008f, 0.050f), new Vector3(0, s.Y + 0.0004f, 0), Tape);
         foreach (int q in new[] { -1, 1 }) Slab(to, new Vector3(0.0008f, 0.07f, 0.050f), new Vector3(q * (s.X / 2 + 0.0004f), s.Y - 0.035f, 0), Tape);
         if (o.Label == "") return;
-        float w = Math.Min(0.15f, s.X * 0.55f), h = w * 0.66f;
+        float wide = Math.Min(0.15f, s.X * 0.55f), h = wide * 0.66f;
         var at = new Vector3(s.X * 0.18f, s.Y + 0.0016f, s.Z * 0.20f);
-        Slab(to, new Vector3(w, 0.0008f, h), at, White);
+        Slab(to, new Vector3(wide, 0.0008f, h), at, White);
         var flat = new Basis(Vector3.Right, -Mathf.Pi / 2);
-        to.AddChild(new Label3D { Text = o.Label.Replace(", ", "\n") + "\n" + o.Method.ToUpperInvariant(), Font = Fonts.Bold, FontSize = 44, PixelSize = w / 460f, Modulate = new Color("15191b"), OutlineSize = 0, HorizontalAlignment = HorizontalAlignment.Left, Transform = new Transform3D(flat, at + new Vector3(-w * 0.06f, 0.001f, 0)) });
+        to.AddChild(new Label3D { Text = o.Label.Replace(", ", "\n") + "\n" + (Array.Find(w.Economy.Shipping, m => m.Id == o.Method)?.Name.ToString() ?? "").ToUpperInvariant(), Font = Fonts.Bold, FontSize = 44, PixelSize = wide / 460f, Modulate = new Color("15191b"), OutlineSize = 0, HorizontalAlignment = HorizontalAlignment.Left, Transform = new Transform3D(flat, at + new Vector3(-wide * 0.06f, 0.001f, 0)) });
     }
 }

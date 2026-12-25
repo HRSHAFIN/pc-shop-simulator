@@ -37,7 +37,7 @@ Recordings are in `ArtSource/audio` and are mixed with computed sounds by `ArtSo
 
 SIL Open Font Licence 1.1; texts beside the fonts in `ArtSource/fonts`.
 
-- Interface and signs: Barlow.
+- Interface and signs: Barlow. Taka sign, Bengali digits and letters: Anek Bangla. `bengali_fonts.py` cuts them out and gives them the height of Barlow's digits; the cut-out has its own name, "Bengali Digits".
 - Lettering on boxes and shop signs: Archivo Black, Audiowide, Barlow Condensed, Comfortaa, Exo 2, Josefin Sans, Michroma, Nunito, Orbitron, Outfit, Pacifico, Poppins, Raleway, Saira Stencil One, Sora, Space Grotesk.
 
 ## Program

@@ -7,7 +7,7 @@ part case-pellory-vieww motherboard-halden-a5 cpu-orrin-a6 cooler-frostholm-l24 
 space 60 0.12 ; wait 0.6
 bench 0.35 0.18 1.0 ; wait 0.6
 shot p1_built
-ui Switch on ; run 4 ; wait 0.3
+run 4 ; wait 0.3
 shot p2_boot 6
 run 60 ; wait 0.5
 shot p3_bios

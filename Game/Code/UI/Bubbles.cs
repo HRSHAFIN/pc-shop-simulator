@@ -38,18 +38,18 @@ public partial class Bubbles(Game g) : Control
             if (!g.View.Crowd.Bodies.TryGetValue(c.Id, out var b)) continue;
             var head = b.P.GlobalPosition + new Vector3(0, Mathf.Lerp(2.02f, 1.62f, b.Sit), 0);
             bool sign = c.Doing is Doing.WantHelp or Doing.Haggle or Doing.AtService;
-            if (!sign && c.Say == "" && c.Doing is not (Doing.AtTill or Doing.Queue or Doing.Sit)) continue;
+            if (!sign && c.Say.Empty && c.Doing is not (Doing.AtTill or Doing.Queue or Doing.Sit)) continue;
             if (Screen(head, sign ? 14 : 8) is not { } at || !Clear(head - new Vector3(0, 0.3f, 0))) continue;
             float near = g.Camera.GlobalPosition.DistanceTo(head), k = Math.Clamp(3.2f / near, 0.62f, 1f);
-            if (c.Say != "" && near < 8) { Speech(at, c.Say, k); continue; }
+            if (!c.Say.Empty && near < 8) { Speech(at, c.Say.ToString(), k); continue; }
             if (sign) Sign(at, c.Doing == Doing.Haggle ? "percent" : c.Doing == Doing.AtService ? c.Visit switch { "repair" => "wrench", "build" => "cpu", "return" => "rotate", "sell" => "cash", "order" => "box", _ => "bag" } : "help", c.Doing == Doing.AtService ? Ui.Coral : Ui.Gold, k);
             else if (W.TillById(c.Till) is { Staff: 0 } && c.Patience < 75) Patience(at, (float)c.Patience / 100, k);
         }
         if (g.Sheets.Count == 0)
         {
             foreach (var c in W.S.Customers)
-                if (c.Spotted && g.View.Crowd.Bodies.TryGetValue(c.Id, out var t)) Beacon(t.P.GlobalPosition + new Vector3(0, 2.05f, 0), "alert", Ui.Bad, "Thief");
-            if (W.S.PowerOut && g.Mode == null) Beacon(g.FuseBox + new Vector3(0, 0.48f, 0), "bolt", Ui.Gold, "Fuse box");
+                if (c.Spotted && g.View.Crowd.Bodies.TryGetValue(c.Id, out var t)) Beacon(t.P.GlobalPosition + new Vector3(0, 2.05f, 0), "alert", Ui.Bad, T("hud.thief"));
+            if (W.S.PowerOut && g.Mode == null) Beacon(g.FuseBox + new Vector3(0, 0.48f, 0), "bolt", Ui.Gold, T("common.fuse-box"));
         }
         for (int i = _hearts.Count - 1; i >= 0; i--)
         {

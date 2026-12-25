@@ -2,7 +2,7 @@
 start seed=5 days=6 ticks=300 ; wait 0.4
 do OpenShop
 do OpenWeb a=1
-cash 5000
+cash 600000
 weborder ; mode pack ; wait 0.5
 shot k1_list
 ui Pack this ; wait 0.5

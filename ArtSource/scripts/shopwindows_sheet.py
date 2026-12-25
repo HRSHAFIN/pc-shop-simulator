@@ -1,4 +1,5 @@
-"""Joins the pictures of shopwindows.py into one sheet: a row per shop, a column per depth. Also makes a preview. Args: dir [sheet.png] [preview.jpg]"""
+"""Joins the pictures of shopwindows.py into one sheet: a row per shop, a column per depth. Also makes a preview.
+Shops that were not rendered again keep their row of the old sheet. Args: dir [sheet.png] [preview.jpg]"""
 import glob, os, sys
 import numpy as np
 from PIL import Image
@@ -6,9 +7,11 @@ from scipy.ndimage import distance_transform_edt
 
 WIDTHS = {0: 6.6, 1: 5.6, 2: 4.95, 3: 7.25, 4: 4.6, 7: 3.7, 8: 7.7, 9: 5.8, 10: 2.8, 11: 5.2, 13: 5.0}
 src = sys.argv[1]; rows = sorted(WIDTHS); W, H = 1280, 640
+old = np.asarray(Image.open(sys.argv[2]).convert("RGBA")) if len(sys.argv) > 2 and os.path.exists(sys.argv[2]) else None
 
 
 def load(r, i):
+    if old is not None and not os.path.exists(f"{src}/{r:02d}_{i}.png"): y = rows.index(r) * H; return old[y:y + H, i * W:(i + 1) * W].copy()
     a = np.asarray(Image.open(f"{src}/{r:02d}_{i}.png").convert("RGBA")).copy(); a[a[..., 3] < 6] = 0
     # Clear pixels take the colour of their neighbour, so smaller versions of the picture have no dark seams.
     solid = a[..., 3] > 200

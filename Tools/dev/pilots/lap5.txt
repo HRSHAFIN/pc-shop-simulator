@@ -1,8 +1,8 @@
 # A technician repairs a laptop: takes it off the job shelf, works at the bench, puts it back shut.
-start seed=6 days=5 ticks=200 ; wait 0.5 ; level 6 ; cash 20000
+start seed=6 days=5 ticks=200 ; wait 0.5 ; level 6 ; cash 2400000
 hire technician
 laptop virus shelf
 at -2.4 -10.6 ; look -2.5 1.0 -12.6
 wait 0.5 ; shot w1 ; run 100 ; wait 0.6 ; shot w2 ; run 200 ; wait 0.6 ; shot w3 ; run 300 ; wait 0.6 ; shot w4 ; run 500 ; wait 0.6 ; shot w5
 at -2.4 -10.9 ; look -4.4 1.0 -10.9 ; wait 0.4 ; shot w6
-page Workshop ; wait 0.3 ; shot w7
+page workshop ; wait 0.3 ; shot w7

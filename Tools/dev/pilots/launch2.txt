@@ -1,5 +1,5 @@
 start seed=5 days=9 ticks=200 ; wait 0.5
-page Overview ; shot b1 ; close
-page Suppliers ; ui Chairs ; wait 0.3 ; shot b2 ; close
+page overview ; shot b1 ; close
+page suppliers ; ui Chairs ; wait 0.3 ; shot b2 ; close
 sheet gpu-orrin-s5 ; shot b3 ; close
 sheet day ; wait 0.3 ; shot b4 ; close

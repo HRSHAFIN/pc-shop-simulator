@@ -69,20 +69,20 @@ public partial class BenchDevices : Node3D
     }
 
     /// <summary>What the tester shows: the code of the board large, below it the part it blames.</summary>
-    private static Control Picture(Pc? pc, bool on, (string Slot, string Why)? found, bool fine)
+    private static Control Picture(Pc? pc, bool on, (string Slot, Msg Why)? found, bool fine)
     {
         var back = new ColorRect { Color = new Color(on && !fine ? "3a1712" : on ? "0b3a31" : "0c1a1c") };
-        void Text(string s, float y, int size, Color c, bool bold = true) { var l = Ui.Label(s, size, c, bold, true); l.HorizontalAlignment = HorizontalAlignment.Center; l.Position = new Vector2(16, y); l.Size = new Vector2(464, size * 1.3f); back.AddChild(l); }
-        if (!on) { Text("READY", 96, 88, Ui.Teal); Text(pc == null ? "No PC on the bench" : "Switch the PC on", 224, 42, Ui.Soft, false); return back; }
+        void Text(string s, float y, int size, Color c, bool bold = true) { size = Ui.Shrink(s, size, 464, bold); var l = Ui.Label(s, size, c, bold, true); l.HorizontalAlignment = HorizontalAlignment.Center; l.Position = new Vector2(16, y); l.Size = new Vector2(464, size * 1.3f); back.AddChild(l); }
+        if (!on) { Text(T("bench.tester-ready"), 96, 88, Ui.Teal); Text(pc == null ? T("bench.no-pc-on-the-bench") : T("bench.switch-the-pc-on"), 224, 42, Ui.Soft, false); return back; }
         string code = pc!.Code is "" ? "--" : pc.Code.ToUpperInvariant();
         Text(code, 22, 148, fine ? new Color("7df0c8") : new Color("ff9a7a"));
-        Text(found is { } f ? f.Slot == "" ? "Software" : Short(f.Slot) : fine ? "All good" : "Part missing", 214, 62, Colors.White);
+        Text(found is { } f ? f.Slot == "" ? T("bench.software") : Short(f.Slot) : fine ? T("bench.all-good") : T("bench.part-missing"), 214, 62, Colors.White);
         return back;
     }
 
     private static string Short(string slot) => slot switch
     {
-        "motherboard" => "Motherboard", "cpu" => "Processor", "cooler" => "Cooling", "gpu" => "Graphics", "psu" => "Power supply", "case" => "Power button", "display" => "Screen", "keyboard" => "Keyboard", "battery" => "Battery",
-        _ => slot.StartsWith("ram") ? "Memory" : slot.StartsWith("m2") || slot.StartsWith("drive") ? "Drive" : slot.StartsWith("fan") ? "Fan" : "Part"
+        "motherboard" => T("bench.motherboard"), "cpu" => T("bench.processor-2"), "cooler" => T("bench.cooling"), "gpu" => T("bench.graphics"), "psu" => T("bench.power-supply"), "case" => T("bench.power-button"), "display" => T("common.screen"), "keyboard" => T("bench.keyboard"), "battery" => T("bench.battery-2"),
+        _ => slot.StartsWith("ram") ? T("common.memory") : slot.StartsWith("m2") || slot.StartsWith("drive") ? T("common.drive") : slot.StartsWith("fan") ? T("bench.fan") : T("bench.part")
     };
 }

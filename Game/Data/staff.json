@@ -1,0 +1,17 @@
+{
+  "FirstLevel": 2,
+  "Roles": [
+    { "Id": "cashier", "Wage": 700, "Level": 2 },
+    { "Id": "stocker", "Wage": 600, "Level": 2 },
+    { "Id": "technician", "Wage": 1000, "Level": 3 },
+    { "Id": "packer", "Wage": 600, "Level": 3 },
+    { "Id": "adviser", "Wage": 800, "Level": 4 },
+    { "Id": "driver", "Wage": 700, "Level": 4 },
+    { "Id": "manager", "Wage": 1500, "Level": 6 }
+  ],
+  "PayBase": 0.80,
+  "PayPerSkill": 0.06,
+  "SeniorPay": 1.15,
+  "TrainingBase": 1500,
+  "TrainingPerSkill": 700
+}

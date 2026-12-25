@@ -9,7 +9,7 @@ public sealed partial class World
     public const int ClaimDays = 2;
 
     /// <summary>Now and then a carton was dropped on the way, or somebody in the warehouse miscounted. Returns how many pieces are missing.</summary>
-    private int Mishap(Supplier s, Carton k, int pieces, long cost)
+    private int Mishap(Supplier s, Carton k, int pieces, Taka cost)
     {
         if (S.Day < 3 || !_rLife.Chance(s.Careless)) return 0;
         k.Crushed = pieces < 3 || _rLife.Chance(0.55);
@@ -31,33 +31,33 @@ public sealed partial class World
         if (!q.Crushed && StaffById(actor) is { } s && !_rStaff.Chance(0.45 + 0.055 * s.Skill)) return;
         q.Found = true;
         string what = Data.P(q.Product).Name, from = SupplierById(q.Supplier).Name;
-        Note(q.Crushed ? $"The carton with the {what} is crushed. Tell {from}, on the Suppliers page." : $"{q.Pieces} {what} {(q.Pieces == 1 ? "is" : "are")} missing in this carton. Tell {from}, on the Suppliers page.", "warn");
+        Note(q.Crushed ? T("claims.the-carton-with-the-is", what, from) : T("claims.missing-in-this-carton-tell", q.Pieces, what, from), "warn");
         Say("fault", k.Id, actor);
     }
 
     /// <summary>What the supplier pays when the carton is kept, or sent back.</summary>
-    public long Refund(Complaint q, bool back) => (long)(q.Value * SupplierById(q.Supplier).Pays * (q.Crushed && !back ? CrushedShare : 1));
+    public Taka Refund(Complaint q, bool back) => q.Value * (SupplierById(q.Supplier).Pays * (q.Crushed && !back ? CrushedShare : 1));
 
     /// <summary>Reports a fault to the supplier. A complaint, B 1 to send the carton back.</summary>
-    private string? Claim(in Cmd c, bool apply)
+    private Msg? Claim(in Cmd c, bool apply)
     {
         int id = c.A;
         bool back = c.B == 1;
-        if (S.Complaints.Find(x => x.Id == id) is not { Found: true } q) return "There is nothing to report.";
+        if (S.Complaints.Find(x => x.Id == id) is not { Found: true } q) return T("claims.there-is-nothing-to-report");
         var k = CartonById(q.Carton);
         if (back)
         {
-            if (!q.Crushed) return "There is nothing to send back.";
-            if (k == null || k.Units.Count < q.Pieces) return "Some of it is already unpacked.";
-            if (k.Holder != 0) return "Put the carton down first.";
-            if (k.Units.Exists(u => U(u).Reserved != 0)) return "Some of it is set aside for an order.";
+            if (!q.Crushed) return T("claims.there-is-nothing-to-send");
+            if (k == null || k.Units.Count < q.Pieces) return T("claims.some-of-it-is-already");
+            if (k.Holder != 0) return T("common.put-the-carton-down-first");
+            if (k.Units.Exists(u => U(u).Reserved != 0)) return T("claims.some-of-it-is-set");
         }
         if (!apply) return null;
-        long pays = Refund(q, back);
+        var pays = Refund(q, back);
         if (back) { foreach (int u in k!.Units.ToArray()) Discard(U(u)); RemoveCarton(k); Settle(); }
-        else if (q.Crushed && k != null) foreach (int u in k.Units) U(u).Cost -= (long)(U(u).Cost * CrushedShare * SupplierById(q.Supplier).Pays);
+        else if (q.Crushed && k != null) foreach (int u in k.Units) U(u).Cost -= U(u).Cost * (CrushedShare * SupplierById(q.Supplier).Pays);
         S.Complaints.Remove(q);
-        Earn(pays, "stock", $"{SupplierById(q.Supplier).Name}, {(q.Crushed ? "crushed carton" : "missing goods")}");
+        Earn(pays, "stock", $"{SupplierById(q.Supplier).Name}, {(q.Crushed ? T("claims.crushed-carton") : T("claims.missing-goods"))}");
         Count("claims");
         Say("claimed", q.Id, back ? 1 : 0, 0, 0, SupplierById(q.Supplier).Name, pays);
         return null;
@@ -71,10 +71,10 @@ public sealed partial class World
         {
             if (!q.Found || CartonById(q.Carton) is { Holder: not 0 }) continue;
             bool back = Check(1, new Cmd(Op.Claim, q.Id, 1)) == null;
-            long pays = Refund(q, back);
+            var pays = Refund(q, back);
             if (Do(MaxPlayers + 1, new Cmd(Op.Claim, q.Id, back ? 1 : 0)) != null) continue;
             Worked(boss);
-            Note($"Your manager {(back ? "sent a crushed carton back to" : q.Crushed ? "reported a crushed carton to" : "reported missing goods to")} {SupplierById(q.Supplier).Name}: {Det.Money(pays)} back.");
+            Note(T("claims.your-manager-back", back ? T("claims.sent-a-crushed-carton-back") : q.Crushed ? T("claims.reported-a-crushed-carton-to") : T("claims.reported-missing-goods-to"), SupplierById(q.Supplier).Name, pays));
         }
     }
 
@@ -92,7 +92,7 @@ public sealed partial class World
 
     private void ClaimsMorning()
     {
-        foreach (var q in S.Complaints) if (q.Found && q.Day + ClaimDays <= S.Day) Note($"It is too late now to complain to {SupplierById(q.Supplier).Name}.", "bad");
+        foreach (var q in S.Complaints) if (q.Found && q.Day + ClaimDays <= S.Day) Note(T("claims.it-is-too-late-now", SupplierById(q.Supplier).Name), "bad");
         S.Complaints.RemoveAll(q => q.Day + ClaimDays <= S.Day);
     }
 }

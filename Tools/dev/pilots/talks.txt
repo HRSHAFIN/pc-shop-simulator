@@ -1,5 +1,5 @@
 # Conversations of the newer kinds: a seller (before and after the test), somebody who collects a company order, a suspicion.
-start seed=5 days=9 ticks=2600 ; wait 0.6 ; level 6 ; cash 9000
+start seed=5 days=9 ticks=2600 ; wait 0.6 ; level 6 ; cash 1080000
 seller ; service sell ; mode service ; wait 1.4 ; shot k1 10
 ui Test it ; wait 0.5 ; shot k2 10
 ui Offer ; wait 0.5 ; shot k3 10

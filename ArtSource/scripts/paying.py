@@ -1,4 +1,4 @@
-"""Things for paying: the receipt printer, a bank card and a banknote. Fronts face -Y; metres."""
+"""Things for paying: the receipt printer and a bank card. Banknotes are drawn and built by the game (Banknote.cs). Fronts face -Y; metres."""
 from gear import *
 
 
@@ -36,17 +36,4 @@ def bank_card():
     return join("BankCard", q)
 
 
-def note():
-    """A banknote that hangs down a little at its end."""
-    q = []; w, d = .150, .066; bm = bmesh.new(); n = 14; face = material("NoteFace", (.30, .46, .34), .8)
-    bend = lambda t: -.020 * t * t; rows = [[bm.verts.new((-w / 2 + w * i / n, s * d / 2, bend(i / n))) for s in (-1, 1)] for i in range(n + 1)]
-    for i in range(n): bm.faces.new((rows[i][0], rows[i + 1][0], rows[i + 1][1], rows[i][1]))
-    me = bpy.data.meshes.new("n"); bm.to_mesh(me); me.materials.append(face); a = bpy.data.objects.new("n", me); bpy.context.collection.objects.link(a)
-    b = a.copy(); b.data = a.data.copy(); b.data.flip_normals(); b.data.transform(T((0, 0, -.0004))); bpy.context.collection.objects.link(b); q = [a, b]
-    pale = material("NotePale", (.62, .74, .64), .8)
-    for i in range(3): x = -.045 + i * .045; t = (x + w / 2) / w; q.append(turn(C(.013 if i == 1 else .0085, .0002, (0, 0, 0), pale, segs=28), T((x, 0, bend(t) + .0004)) @ R(math.atan(.040 * t / w), 4, "Y")))
-    for o in q[:2]: shade(o, 60)
-    return join("Note", q)
-
-
-JOBS = [("Props", receipt_printer), ("Props", bank_card), ("Props", note)]
+JOBS = [("Props", receipt_printer), ("Props", bank_card)]

@@ -46,7 +46,7 @@ public partial class Hud(Game g) : Control
         Ui.Full(this);
         // Time and goal, top left.
         _weather = Ui.Icon("sun", 34, Ui.Gold);
-        _phaseChip = Ui.Chip("Open", Ui.Good, 15);
+        _phaseChip = Ui.Chip(T("common.open"), Ui.Good, 15);
         _phase = _phaseChip.GetChild<Label>(0);
         var clock = Glass(Ui.Row(14, _weather, Ui.Col(-2, _time = Ui.Label("", 30, null, true), _day = Ui.Label("", 15, Ui.Soft)), Ui.Gap(4), _phaseChip));
         _goalTitle = Ui.Label("", 18, null, true); _goalHint = Ui.Label("", 15, Ui.Soft, false, true); _goalCount = Ui.Label("", 15, Ui.Teal, true);
@@ -113,20 +113,20 @@ public partial class Hud(Game g) : Control
         _chat = Ui.Col(2); _chat.Alignment = BoxContainer.AlignmentMode.End; _chat.MouseFilter = MouseFilterEnum.Ignore;
         Ui.At(_chat, 0, 1, 22, -400, 420, 240);
         AddChild(_chat);
-        _say = Ui.Typed(new LineEdit { PlaceholderText = "Say something…", MaxLength = 160, Visible = false });
+        _say = Ui.Typed(new LineEdit { PlaceholderText = T("hud.say-something"), MaxLength = 160, Visible = false });
         Ui.At(_say, 0, 1, 22, -152, 420, 38);
         _say.TextSubmitted += t => { g.S.Net?.Talk(t); EndChat(); };
         AddChild(_say);
         AddChild(_banner = new Control { MouseFilter = MouseFilterEnum.Ignore });
         Ui.Full(_banner);
-        _shownCash = W.S.Cash;
+        _shownCash = W.S.Cash.N;
     }
 
     public void ShowKeys()
     {
         Ui.Clear(_keys);
         if (!App.I.Settings.Hints) return;
-        foreach (var (a, t) in new[] { ("map", "Stock levels"), ("build", "Move furniture"), ("computer", "Shop computer") }) _keys.AddChild(Ui.Row(7, Cap(a), Ui.Label(t, 15, Ui.Soft)));
+        foreach (var (a, t) in new[] { ("map", T("hud.stock-levels")), ("build", T("hud.move-furniture")), ("computer", T("hud.shop-computer")) }) _keys.AddChild(Ui.Row(7, Cap(a), Ui.Label(t, 15, Ui.Soft)));
     }
 
     /// <summary>Other keys have to be named now: those of a controller, or those of the keyboard again.</summary>
@@ -136,7 +136,7 @@ public partial class Hud(Game g) : Control
     public static Control Cap(string action, bool faint = false)
     {
         string key = Controls.KeyName(action), button = Pad.Active ? Pad.For(action) : "";
-        Control cap = button != "" ? new PadCap(button) : key is "LMB" or "RMB" ? Ui.Icon(key == "LMB" ? "mouse-left" : "mouse-right", 24) : Key(key switch { "MMB" => "Wheel button", _ => key });
+        Control cap = button != "" ? new PadCap(button) : key is "LMB" or "RMB" ? Ui.Icon(key == "LMB" ? "mouse-left" : "mouse-right", 24) : Key(key switch { "MMB" => T("hud.wheel-button"), _ => key });
         if (faint) cap.Modulate = new Color(1, 1, 1, 0.4f);
         return cap;
     }
@@ -184,8 +184,8 @@ public partial class Hud(Game g) : Control
         var now = (W.S.Day, W.S.Phase, W.S.Weather, W.Minute > 19 * 60 + 30);
         if (now == _now) return;
         _now = now;
-        _day.Text = $"{W.Weekday}, day {W.S.Day}";
-        (string text, var c) = W.S.Phase switch { Phase.Open => ("Open", Ui.Good), Phase.Closing => ("Closing", Ui.Gold), Phase.Morning => ("Not open yet", Ui.Blue), _ => ("Closed", Ui.Violet) };
+        _day.Text = DayText(W.S.Day);
+        (string text, var c) = W.S.Phase switch { Phase.Open => (T("common.open"), Ui.Good), Phase.Closing => (T("hud.closing"), Ui.Gold), Phase.Morning => (T("hud.not-open-yet"), Ui.Blue), _ => (T("common.closed"), Ui.Violet) };
         _phase.Text = text; _phase.AddThemeColorOverride("font_color", c.Lightened(0.15f));
         _phaseChip.AddThemeStyleboxOverride("panel", Ui.Box(new Color(c, 0.16f), 6, new Color(c, 0.45f), 1, 8, 2));
         bool dark = W.Minute > 19 * 60 + 30;
@@ -195,14 +195,15 @@ public partial class Hud(Game g) : Control
 
     private void ShowMoney(double delta)
     {
-        if (Math.Abs(_shownCash - W.S.Cash) > 0.5) { _shownCash += (W.S.Cash - _shownCash) * (1 - Math.Exp(-9 * delta)); if (Math.Abs(_shownCash - W.S.Cash) < 60) _shownCash = W.S.Cash; }
-        string cash = Money.Full((long)_shownCash);
-        if (_cash.Text != cash) { _cash.Text = cash; _cash.AddThemeColorOverride("font_color", W.S.Cash < 0 ? Ui.Bad : Ui.Text); }
-        int lv = W.S.Level, from = World.LevelXp[lv], to = lv < World.MaxLevel ? World.LevelXp[lv + 1] : from + 1;
+        double cashNow = W.S.Cash.N;
+        if (_shownCash != cashNow) { _shownCash += (cashNow - _shownCash) * (1 - Math.Exp(-9 * delta)); if (Math.Abs(_shownCash - cashNow) < 1) _shownCash = cashNow; }
+        string cash = Money.Text(Taka.Of(_shownCash));
+        if (_cash.Text != cash) { _cash.Text = cash; _cash.AddThemeColorOverride("font_color", W.S.Cash < Taka.Zero ? Ui.Bad : Ui.Text); }
+        int lv = W.S.Level, from = W.LevelXp[lv], to = lv < World.MaxLevel ? W.LevelXp[lv + 1] : from + 1;
         string stars = $"{lv}|{W.S.Xp}|{W.S.Rating:0.0}";
         if (stars == _starsNow) return;
         _starsNow = stars;
-        _level.Text = "Level " + lv;
+        _level.Text = T("common.level", lv);
         _xp.MaxValue = to - from; _xp.Value = lv < World.MaxLevel ? W.S.Xp - from : 1;
         var row = _stars.GetParent(); int at = _stars.GetIndex();
         _stars.QueueFree(); row.RemoveChild(_stars);
@@ -211,14 +212,14 @@ public partial class Hud(Game g) : Control
 
     private void ShowGoal()
     {
-        _goal.Visible = g.Mode == null && W.S.Goal < World.Goals.Length;
+        _goal.Visible = g.Mode == null && W.S.Goal < W.Economy.Goals.Length;
         if (!_goal.Visible) return;
-        var o = World.Goals[W.S.Goal];
+        var o = W.Economy.Goals[W.S.Goal];
         int have = Math.Min(W.Counted(o.Counter), o.Target);
         string now = $"{W.S.Goal}|{have}";
         if (now == _goalNow) return;
         _goalNow = now;
-        _goalTitle.Text = o.Title; _goalHint.Text = o.Hint;
+        _goalTitle.Text = o.Title.ToString(); _goalHint.Text = o.Hint.ToString();
         _goalCount.Text = o.Target > 1 ? $"{have} / {o.Target}" : "";
         _goalBar.Visible = o.Target > 1; _goalBar.MaxValue = o.Target; _goalBar.Value = have;
     }
@@ -236,8 +237,8 @@ public partial class Hud(Game g) : Control
         if (now == _alarmNow) return;
         _alarmNow = now;
         _alarmIcon.Texture = Icons.Get(thief != null ? "alert" : "bolt"); _alarmIcon.SelfModulate = c;
-        _alarmTitle.Text = thief != null ? "Shoplifter" : "Power cut";
-        _alarmText.Text = thief != null ? $"{thief.Name} has pocketed {W.Data.P(W.U(thief.Stolen).Product).Model}. Stop them before they are out of the door." : "Tills and computers are dark. Switch the power back on at the fuse box in the store room.";
+        _alarmTitle.Text = thief != null ? T("hud.shoplifter") : T("hud.power-cut");
+        _alarmText.Text = thief != null ? T("hud.has-pocketed-stop-them-before", thief.Name, W.Data.P(W.U(thief.Stolen).Product).Model) : T("hud.tills-and-computers-are-dark");
     }
 
     private void ShowHands()
@@ -254,14 +255,16 @@ public partial class Hud(Game g) : Control
             var p = W.Data.P(c.Product);
             _handPhoto.Texture = Ui.PhotoOf(p.Id);
             _handName.Text = p.Name;
-            _handCount.Text = c.Units.Count == 0 ? "The carton is empty" : $"{c.Units.Count} of {p.PackSize} in the carton";
+            _handCount.Text = c.Units.Count == 0 ? T("hud.the-carton-is-empty") : T("hud.of-in-the-carton", c.Units.Count, p.PackSize);
             return;
         }
         var top = W.Data.P(W.U(h.Units[^1]).Product);
         _handPhoto.Texture = Ui.PhotoOf(top.Id);
-        int kinds = h.Units.Select(u => W.U(u).Product).Distinct().Count(), used = h.Units.Count(u => W.U(u).Used);
-        _handName.Text = kinds == 1 && h.Units.Count == 1 ? top.Name : kinds == 1 ? $"{h.Units.Count} × {top.Name}" : $"{top.Name} and {h.Units.Count - 1} more";
-        _handCount.Text = $"{(W.Load(h) == h.Units.Count ? $"{h.Units.Count} of {World.HandLimit} in your hands" : W.Load(h) >= World.HandRoom - 1 ? $"{h.Units.Count} in your hands, no room for more" : $"{h.Units.Count} in your hands")}{(used == 0 ? "" : used == h.Units.Count ? " · used" : $" · {used} used")}";
+        int kinds = h.Units.Select(u => W.U(u).Product).Distinct().Count(), old = h.Units.Count(u => W.U(u).Used);
+        var state = W.U(h.Units[^1]).Condition;
+        string marks = old == 0 ? "" : h.Units.TrueForAll(u => W.U(u).Condition == state) ? T("hud.condition", SpecText.State(state)) : T("hud.not-new", old);
+        _handName.Text = kinds == 1 && h.Units.Count == 1 ? top.Name : kinds == 1 ? $"{h.Units.Count} × {top.Name}" : T("hud.and-more", top.Name, h.Units.Count - 1);
+        _handCount.Text = $"{(W.Load(h) == h.Units.Count ? T("hud.of-in-your-hands", h.Units.Count, World.HandLimit) : W.Load(h) >= World.HandRoom - 1 ? T("hud.in-your-hands-no-room", h.Units.Count) : T("hud.in-your-hands", h.Units.Count))}{marks}";
     }
 
     /// <summary>The list of things to fetch, ticked off as they are found.</summary>
@@ -304,8 +307,8 @@ public partial class Hud(Game g) : Control
         if (first)
         {
             var walk = Pad.Active ? Ui.Row(9, Cap("forward")) : Ui.Row(4, Cap("forward"), Cap("left"), Cap("back"), Cap("right"), Ui.Gap(3));
-            walk.AddChild(Ui.Label("Walk", 17));
-            foreach (var part in new Control[] { walk, Ui.Row(9, Pad.Active ? new PadCap("R") : Ui.Icon("mouse", 24), Ui.Label("Look around", 17)), Ui.Row(9, Cap("run"), Ui.Label("Run", 17)) }) _prompts.AddChild(Glass(part, 11, 6));
+            walk.AddChild(Ui.Label(T("hud.walk"), 17));
+            foreach (var part in new Control[] { walk, Ui.Row(9, Pad.Active ? new PadCap("R") : Ui.Icon("mouse", 24), Ui.Label(T("common.look-around"), 17)), Ui.Row(9, Cap("run"), Ui.Label(T("hud.run"), 17)) }) _prompts.AddChild(Glass(part, 11, 6));
         }
         foreach (var p in it.Prompts)
         {
@@ -315,8 +318,10 @@ public partial class Hud(Game g) : Control
 
     // ---- messages
 
+    public void Refused(Msg why) => Refused(why.ToString());
     public void Refused(string why) { _refused.Text = why; _refuse = 2.6; App.I.Sound.Play("no"); Pad.Rumble(0.35f, 0, 0.09f); }
 
+    public void Toast(Msg text, string tone, string? icon = null, string? title = null) => Toast(text.ToString(), tone, icon, title);
     public void Toast(string text, string tone, string? icon = null, string? title = null)
     {
         // The same words again: the card that is still there stays longer.
@@ -338,10 +343,10 @@ public partial class Hud(Game g) : Control
         App.I.Sound.Play(tone is "bad" or "warn" ? "note-bad" : "note");
     }
 
-    /// <summary>A sum that rises beside the cash, such as +$249.99.</summary>
-    private void Pop(long cents)
+    /// <summary>A sum that rises beside the cash, such as +৳২,৪৫০.</summary>
+    private void Pop(Taka amount)
     {
-        var l = Ui.Label(Money.Signed(cents), 20, cents > 0 ? Ui.Good : Ui.Coral, true).Right();
+        var l = Ui.Label(Money.Signed(amount), 20, amount > Taka.Zero ? Ui.Good : Ui.Coral, true).Right();
         l.AddThemeConstantOverride("outline_size", 6); l.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.5f));
         _pops.AddChild(l);
         while (_pops.GetChildCount() > 4) { var old = _pops.GetChild(0); _pops.RemoveChild(old); old.QueueFree(); }
@@ -369,20 +374,20 @@ public partial class Hud(Game g) : Control
         if (e.Kind.StartsWith("note:")) { Toast(e.Text, e.Kind[5..]); return; }
         switch (e.Kind)
         {
-            case "sale": Pop(e.Cents); break;
-            case "news": Toast(e.Text, "news", null, "News"); break;
-            case "ordered": Pop(-e.Cents); Toast($"Ordered from {e.Text}.", "good"); break;
-            case "claimed": Pop(e.Cents); Toast(e.B == 1 ? $"{e.Text} takes the carton back and pays {Money.Text(e.Cents)}." : $"{e.Text} pays {Money.Text(e.Cents)}.", "good", "truck"); break;
-            case "weborder": Toast($"{e.Text} · {Money.Text(e.Cents)}", "web", null, "New online order"); break;
+            case "sale": Pop(e.Amount); break;
+            case "news": Toast(e.Text, "news", null, T("common.news")); break;
+            case "ordered": Pop(-e.Amount); Toast(T("common.ordered-from", e.Text), "good"); break;
+            case "claimed": Pop(e.Amount); Toast(e.B == 1 ? T("hud.takes-the-carton-back-and", e.Text, e.Amount) : T("hud.pays", e.Text, e.Amount), "good", "truck"); break;
+            case "weborder": Toast($"{e.Text} · {Money.Text(e.Amount)}", "web", null, T("hud.new-online-order")); break;
             case "review": Toast(e.Text, "star", "star", new string('★', e.A) + new string('☆', 5 - e.A)); break;
-            case "job": Toast(W.JobById(e.A) is { } taken ? $"{taken.Customer}: {taken.Title}" : "", "good", "wrench", "Job accepted"); break;
-            case "promoted": Toast($"{e.Text} is {(W.StaffById(e.A) is { } up ? World.TitleOf(up).ToLowerInvariant() : "senior")} now.", "good", "medal", "Promotion"); break;
-            case "hired": Toast($"{e.Text} starts right away.", "good", "user", "Welcome to the team"); break;
-            case "driver": Toast($"{W.StaffById(e.A)?.Name.Split(' ')[0]} takes {(e.B == 1 ? "a parcel" : $"{e.B} parcels")} to customers in town.", "good", "truck"); break;
+            case "job": Toast(W.JobById(e.A) is { } taken ? $"{taken.Customer}: {taken.Title}" : "", "good", "wrench", T("hud.job-accepted")); break;
+            case "promoted": Toast(T("hud.is-now", e.Text, W.StaffById(e.A) is { } up ? World.TitleInText(up) : default(Msg)), "good", "medal", T("hud.promotion")); break;
+            case "hired": Toast(T("hud.starts-right-away", e.Text), "good", "user", T("hud.welcome-to-the-team")); break;
+            case "driver": Toast(T("hud.takes-to-customers-in-town", W.StaffById(e.A) is { } driver ? World.First(driver) : default, e.B == 1 ? T("hud.a-parcel") : T("hud.parcels", e.B)), "good", "truck"); break;
             case "regular": g.Bubbles.Heart(e.B); break;
-            case "courier": Toast("The courier has picked up your parcels.", "good", "truck"); break;
-            case "goal": Banner("Goal reached", e.Text + (e.Cents > 0 ? $"  ·  {Money.Signed(e.Cents)}" : ""), "flag", Ui.Teal); App.I.Sound.Play("goal"); break;
-            case "level": Banner($"Level {e.A}", "New: " + string.Join(", ", W.NewAt(e.A).Take(6)) + ".", "star", Ui.Gold); App.I.Sound.Play("level"); break;
+            case "courier": Toast(T("hud.the-courier-has-picked-up"), "good", "truck"); break;
+            case "goal": Banner(T("hud.goal-reached"), e.Text + (e.Amount > Taka.Zero ? $"  ·  {Money.Signed(e.Amount)}" : ""), "flag", Ui.Teal); App.I.Sound.Play("goal"); break;
+            case "level": Banner(T("common.level", e.A), T("hud.new", string.Join(", ", W.NewAt(e.A).Take(6))), "star", Ui.Gold); App.I.Sound.Play("level"); break;
             case "help": App.I.Sound.Play("ask", new Vector3(e.X, 1.6f, e.Z)); break;
         }
     }

@@ -194,8 +194,8 @@ public partial class FurnitureView : Node3D
     /// <summary>The chair to sit in is the best one on the shelves; an empty shop shows the middle one.</summary>
     private void Exhibit(Sim.World w)
     {
-        string best = ""; long price = -1;
-        foreach (var f in w.S.Furniture) foreach (var l in f.Lanes) if (l.Product != best && w.Data.P(l.Product) is { Category: "chair" } p && p.BasePriceCents > price) { best = p.Id; price = p.BasePriceCents; }
+        string best = ""; var price = new Taka(-1);
+        foreach (var f in w.S.Furniture) foreach (var l in f.Lanes) if (l.Product != best && w.Data.P(l.Product) is { Category: "chair" } p && p.Price > price) { best = p.Id; price = p.Price; }
         if (best == "") best = _shown != "" ? _shown : "chair-pellory-p5";
         if (best == _shown) return;
         _shown = best;

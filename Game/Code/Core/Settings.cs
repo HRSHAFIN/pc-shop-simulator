@@ -36,7 +36,11 @@ public sealed class Settings
     public bool Hints { get; set; } = true;
     public bool ChangeHelp { get; set; } = true;
     public float UiScale { get; set; } = 1;
-    public string PlayerName { get; set; } = "Owner";
+    public string PlayerName { get; set; } = DefaultName;
+    /// <summary>The name of a language file, without its ending.</summary>
+    public string Language { get; set; } = "en";
+    /// <summary>Amounts as ৳১,২৫০ instead of ৳1,250.</summary>
+    public bool BengaliDigits { get; set; } = true;
     public Dictionary<string, string> Keys { get; set; } = [];
 
     /// <summary>True until the player or the game has chosen a picture quality for the first time.</summary>
@@ -44,6 +48,10 @@ public sealed class Settings
 
     private const string File = "user://settings.json";
     public static readonly string[] Presets = ["Low", "Medium", "High", "Ultra"];
+    /// <summary>What the player is called until they choose a name.</summary>
+    public const string DefaultName = "Owner";
+    /// <summary>A quality in words.</summary>
+    public static string NameOf(string preset) => preset switch { "Low" => T("settings.low"), "Medium" => T("settings.medium"), "High" => T("settings.high"), "Ultra" => T("settings.ultra"), _ => preset };
 
     public static Settings Load()
     {
@@ -122,16 +130,22 @@ public sealed class Settings
 /// <summary>Keyboard and mouse actions with their default keys. Players can change every key.</summary>
 public static class Controls
 {
-    public static readonly (string Id, string Name, Key Key, MouseButton Mouse)[] All =
+    public static readonly (string Id, Key Key, MouseButton Mouse)[] All =
     [
-        ("forward", "Walk forward", Key.W, 0), ("back", "Walk back", Key.S, 0), ("left", "Walk left", Key.A, 0), ("right", "Walk right", Key.D, 0), ("run", "Run", Key.Shift, 0), ("crouch", "Crouch", Key.Ctrl, 0),
-        ("use", "Use, talk", Key.E, 0), ("take", "Take, put on shelf", Key.None, MouseButton.Left), ("alt", "Put back, take one", Key.None, MouseButton.Right), ("drop", "Put down", Key.Q, 0), ("extra", "Fold carton, remove label", Key.X, 0),
-        ("rotate", "Turn", Key.R, 0), ("computer", "Shop computer", Key.Tab, 0), ("build", "Move furniture", Key.B, 0), ("map", "Show stock levels", Key.F, 0), ("chat", "Chat (together)", Key.T, 0),
+        ("forward", Key.W, 0), ("back", Key.S, 0), ("left", Key.A, 0), ("right", Key.D, 0), ("run", Key.Shift, 0), ("crouch", Key.Ctrl, 0),
+        ("use", Key.E, 0), ("take", Key.None, MouseButton.Left), ("alt", Key.None, MouseButton.Right), ("drop", Key.Q, 0), ("extra", Key.X, 0),
+        ("rotate", Key.R, 0), ("computer", Key.Tab, 0), ("build", Key.B, 0), ("map", Key.F, 0), ("chat", Key.T, 0),
     ];
+
+    /// <summary>What an action does, in words.</summary>
+    public static string NameOf(string action) => action switch
+    {
+        "forward" => T("keys.forward"), "back" => T("keys.back"), "left" => T("keys.left"), "right" => T("keys.right"), "run" => T("keys.run"), "crouch" => T("keys.crouch"), "use" => T("keys.use"), "take" => T("keys.take"), "alt" => T("keys.alt"), "drop" => T("keys.drop"), "extra" => T("keys.extra"), "rotate" => T("keys.rotate"), "computer" => T("keys.computer"), "build" => T("keys.build"), "map" => T("keys.map"), "chat" => T("keys.chat"), _ => action,
+    };
 
     public static void Setup(Settings s)
     {
-        foreach (var (id, _, key, mouse) in All)
+        foreach (var (id, key, mouse) in All)
         {
             if (!InputMap.HasAction(id)) InputMap.AddAction(id);
             InputMap.ActionEraseEvents(id);
@@ -147,20 +161,20 @@ public static class Controls
     public static string Bound(Settings s, string action)
     {
         if (s.Keys.TryGetValue(action, out string? own) && own != "") return own;
-        var (_, _, key, mouse) = Array.Find(All, a => a.Id == action);
+        var (_, key, mouse) = Array.Find(All, a => a.Id == action);
         return mouse != 0 ? "Mouse " + (int)mouse : key.ToString();
     }
 
     /// <summary>The key for "next step" and the one that leads back, for labels on buttons.</summary>
-    public static string Next => Pad.Active ? Pad.Word("Y") : "Space";
-    public static string Back => Pad.Active ? Pad.Word("B") : "Esc";
+    public static string Next => Pad.Active ? Pad.Word("Y") : T("keys.space");
+    public static string Back => Pad.Active ? Pad.Word("B") : T("keys.esc");
 
     /// <summary>The key as printed on this keyboard, for prompts.</summary>
     public static string KeyName(string action)
     {
         foreach (var e in InputMap.ActionGetEvents(action))
         {
-            if (e is InputEventMouseButton m) return m.ButtonIndex switch { MouseButton.Left => "LMB", MouseButton.Right => "RMB", MouseButton.Middle => "MMB", _ => "Mouse " + (int)m.ButtonIndex };
+            if (e is InputEventMouseButton m) return m.ButtonIndex switch { MouseButton.Left => "LMB", MouseButton.Right => "RMB", MouseButton.Middle => "MMB", _ => T("keys.mouse", (int)m.ButtonIndex) };
             if (e is InputEventKey k) return OS.GetKeycodeString(DisplayServer.KeyboardGetKeycodeFromPhysical(k.PhysicalKeycode)) is { Length: > 0 } n ? n : k.PhysicalKeycode.ToString();
         }
         return "?";

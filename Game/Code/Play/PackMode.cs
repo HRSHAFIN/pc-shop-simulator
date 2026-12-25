@@ -35,7 +35,7 @@ public partial class PackMode(int table) : Mode
         var spot = W.WorkSpot(f);
         G.P.Position = new Vector3(spot.X, 0, spot.Z);
         G.P.Yaw = MathF.Atan2(-spot.DirX, -spot.DirZ); G.P.Pitch = -0.3f;
-        (_at, _far) = PackView.Focus(Current?.Box ?? "");
+        (_at, _far) = PackView.Focus(W, Current?.Box ?? "");
         Look(frame, true);
         _side = Ui.Col(12);
         var side = Ui.Card(Ui.Scroll(_side), 20, new Color(Ui.Panel, 0.94f), Ui.Line, 14);
@@ -53,7 +53,7 @@ public partial class PackMode(int table) : Mode
     {
         if (Current is not { } o) { if (W.S.WebOrders.Find(x => x.Status == "new") is { } n) G.Do(Op.StartPacking, n.Id, table); return; }
         if (Missing(o).Count > 0) { if (W.HandOf(G.S.Me).Units.Count > 0) PutIn(o); return; }
-        if (o.Box == "") { if (Array.Find(World.ShipBoxes, b => W.BoxFits(o, b)) is { } b) G.Do(Op.ChooseBox, o.Id, s: b.Id); return; }
+        if (o.Box == "") { if (Array.Find(W.ShipBoxes, b => W.BoxFits(o, b)) is { } b) G.Do(Op.ChooseBox, o.Id, s: b.Id); return; }
         if (!o.Padding && !o.Taped) { G.Do(Op.AddPadding, o.Id); return; }
         if (!o.Taped) { G.Do(Op.TapeBox, o.Id); return; }
         G.Do(Op.PrintLabel, o.Id);
@@ -65,13 +65,13 @@ public partial class PackMode(int table) : Mode
     {
         bool any = false;
         while (W.HandOf(G.S.Me).Units.Count > 0 && W.Check(G.S.Me, new Cmd(Op.PackUnit, o.Id)) == null) { G.Do(Op.PackUnit, o.Id); any = true; if (G.S.Net is { IsHost: false }) break; }
-        if (!any) G.Hud.Refused("What you carry is not part of this order.");
+        if (!any) G.Hud.Refused(T("pack.what-you-carry-is-not"));
     }
 
     public override void Frame(double delta)
     {
         if (W.FurnitureById(table) is not { } f) { G.LeaveMode(); return; }
-        var (at, far) = PackView.Focus(Current?.Box ?? "");
+        var (at, far) = PackView.Focus(W, Current?.Box ?? "");
         float k = 1 - MathF.Exp(-5 * (float)delta);
         _at = _at.Lerp(at, k); _far = Mathf.Lerp(_far, far, k);
         Look(FurnitureView.At(f, W.Data.F(f.Def)), false);
@@ -84,62 +84,62 @@ public partial class PackMode(int table) : Mode
         if (o == null) List(); else Work(o);
     }
 
-    private Control Head(string text) => Ui.Row(10, Ui.Icon("box", 24, Ui.Teal), Ui.Label(text, 22, null, true).Wide(), Ui.IconButton("x", G.LeaveMode, $"Leave ({Controls.Back})", 18, Ui.Soft));
+    private Control Head(string text) => Ui.Row(10, Ui.Icon("box", 24, Ui.Teal), Ui.Label(text, 22, null, true).Wide(), Ui.IconButton("x", G.LeaveMode, T("common.leave", Controls.Back), 18, Ui.Soft));
 
     private void List()
     {
-        _side.AddChild(Head("Online orders"));
+        _side.AddChild(Head(T("pack.online-orders")));
         var open = W.S.WebOrders.Where(x => x.Status == "new").OrderBy(x => x.ShipBy).ThenBy(x => x.Id).ToList();
         int ready = W.S.WebOrders.Count(x => x.Status == "packed" && x.Method != "pickup");
-        if (ready > 0) _side.AddChild(Ui.Label($"{ready} {(ready == 1 ? "parcel waits" : "parcels wait")} for the courier (12:00 and 17:00).", 16, Ui.Good, false, true));
-        if (open.Count == 0) { _side.AddChild(Ui.Label(W.S.WebOpen ? "No open orders right now." : "Open the online store on the shop computer to receive orders.", 17, Ui.Soft, false, true)); return; }
+        if (ready > 0) _side.AddChild(Ui.Label(T("pack.for-the-courier-12-00", ready), 16, Ui.Good, false, true));
+        if (open.Count == 0) { _side.AddChild(Ui.Label(W.S.WebOpen ? T("pack.no-open-orders-right-now") : T("pack.open-the-online-store-on"), 17, Ui.Soft, false, true)); return; }
         foreach (var o in open)
         {
-            var c = Ui.Col(6, Ui.Row(8, Ui.Label(o.Name, 18, null, true).Wide(), Ui.Chip(Array.Find(World.ShipMethods, m => m.Id == o.Method)!.Name, o.Method == "express" ? Ui.Coral : Ui.Blue)));
+            var c = Ui.Col(6, Ui.Row(8, Ui.Label(o.Name, 18, null, true).Wide(), Ui.Chip(Array.Find(W.Economy.Shipping, m => m.Id == o.Method)!.Name, o.Method == "express" ? Ui.Coral : Ui.Blue)));
             foreach (var l in o.Lines) c.AddChild(Ui.Row(10, Ui.Photo(l.Product, 40), Ui.Line1($"{l.Qty} × {W.Data.P(l.Product).Name}", 16)));
-            c.AddChild(Ui.Row(8, Ui.Label(o.ShipBy <= W.S.Day ? "Send today" : "Send by tomorrow", 15, o.ShipBy < W.S.Day ? Ui.Bad : o.ShipBy == W.S.Day ? Ui.Gold : Ui.Soft).Wide(), Ui.Button("Pack this", () => G.Do(Op.StartPacking, o.Id, table), "main")));
+            c.AddChild(Ui.Row(8, Ui.Label(o.ShipBy <= W.S.Day ? T("pack.send-today") : T("pack.send-by-tomorrow"), 15, o.ShipBy < W.S.Day ? Ui.Bad : o.ShipBy == W.S.Day ? Ui.Gold : Ui.Soft).Wide(), Ui.Button(T("pack.pack-this"), () => G.Do(Op.StartPacking, o.Id, table), "main")));
             _side.AddChild(Ui.Card(c, 12));
         }
     }
 
     private void Work(WebOrder o)
     {
-        _side.AddChild(Head("Parcel for " + o.Name));
-        _side.AddChild(Ui.Row(8, Ui.Chip(Array.Find(World.ShipMethods, m => m.Id == o.Method)!.Name, o.Method == "express" ? Ui.Coral : Ui.Blue), Ui.Label(o.Town, 16, Ui.Soft)));
+        _side.AddChild(Head(T("pack.parcel-for", o.Name)));
+        _side.AddChild(Ui.Row(8, Ui.Chip(Array.Find(W.Economy.Shipping, m => m.Id == o.Method)!.Name, o.Method == "express" ? Ui.Coral : Ui.Blue), Ui.Label(o.Town, 16, Ui.Soft)));
         var missing = Missing(o);
         foreach (var l in o.Lines)
         {
             int left = missing.Find(m => m.Line == l).Left;
-            _side.AddChild(Ui.Card(Ui.Row(12, Ui.Photo(l.Product, 46), Ui.Col(0, Ui.Line1($"{l.Qty} × {W.Data.P(l.Product).Name}", 17, null, true), Ui.Label(left == 0 ? "In the parcel" : "Fetch it: " + PickList.Where(W, l.Product), 15, left == 0 ? Ui.Good : Ui.Gold, false, true)).Wide(), Ui.Icon(left == 0 ? "check" : "hand", 22, left == 0 ? Ui.Good : Ui.Gold)), 10));
+            _side.AddChild(Ui.Card(Ui.Row(12, Ui.Photo(l.Product, 46), Ui.Col(0, Ui.Line1($"{l.Qty} × {W.Data.P(l.Product).Name}", 17, null, true), Ui.Label(left == 0 ? T("pack.in-the-parcel") : T("pack.fetch-it", PickList.Where(W, l.Product)), 15, left == 0 ? Ui.Good : Ui.Gold, false, true)).Wide(), Ui.Icon(left == 0 ? "check" : "hand", 22, left == 0 ? Ui.Good : Ui.Gold)), 10));
         }
         if (missing.Count > 0)
         {
             var h = W.HandOf(G.S.Me);
             bool have = h.Units.Exists(u => missing.Exists(m => m.Line.Product == W.U(u).Product));
-            if (have) _side.AddChild(Ui.Button($"Put in what you carry ({Controls.Next})", () => PutIn(o), "main", "hand"));
+            if (have) _side.AddChild(Ui.Button(T("pack.put-in-what-you-carry", Controls.Next), () => PutIn(o), "main", "hand"));
             else
             {
-                _side.AddChild(Ui.Label("Take the goods from the shelf or a carton, up to eight at a time, and come back to this table.", 16, Ui.Soft, false, true));
-                _side.AddChild(Ui.Button("Go and fetch them", () => { G.Picks = new PickList("Order for " + o.Name, [.. missing.SelectMany(m => Enumerable.Repeat(m.Line.Product, m.Line.Qty))], 0, o.Id); G.LeaveMode(); }, "main", "list"));
+                _side.AddChild(Ui.Label(T("pack.take-the-goods-from-the"), 16, Ui.Soft, false, true));
+                _side.AddChild(Ui.Button(T("pack.go-and-fetch-them"), () => { G.Picks = new PickList(T("pack.order-for", o.Name), [.. missing.SelectMany(m => Enumerable.Repeat(m.Line.Product, m.Line.Qty))], 0, o.Id); G.LeaveMode(); }, "main", "list"));
             }
         }
-        _side.AddChild(Ui.Label("Box", 16, Ui.Soft));
+        _side.AddChild(Ui.Label(T("common.box"), 16, Ui.Soft));
         var boxes = Ui.Row(8);
-        foreach (var b in World.ShipBoxes)
+        foreach (var b in W.ShipBoxes)
         {
             var q = Ui.Button($"{b.Id}\n{Money.Text(b.Cost)}", () => G.Do(Op.ChooseBox, o.Id, s: b.Id)).Wide();
-            q.Disabled = o.Taped || !W.BoxFits(o, b); q.TooltipText = $"{b.Name}: {b.W * 100:0} × {b.D * 100:0} × {b.H * 100:0} cm";
+            q.Disabled = o.Taped || !W.BoxFits(o, b); q.TooltipText = T("pack.cm", b.Name, b.W * 100, b.D * 100, b.H * 100);
             if (o.Box == b.Id) q.AddThemeStyleboxOverride("normal", Ui.Box(new Color("17332f"), 8, Ui.Teal, 2, 10, 8));
             boxes.AddChild(q);
         }
         _side.AddChild(boxes);
         Control Toggle(string text, bool on, Action act, string tip) { var c = new CheckButton { Text = text, ButtonPressed = on, FocusMode = Control.FocusModeEnum.None, Disabled = o.Taped, TooltipText = tip }; c.Pressed += act; return c; }
-        _side.AddChild(Toggle("Air cushions, $0.35", o.Padding, () => G.Do(Op.AddPadding, o.Id), "Protects the goods on the way. Without them parcels arrive broken much more often."));
-        _side.AddChild(Toggle("Thank-you card, $0.05", o.Paper, () => G.Do(Op.AddPaper, o.Id), "People mention it in their reviews."));
+        _side.AddChild(Toggle(T("pack.air-cushions", W.Economy.Padding), o.Padding, () => G.Do(Op.AddPadding, o.Id), T("pack.protects-the-goods-on-the")));
+        _side.AddChild(Toggle(T("pack.thank-you-card", W.Economy.WrapPaper), o.Paper, () => G.Do(Op.AddPaper, o.Id), T("pack.people-mention-it-in-their")));
         bool sealer = W.HasTool("sealer") && !o.Taped && !W.S.PowerOut;
-        var tape = Ui.Button(o.Taped ? "Taped" : sealer ? "Seal and label" : "Tape it shut", () => G.Do(Op.TapeBox, o.Id), o.Taped ? "" : "main"); tape.Disabled = o.Taped;
-        var label = sealer ? null : Ui.Button("Print the label", () => G.Do(Op.PrintLabel, o.Id), o.Taped ? "main" : ""); label?.Disabled = !o.Taped;
+        var tape = Ui.Button(o.Taped ? T("pack.taped") : sealer ? T("pack.seal-and-label") : T("pack.tape-it-shut"), () => G.Do(Op.TapeBox, o.Id), o.Taped ? "" : "main"); tape.Disabled = o.Taped;
+        var label = sealer ? null : Ui.Button(T("pack.print-the-label"), () => G.Do(Op.PrintLabel, o.Id), o.Taped ? "main" : ""); label?.Disabled = !o.Taped;
         _side.AddChild(Ui.Row(8, tape.Wide(), label?.Wide()));
-        _side.AddChild(Ui.Button("Cancel this order", () => G.Do(Op.CancelWeb, o.Id), "flat"));
+        _side.AddChild(Ui.Button(T("common.cancel-this-order"), () => G.Do(Op.CancelWeb, o.Id), "flat"));
     }
 }

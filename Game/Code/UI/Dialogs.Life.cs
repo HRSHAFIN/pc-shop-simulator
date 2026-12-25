@@ -13,8 +13,8 @@ public partial class SuspectSheet(Game g, int customer) : TalkSheet(g, customer)
 
     protected override void Fill()
     {
-        Body.AddChild(Ui.Label("Did they put something in a pocket? If you are right, you get it back. If you are wrong, they leave offended and tell others about it.", 17, Ui.Soft, false, true));
-        Body.AddChild(Ui.Row(10, Ui.Button("Leave them alone", () => G.Close(this)), Ui.Spring(), Ui.Button("Please show me your pockets", () => { if (G.Do(Op.Confront, Id)) G.Close(this); }, "danger", "hand")));
+        Body.AddChild(Ui.Label(T("dialog.did-they-put-something-in"), 17, Ui.Soft, false, true));
+        Body.AddChild(Ui.Row(10, Ui.Button(T("dialog.leave-them-alone"), () => G.Close(this)), Ui.Spring(), Ui.Button(T("dialog.please-show-me-your-pockets"), () => { if (G.Do(Op.Confront, Id)) G.Close(this); }, "danger", "hand")));
     }
 }
 
@@ -22,40 +22,37 @@ public partial class SuspectSheet(Game g, int customer) : TalkSheet(g, customer)
 public partial class TradeSheet(Game g, int customer) : ServiceSheet(g, customer)
 {
     protected override float Wide => 760;
-    private long _bid;
+    private Taka _bid;
     private Label _bidText = null!;
     private Button _offer = null!;
-
-    private static string Kind(string category) => category switch { "gpu" => "graphics card", "cpu" => "processor", "ram" => "memory", "ssd" or "hdd" => "drive", "psu" => "power supply", "mobile" => "laptop part", _ => GameData.CategoryName(category).ToLowerInvariant().TrimEnd('s') };
 
     protected override void Fill()
     {
         if (C is not { } c || c.Wants.Count == 0) return;
         var p = W.Data.P(c.Wants[0].Brand);
-        Body.AddChild(Speech(c.Say != "" ? c.Say : $"Hi! Would you buy this {Kind(p.Category)}? {c.Wants[0].Fits}"));
-        long market = W.Market(p.Id).Price, sells = Math.Max(1, (long)Math.Round(W.PriceOf(p.Id) * (100 - World.UsedOff) / 100.0));
-        var state = c.Checked ? c.Found switch { Defect.Dead => ("Tested: it does not work", Ui.Bad, "x"), Defect.Unstable => ("Tested: it crashes under load", Ui.Coral, "alert"), Defect.Cosmetic => ("Tested: it works, with a few scratches", Ui.Good, "check"), _ => ("Tested: it works", Ui.Good, "check") } : ("Not tested", Ui.Gold, "help");
-        var facts = Ui.Col(5, Ui.Row(8, Ui.Label(p.Name, 19, null, true), Ui.Chip("used", Ui.Gold, 13)), Ui.Line1(SpecText.Short(p), 15, Ui.Soft), Ui.Row(7, Ui.Icon(state.Item3, 17, state.Item2), Ui.Label(state.Item1, 16, state.Item2, true)));
+        Body.AddChild(Speech(c.Say.Empty ? W.Explain(c) : c.Say));
+        Taka market = W.Market(p.Id).Price, sells = World.Less(W.PriceOf(p.Id), W.OffFor(Condition.Used)), left = W.Net(sells) - c.Offer;
+        var state = c.Checked ? c.Found switch { Defect.Dead => (T("dialog.tested-it-does-not-work"), Ui.Bad, "x"), Defect.Unstable => (T("dialog.tested-it-crashes-under-load"), Ui.Coral, "alert"), Defect.Cosmetic => (T("dialog.tested-it-works-with-a"), Ui.Good, "check"), _ => (T("dialog.tested-it-works"), Ui.Good, "check") } : (T("dialog.not-tested"), Ui.Gold, "help");
+        var facts = Ui.Col(5, Ui.Row(8, Ui.Label(p.Name, 19, null, true), Ui.Chip(SpecText.State(Condition.Used), Ui.Gold, 13)), Ui.Line1(SpecText.Short(p), 15, Ui.Soft), Ui.Row(7, Ui.Icon(state.Item3, 17, state.Item2), Ui.Label(state.Item1, 16, state.Item2, true)));
         Body.AddChild(Ui.Row(16, Ui.Card(Ui.Photo(p.Id, 92), 8, Ui.Ink), facts.Wide().Mid()));
-        if (_bid <= 0 || _bid >= c.Offer) _bid = Step(c.Offer * 0.85, c.Offer);
-        var money = Ui.Col(6, Line("They ask", Money.Text(c.Offer), Ui.Gold, true), Line("New ones cost on the market", Money.Text(market)), Line($"Sells in your shop for ({World.UsedOff} % off)", Money.Text(sells)));
-        money.AddChild(Line("Left for you after tax, if you pay what they ask", Money.Text((long)(sells / (1 + W.TaxRate)) - c.Offer), (long)(sells / (1 + W.TaxRate)) > c.Offer ? Ui.Good : Ui.Bad));
+        if (_bid == Taka.Zero || _bid >= c.Offer) _bid = World.Agreed(c.Offer * 0.85);
+        var money = Ui.Col(6, Line(T("dialog.they-ask"), Money.Text(c.Offer), Ui.Gold, true), Line(T("dialog.new-ones-cost-on-the"), Money.Text(market)), Line(T("dialog.sells-in-your-shop-for", W.OffFor(Condition.Used)), Money.Text(sells)));
+        money.AddChild(Line(T("dialog.left-for-you-after-tax-2"), Money.Text(left), left > Taka.Zero ? Ui.Good : Ui.Bad));
         Body.AddChild(Ui.Card(money, 14));
         // The offer moves in steps, so that nobody has to type.
         _bidText = Ui.Label("", 22, null, true).Centre().Min(110);
-        void Show() { _bidText.Text = Money.Text(_bid); _offer.Text = c.Rounds > 0 ? "Offer again" : "Offer this"; }
-        void Move(double k) { _bid = Math.Clamp(Step(_bid + c.Offer * k, c.Offer), 100, Math.Max(100, c.Offer - 100)); Show(); }
+        void Show() { _bidText.Text = Money.Text(_bid); _offer.Text = c.Rounds > 0 ? T("dialog.offer-again") : T("dialog.offer-this"); }
+        long step = Math.Max(World.BidStep(c.Offer), World.Agreed(c.Offer * 0.05).N);
+        void Move(int by) { _bid = Taka.Max(new(10), Taka.Min(c.Offer - new Taka(World.BidStep(c.Offer)), _bid + new Taka(by * step))); Show(); }
         _offer = Ui.Button("", () => Answer(2, _bid));
-        var bid = Ui.Row(6, Ui.IconButton("minus", () => Move(-0.05), "Less", 18), _bidText, Ui.IconButton("plus", () => Move(0.05), "More", 18), _offer);
-        Show(); bid.Visible = c.Offer > 200;
-        Body.AddChild(Ui.Row(10, Ui.Button("No, thank you", () => Answer(0)), c.Checked ? null : Ui.Button("Test it first", () => Answer(3), "", "gauge"), Ui.Spring(), bid, Ui.Button($"Buy for {Money.Text(c.Offer)}", () => Answer(1), "main", "check")));
+        var bid = Ui.Row(6, Ui.IconButton("minus", () => Move(-1), T("common.less"), 18), _bidText, Ui.IconButton("plus", () => Move(1), T("common.more"), 18), _offer);
+        Show(); bid.Visible = c.Offer > new Taka(20);
+        Body.AddChild(Ui.Row(10, Ui.Button(T("dialog.no-thank-you"), () => Answer(0)), c.Checked ? null : Ui.Button(T("dialog.test-it-first"), () => Answer(3), "", "gauge"), Ui.Spring(), bid, Ui.Button(T("dialog.buy-for", c.Offer), () => Answer(1), "main", "check")));
     }
 
-    private static long Step(double cents, long ask) { long step = ask > 20_000 ? 500 : ask > 4_000 ? 100 : 50; return Math.Max(100, (long)Math.Round(cents / step) * step); }
-
-    private void Answer(int what, long bid = 0)
+    private void Answer(int what, Taka bid = default)
     {
-        if (!G.Do(Op.TradeIn, Id, what, n: bid)) return;
+        if (!G.Do(Op.TradeIn, Id, what, n: bid.N)) return;
         // Over a network the answer takes a moment; the window follows when it has arrived.
         if (what is 0 or 1) G.Close(this); else Seen();
     }
@@ -78,14 +75,14 @@ public partial class OrderSheet(Game g, int customer) : ServiceSheet(g, customer
     protected override void Fill()
     {
         if (C is not { } c || W.ContractById(c.OrderId) is not { } q) return;
-        Body.AddChild(Speech($"Good day! I'm here for {q.Company}. You have something ready for us?"));
+        Body.AddChild(Speech(T("dialog.good-day-im-here-for", q.Company)));
         var list = Ui.Col(8);
         foreach (var l in q.Lines) list.AddChild(Ui.Row(14, Ui.Photo(l.Product, 52), Ui.Label($"{l.Qty} × {W.Data.P(l.Product).Name}", 18).Wide(), Ui.Label(Money.Text(l.Cost * l.Qty), 18, null, true)));
         list.AddChild(new HSeparator());
-        list.AddChild(Line("They pay", Money.Text(q.Price), Ui.Good, true));
+        list.AddChild(Line(T("dialog.they-pay"), Money.Text(q.Price), Ui.Good, true));
         Body.AddChild(Ui.Card(list, 16));
-        string? no = W.Check(G.S.Me, new Cmd(Op.HandOver, Id));
+        string? no = W.Check(G.S.Me, new Cmd(Op.HandOver, Id))?.ToString();
         if (no != null) Body.AddChild(Ui.Row(8, Ui.Icon("alert", 18, Ui.Coral), Ui.Label(no, 16, Ui.Coral, false, true).Wide()));
-        Body.AddChild(Ui.Row(10, Ui.Spring(), Ui.Button("Hand it over", () => { if (G.Do(Op.HandOver, Id)) G.Close(this); }, "main", "check")));
+        Body.AddChild(Ui.Row(10, Ui.Spring(), Ui.Button(T("dialog.hand-it-over"), () => { if (G.Do(Op.HandOver, Id)) G.Close(this); }, "main", "check")));
     }
 }

@@ -1,5 +1,5 @@
-# Menus and settings.
-menu ; wait 1.0
+# Menus and settings. The first shop is only there so that the list of saved games is not empty.
+start seed=5 days=1 ticks=60 ; wait 0.3 ; sheet pause ; wait 0.3 ; ui Save the game ; wait 0.5 ; shot m0_save ; close ; menu ; wait 1.0
 shot m1_menu
 ui New game ; wait 0.6
 shot m2_new

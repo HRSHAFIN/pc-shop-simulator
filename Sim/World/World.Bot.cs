@@ -28,13 +28,13 @@ public sealed partial class World
         }
 
         /// <summary>Carries out an action some other way, for example so that friends hear of it. Null: directly in the shop.</summary>
-        public Func<Cmd, string?>? Send;
+        public Func<Cmd, Msg?>? Send;
 
         private bool Do(Op op, int a = 0, int b = 0, int c = 0, float x = 0, float z = 0, string s = "", long n = 0)
         {
             var cmd = new Cmd(op, a, b, c, x, z, s, n);
-            string? no = Send != null ? Send(cmd) : w.Do(me, cmd);
-            if (no != null) { string key = op + ": " + no; Refused[key] = Refused.GetValueOrDefault(key) + 1; }
+            var no = Send != null ? Send(cmd) : w.Do(me, cmd);
+            if (no is { } why) { string key = $"{op}: {why}"; Refused[key] = Refused.GetValueOrDefault(key) + 1; }
             return no == null;
         }
 
@@ -91,10 +91,10 @@ public sealed partial class World
                         case "order": if (w.Check(me, new Cmd(Op.HandOver, k.Id)) != null) continue; Do(Op.HandOver, k.Id); break;
                         case "sell":
                             // Tests it, bargains once, and buys what is sound.
-                            long market = w.Market(k.Wants[0].Brand).Price;
+                            var market = w.Market(k.Wants[0].Brand).Price;
                             if (!k.Checked) Do(Op.TradeIn, k.Id, 3);
                             else if (k.Found is Defect.Dead or Defect.Unstable || w.S.Cash < k.Offer * 4) Do(Op.TradeIn, k.Id, 0);
-                            else if (k.Offer > market * 0.45 && k.Rounds == 0) Do(Op.TradeIn, k.Id, 2, n: Math.Max(100, k.Offer * 85 / 100));
+                            else if (k.Offer > market * 0.45 && k.Rounds == 0) Do(Op.TradeIn, k.Id, 2, n: Math.Max(10, (k.Offer * 0.85).To(10).N));
                             else Do(Op.TradeIn, k.Id, k.Offer <= market * 0.6 ? 1 : 0);
                             _loose = true;
                             break;
@@ -110,7 +110,7 @@ public sealed partial class World
                 {
                     case TillStep.Scan: if (w.Check(me, new Cmd(Op.Scan, t.Id)) == null) { Do(Op.Scan, t.Id); return 9; } return 2;
                     case TillStep.Pay: Do(Op.TakePayment, t.Id); return 12;
-                    case TillStep.Change: Do(Op.GiveChange, t.Id, n: t.Tendered - t.Due); return 15;
+                    case TillStep.Change: Do(Op.GiveChange, t.Id, n: (t.Tendered - t.Due).N); return 15;
                 }
                 return 3;
             }
@@ -123,7 +123,7 @@ public sealed partial class World
             {
                 if (c.Doing == Doing.Haggle)
                 {
-                    bool ok = w.HasUnit(c.UnitId) && c.Offer > w.U(c.UnitId).Cost * 1.05;
+                    bool ok = w.HasUnit(c.UnitId) && c.Offer > w.U(c.UnitId).Cost * 1.03;
                     Do(Op.Haggle, c.Id, ok ? 1 : 0);
                     return 30;
                 }
@@ -201,32 +201,32 @@ public sealed partial class World
         {
             Orders();
             var s = w.S;
-            if (s.Level >= LoyaltyLevel && !s.Loyalty && s.Cash > 300_000) Do(Op.SetPolicy, 1, s: "loyalty");
-            if (Furnishes && w.Cameras == 0 && s.Level >= 3 && s.Cash > 250_000) TryPlace("Camera", 1);
-            if (s.AdDaysLeft == 0 && s.Level >= 4 && s.Day % 9 == 0 && s.Cash > 900_000 && w.Check(me, new Cmd(Op.StartAds, S: "evening")) == null) Do(Op.StartAds, s: "evening");
+            if (s.Level >= LoyaltyLevel && !s.Loyalty && s.Cash.N > 180_000) Do(Op.SetPolicy, 1, s: "loyalty");
+            if (Furnishes && w.Cameras == 0 && s.Level >= 3 && s.Cash.N > 120_000) TryPlace("Camera", 1);
+            if (s.AdDaysLeft == 0 && s.Level >= 4 && s.Day % 9 == 0 && s.Cash.N > 400_000 && w.Check(me, new Cmd(Op.StartAds, S: "evening")) == null) Do(Op.StartAds, s: "evening");
             int packing = w.Data.Furniture.Count(f => f.Kind == "packing");
-            foreach (var t in Tools) if (s.Cash > t.Price * 12 && w.Check(me, new Cmd(Op.BuyTool, S: t.Id)) == null) Do(Op.BuyTool, s: t.Id);
+            foreach (var t in w.Economy.Tools) if (s.Cash > t.Price * 12 && w.Check(me, new Cmd(Op.BuyTool, S: t.Id)) == null) Do(Op.BuyTool, s: t.Id);
             if (Expands && s.Stage < 3)
-                foreach (var e in Expansions)
+                foreach (var e in w.Economy.Expansions)
                     if (e.Stage == s.Stage + 1 && s.Level >= e.Level && s.Cash > e.Price * 1.4) Do(Op.Expand);
             // More shelves when what we own no longer fits.
             int free = s.Furniture.Sum(f => w.Data.F(f.Def).HoldsStock ? w.Data.F(f.Def).Levels.Count(l => true) * 2 - Math.Min(f.Lanes.Count, w.Data.F(f.Def).Levels.Count * 2) : 0);
-            if (Furnishes && free < 6 && s.Cash > 300_000) TryPlace("Gondola", 1);
-            if (s.Level >= 3 && Web && !s.Furniture.Exists(f => w.Data.F(f.Def).Kind == "packing") && s.Cash > 200_000) TryPlace("PackingTable", 2);
+            if (Furnishes && free < 6 && s.Cash.N > 130_000) TryPlace("Gondola", 1);
+            if (s.Level >= 3 && Web && !s.Furniture.Exists(f => w.Data.F(f.Def).Kind == "packing") && s.Cash.N > 90_000) TryPlace("PackingTable", 2);
             if (s.Level >= WebLevel && Web && !s.WebOpen && s.Furniture.Exists(f => w.Data.F(f.Def).Kind == "packing")) Do(Op.OpenWeb, 1);
-            if (s.Day == 1) Do(Op.SetPrice, s: "mouse-quillon-m1", n: Det.ShopPrice(w.Market("mouse-quillon-m1").Price));
+            if (s.Day == 1) Do(Op.SetPrice, s: "mouse-quillon-m1", n: w.Market("mouse-quillon-m1").Price.Shop().N);
             foreach (var p in s.Staff.ToArray()) if (w.Check(me, new Cmd(Op.Promote, p.Id)) == null) Do(Op.Promote, p.Id);
-            if (Hires && s.Cash > (EagerToHire ? 60_000 : 450_000))
+            if (Hires && s.Cash.N > (EagerToHire ? 40_000 : 200_000))
                 foreach (string role in new[] { "cashier", "stocker", "technician", "packer", "adviser", "driver", "manager" })
                 {
                     if (role is "packer" or "driver" && !s.WebOpen) continue;
                     if (s.Staff.Count(x => x.Role == role) >= (EagerToHire && s.Stage > 1 && role is "cashier" or "stocker" && EagerToHire ? 2 : 1) || s.Applicants.Find(x => x.Role == role) is not { } a) continue;
-                    if (w.Check(me, new Cmd(Op.Hire, a.Id)) == null && (EagerToHire || s.Staff.Sum(x => x.Wage) + a.Wage < Income() * 0.45)) { Do(Op.Hire, a.Id); break; }
+                    if (w.Check(me, new Cmd(Op.Hire, a.Id)) == null && (EagerToHire || (s.Staff.Sum(x => x.Wage) + a.Wage) / Taka.Of(Income() + 1) < 0.45)) { Do(Op.Hire, a.Id); break; }
                 }
             Order();
         }
 
-        private double Income() => w.S.Days.Count == 0 ? 0 : w.S.Days.TakeLast(3).Average(d => (double)(d.Money.GetValueOrDefault("sales") + d.Money.GetValueOrDefault("online") + d.Money.GetValueOrDefault("services") - d.CostOfGoods));
+        private double Income() => w.S.Days.Count == 0 ? 0 : w.S.Days.TakeLast(3).Average(d => (double)(d.Money.GetValueOrDefault("sales") + d.Money.GetValueOrDefault("online") + d.Money.GetValueOrDefault("services") - d.CostOfGoods).N);
 
         private void TryPlace(string def, int zone)
         {
@@ -243,8 +243,8 @@ public sealed partial class World
         private void Order()
         {
             var s = w.S;
-            long budget = s.Cash - 50_000 - s.Staff.Sum(x => x.Wage);
-            // Fast movers first: what earns the most per dollar tied up, judged by the last days.
+            var budget = s.Cash - new Taka(40_000) - s.Staff.Sum(x => x.Wage);
+            // Fast movers first: what earns the most for the money tied up, judged by the last days.
             var wish = new List<(ProductDef P, int Cartons, double Worth)>();
             // What companies are waiting for comes first.
             foreach (var q in s.Contracts)
@@ -256,39 +256,39 @@ public sealed partial class World
                     }
             foreach (var p in w.Data.Products)
             {
-                if (!w.Around(p, s.Level) || p.BasePriceCents > budget / 3 || wish.Exists(x => x.P == p)) continue;
+                if (!w.Around(p, s.Level) || p.Price > budget / 3 || wish.Exists(x => x.P == p)) continue;
                 double daily = s.Days.TakeLast(5).Sum(d => d.SoldByProduct.GetValueOrDefault(p.Id)) / (double)Math.Max(1, Math.Min(5, s.Days.Count));
-                int lost = s.Days.TakeLast(2).Sum(d => d.Lost.GetValueOrDefault("Sold out|" + p.Category) + d.Lost.GetValueOrDefault("Not in stock|" + p.Category));
-                int floor = p.BasePriceCents switch { < 3_000 => 8, < 9_000 => 5, < 25_000 => 3, < 70_000 => 2, _ => 1 };
+                int lost = s.Days.TakeLast(2).Sum(d => d.Lost.GetValueOrDefault("soldout|" + p.Category) + d.Lost.GetValueOrDefault("stock|" + p.Category));
+                int floor = p.Price.N switch { < 3_600 => 8, < 11_000 => 5, < 30_000 => 3, < 84_000 => 2, _ => 1 };
                 int want = floor + (int)(daily * 4) + Math.Min(3, lost / 6), have = w.Owned(p.Id) + w.Ordered(p.Id);
                 if (have > want * 0.5 || (have == 0 && Room(p, true) == null)) continue;
-                wish.Add((p, Math.Max(1, (want - have) / p.PackSize), (have == 0 ? 2 : 1) * (1 + daily * 2 + lost * 0.2) * w.Wanted(p) / Math.Sqrt(p.BasePriceCents)));
+                wish.Add((p, Math.Max(1, (want - have) / p.PackSize), (have == 0 ? 2 : 1) * (1 + daily * 2 + lost * 0.2) * w.Wanted(p) / Math.Sqrt(p.Price.N)));
             }
             // New models are ordered in advance, a carton of each.
             foreach (var p in w.Data.Products)
             {
                 if (w.Launched(p) || !w.Announced(p) || p.UnlockLevel > s.Level || w.Ordered(p.Id) > 0) continue;
-                foreach (var supplier in Suppliers.Where(x => !x.Used && x.DaysMax <= 2 && x.Level <= s.Level && w.Offers(x, p)).OrderBy(x => x.Price))
+                foreach (var supplier in w.Suppliers.Where(x => !x.Used && x.DaysMax <= 2 && x.Level <= s.Level && w.Offers(x, p)).OrderBy(x => x.Price))
                 {
-                    long cost = w.SupplierPrice(supplier, p.Id) * p.PackSize;
+                    var cost = w.SupplierPrice(supplier, p.Id) * p.PackSize;
                     if (cost < supplier.MinOrder || cost + supplier.Fee > budget / 3 || !Do(Op.PlaceOrder, s: $"{supplier.Id}|{p.Id}*1")) continue;
                     budget -= cost + supplier.Fee;
                     break;
                 }
             }
-            foreach (var supplier in Suppliers.Where(x => !x.Used && x.DaysMax <= 2 && x.Level <= s.Level).OrderBy(x => x.Price))
+            foreach (var supplier in w.Suppliers.Where(x => !x.Used && x.DaysMax <= 2 && x.Level <= s.Level).OrderBy(x => x.Price))
             {
                 var lines = new List<string>();
-                long total = supplier.Fee;
+                var total = supplier.Fee;
                 foreach (var (p, cartons, _) in wish.OrderByDescending(x => x.Worth).ThenBy(x => x.P.Id, StringComparer.Ordinal).ToList())
                 {
                     if (!w.Offers(supplier, p)) continue;
-                    long cost = w.SupplierPrice(supplier, p.Id) * p.PackSize * cartons;
+                    var cost = w.SupplierPrice(supplier, p.Id) * p.PackSize * cartons;
                     if (total + cost > budget) continue;
                     total += cost;
                     lines.Add($"{p.Id}*{cartons}");
                 }
-                if (total - supplier.Fee < Math.Max(1, supplier.MinOrder) || !Do(Op.PlaceOrder, s: supplier.Id + "|" + string.Join(",", lines))) continue;
+                if (total - supplier.Fee < Taka.Max(new(1), supplier.MinOrder) || !Do(Op.PlaceOrder, s: supplier.Id + "|" + string.Join(",", lines))) continue;
                 budget -= total;
                 wish.RemoveAll(x => lines.Exists(l => l.StartsWith(x.P.Id + "*")));
             }
@@ -325,7 +325,7 @@ public sealed partial class World
                 var u = w.S.Units.Find(x => x.Reserved == o.Id && x.At is Place.Lane or Place.Carton && x.Reserved == o.Id);
                 return u == null ? 0 : Fetch(u);
             }
-            if (o.Box == "") { foreach (var b in ShipBoxes) if (w.BoxFits(o, b)) { Do(Op.ChooseBox, o.Id, s: b.Id); return 10; } Do(Op.CancelWeb, o.Id); return 10; }
+            if (o.Box == "") { foreach (var b in w.ShipBoxes) if (w.BoxFits(o, b)) { Do(Op.ChooseBox, o.Id, s: b.Id); return 10; } Do(Op.CancelWeb, o.Id); return 10; }
             // A colleague may have closed the box already.
             if (!o.Taped && !o.Padding) { Do(Op.AddPadding, o.Id); return 8; }
             if (!o.Taped && !o.Paper) { Do(Op.AddPaper, o.Id); return 6; }
@@ -428,7 +428,7 @@ public sealed partial class World
                         "ramA" => p.Spec.SizeGb >= job.NeedRam, "m2a" => p.Spec.SizeGb >= job.NeedSsd, "psu" => p.Spec.Watts >= w.WattsNeeded(pc) * 1.15, "cooler" => p.Spec.CoolWatts >= w.PartOf(pc, "cpu")!.Spec.Watts * 1.05,
                         "cpu" => (w.PartOf(pc, "psu") is not { } s1 || s1.Spec.Watts >= (w.WattsNeeded(pc) + p.Spec.Watts) * 1.15) && (w.PartOf(pc, "cooler") is not { } s2 || s2.Spec.CoolWatts >= p.Spec.Watts * 1.05),
                         "gpu" => w.PartOf(pc, "psu") is not { } supply || supply.Spec.Watts >= (w.WattsNeeded(pc) + p.Spec.Watts) * 1.15, _ => true,
-                    }, p => slot is "cpu" or "gpu" ? p.Spec.Perf : -w.PriceOf(p.Id));
+                    }, p => slot is "cpu" or "gpu" ? p.Spec.Perf : -w.PriceOf(p.Id).N);
                     if (spare != null) return Get(pc, spare) is var t and > 0 ? t : 5;
                     _later[job.Id] = w.S.Day;
                     Do(Op.ShelvePc, pc.Id);
@@ -453,8 +453,8 @@ public sealed partial class World
                 return 10;
             }
             if (pc.On) { Do(Op.Power, pc.Id); return 8; }
-            if (w.Check(me, new Cmd(Op.FinishJob, pc.Id)) == "There is no free place on a job shelf.") return 0;
-            if (w.Check(me, new Cmd(Op.FinishJob, pc.Id)) is { } not) { Stuck = not; _later[job.Id] = w.S.Day; Do(Op.ShelvePc, pc.Id); return 30; }
+            if (w.Check(me, new Cmd(Op.FinishJob, pc.Id)) is { } full && full.Is("jobs.there-is-no-free-place")) return 0;
+            if (w.Check(me, new Cmd(Op.FinishJob, pc.Id)) is { } not) { Stuck = not.ToString(); _later[job.Id] = w.S.Day; Do(Op.ShelvePc, pc.Id); return 30; }
             Do(Op.FinishJob, pc.Id);
             return 15;
         }

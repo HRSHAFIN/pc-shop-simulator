@@ -4,13 +4,13 @@ using PCShop.Sim;
 namespace PCShop.View;
 
 /// <summary>One retail box to draw: where its middle is, its size, and which printed sheet it wears.</summary>
-public readonly record struct BoxItem(Transform3D At, Vector3 Size, int Layer, bool Worn = false, bool Used = false)
+public readonly record struct BoxItem(Transform3D At, Vector3 Size, int Layer, bool Worn = false, Condition State = Condition.New)
 {
     /// <summary>The box of one item in the shop, with the marks that its history has left.</summary>
     public static BoxItem Of(Sim.World w, int unit, Transform3D at)
     {
         var u = w.U(unit); var p = w.Data.P(u.Product);
-        return new BoxItem(at, new Vector3(p.W, p.H, p.D), Goods.Layer(p.Id), u.Defect == Defect.Cosmetic, u.Used);
+        return new BoxItem(at, new Vector3(p.W, p.H, p.D), Goods.Layer(p.Id), u.Defect == Defect.Cosmetic, u.Condition);
     }
 }
 
@@ -40,7 +40,6 @@ public static class Goods
         sheets.CreateFromImages(images);
         Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/goods.gdshader") };
         Material.SetShaderParameter("sheets", sheets);
-        Material.SetShaderParameter("used_sticker", Mats.Tex("Screens/sticker_used.png"));
         CartonMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/carton.gdshader") };
         CartonMaterial.SetShaderParameter("kraft", Mats.Tex("Pbr/kraft_diff.jpg"));
         CartonMaterial.SetShaderParameter("kraft_nor", Mats.Tex("Pbr/kraft_nor.jpg"));
@@ -121,12 +120,12 @@ public static class Goods
     }
 
     /// <summary>The boxes of a carton at their places inside it. One bit of worn for each box that took a knock.</summary>
-    public static IEnumerable<BoxItem> Inside(ProductDef p, int count, Transform3D carton, bool used = false, ulong worn = 0)
+    public static IEnumerable<BoxItem> Inside(ProductDef p, int count, Transform3D carton, Condition state = Condition.New, ulong worn = 0)
     {
         for (int i = 0; i < count; i++)
         {
             var (x, y, z) = p.Pack.At(i);
-            yield return new BoxItem(carton * new Transform3D(PackTurn(p.Pack.Turn), new Vector3(x, y, z)), new Vector3(p.W, p.H, p.D), Layer(p.Id), (worn >> i & 1) != 0, used);
+            yield return new BoxItem(carton * new Transform3D(PackTurn(p.Pack.Turn), new Vector3(x, y, z)), new Vector3(p.W, p.H, p.D), Layer(p.Id), (worn >> i & 1) != 0, state);
         }
     }
 
@@ -167,7 +166,7 @@ public partial class BoxCloud : MultiMeshInstance3D
             _data[o++] = m.X.Y; _data[o++] = m.Y.Y; _data[o++] = m.Z.Y; _data[o++] = t.Y;
             _data[o++] = m.X.Z; _data[o++] = m.Y.Z; _data[o++] = m.Z.Z; _data[o++] = t.Z;
             _data[o++] = b.Size.X; _data[o++] = b.Size.Y; _data[o++] = b.Size.Z; _data[o++] = b.Layer;
-            _data[o++] = frameX; _data[o++] = frameZ; _data[o++] = (rot & 3) + 4 * kind; _data[o++] = (b.Worn ? 1 : 0) + (b.Used ? 2 : 0);
+            _data[o++] = frameX; _data[o++] = frameZ; _data[o++] = (rot & 3) + 4 * kind; _data[o++] = (b.Worn ? 1 : 0) + 2 * (int)b.State;
         }
         Multimesh.Buffer = _data;
     }

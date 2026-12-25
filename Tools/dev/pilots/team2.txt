@@ -2,8 +2,8 @@
 load res://Data/showcase.json ; wait 0.6
 days 2 ; do OpenShop ; run 2500 ; wait 0.5
 at 0.6 -3.0 ; look 3.2 1.1 -5.0
-page Staff ; wait 0.3 ; shot s1 10
-close ; sheet staff 1389 ; wait 0.3 ; shot s2 10
-do Train a=3298 ; do Train a=3298 ; close ; sheet staff 3298 ; wait 0.3 ; shot s3 10
+page staff ; wait 0.3 ; shot s1 10
+close ; sheet staff @cashier ; wait 0.3 ; shot s2 10
+do Train a=@cashier ; do Train a=@cashier ; close ; sheet staff @cashier ; wait 0.3 ; shot s3 10
 ui Promote ; wait 0.4 ; shot s4 10
 ui Promote ; wait 0.5 ; shot s5 10

@@ -1,4 +1,5 @@
 using Godot;
+using PCShop.Sim;
 
 namespace PCShop.UI;
 
@@ -24,7 +25,8 @@ public partial class ClickRow : PanelContainer
     private static void Calm(Control c)
     {
         if (c is BaseButton or LineEdit or Godot.Range or Chart) return;
-        if (c.TooltipText == "") c.MouseFilter = MouseFilterEnum.Ignore; else c.MouseFilter = MouseFilterEnum.Pass;
+        if (c is CutLabel) c.MouseFilter = MouseFilterEnum.Pass;
+        else if (c.TooltipText == "") c.MouseFilter = MouseFilterEnum.Ignore; else c.MouseFilter = MouseFilterEnum.Pass;
         foreach (var k in c.GetChildren().OfType<Control>()) Calm(k);
     }
 
@@ -70,11 +72,12 @@ public static class Table
         => Ui.Pad(Cells([.. names.Select(n => ((Control?)(n.Text.StartsWith('>') ? Ui.Label(n.Text[1..], 14, Ui.Faint).Right() : Ui.Label(n.Text, 14, Ui.Faint)), n.W))]), 13, 0, 13 + right, 0);
 
     public static Label Num(string text, Color? c = null, bool bold = false, int size = 17) => Ui.Label(text, size, c, bold).Right();
+    public static Label Num(Taka amount, Color? c = null, bool bold = false, int size = 17) => Num(Money.Text(amount), c, bold, size);
 
     /// <summary>A value in the middle with buttons to lower and raise it.</summary>
-    public static HBoxContainer Stepper(Label value, Action<int> step, string less = "Less", string more = "More")
+    public static HBoxContainer Stepper(Label value, Action<int> step, string? less = null, string? more = null)
     {
         value.HorizontalAlignment = HorizontalAlignment.Center;
-        return Ui.Row(2, Ui.IconButton("minus", () => step(-1), less, 16), value, Ui.IconButton("plus", () => step(1), more, 16));
+        return Ui.Row(2, Ui.IconButton("minus", () => step(-1), less ?? T("common.less"), 16), value, Ui.IconButton("plus", () => step(1), more ?? T("common.more"), 16));
     }
 }

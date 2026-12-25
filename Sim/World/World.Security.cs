@@ -3,7 +3,7 @@ namespace PCShop.Sim;
 // Shoplifters, cameras, and power cuts.
 public sealed partial class World
 {
-    private const string NoPower = "There is no power.";
+    private static Msg NoPower => T("security.there-is-no-power");
 
     // ---- shoplifters
 
@@ -34,7 +34,7 @@ public sealed partial class World
     }
 
     /// <summary>Fits in a pocket and is worth the trouble.</summary>
-    public static bool Pocketable(ProductDef p) => p.W * p.H * p.D < 0.0042f && p.BasePriceCents is > 800 and < 24_000;
+    public static bool Pocketable(ProductDef p) => p.W * p.H * p.D < 0.0042f && p.Price.N is > 800 and < 29_000;
 
     private bool Tempting(Furniture f)
     {
@@ -69,7 +69,7 @@ public sealed partial class World
         if (c.Stolen != 0) { if (c.Rounds++ == 0) Prowl(c); else GoHome(c, ""); return; }
         if (FurnitureById(c.Target) is not { } f || !Tempting(f)) { Prowl(c); return; }
         var close = S.Staff.Find(s => s.Working && s.Role is "adviser" or "stocker" or "cashier" && (s.X - c.X) * (s.X - c.X) + (s.Z - c.Z) * (s.Z - c.Z) < 2.6f);
-        if (close != null && _rLife.Chance(0.5)) { c.Sly = false; c.Wants.Clear(); GoHome(c, "Just looking"); return; }
+        if (close != null && _rLife.Chance(0.5)) { c.Sly = false; c.Wants.Clear(); GoHome(c, "looking"); return; }
         var ids = f.Lanes.Where(l => Pocketable(Data.P(l.Product))).SelectMany(l => l.Units).Where(id => U(id).Reserved == 0).ToList();
         var u = U(_rLife.Pick(ids));
         string name = Data.P(u.Product).Name;
@@ -77,11 +77,11 @@ public sealed partial class World
         c.Stolen = u.Id;
         c.Wants.Clear();
         Say("pocket", c.Id, u.Id, c.X, c.Z, u.Product);
-        if (!S.PowerOut && Watched(c.X, c.Z) && _rLife.Chance(0.92)) { c.Spotted = true; Note($"Camera: someone has pocketed {Data.P(u.Product).Model}. Stop them before they leave!", "bad"); }
+        if (!S.PowerOut && Watched(c.X, c.Z) && _rLife.Chance(0.92)) { c.Spotted = true; Note(T("security.camera-someone-has-pocketed-stop", Data.P(u.Product).Model), "bad"); }
         else if (S.Staff.Find(s => s.Working && s.Role is "adviser" or "stocker" && s.Z > -8.5f && (s.X - c.X) * (s.X - c.X) + (s.Z - c.Z) * (s.Z - c.Z) < 20) is { } witness && _rLife.Chance(0.25 + 0.05 * witness.Skill))
         {
             c.Spotted = true;
-            Note($"{witness.Name.Split(' ')[0]} saw someone pocket {Data.P(u.Product).Model}. Stop them before they leave!", "bad");
+            Note(T("security.saw-someone-pocket-stop-them", First(witness), Data.P(u.Product).Model), "bad");
         }
         if (c.Spotted) Say("theft", c.Id, u.Id, c.X, c.Z, name);
         c.Rounds = 0;
@@ -96,7 +96,7 @@ public sealed partial class World
         S.Today.StolenValue += u.Cost;
         S.Today.CostOfGoods += u.Cost;
         Count("stolen");
-        if (c.Spotted) { Note($"They got away with {Data.P(u.Product).Name}.", "bad"); Say("escaped", c.Id, 0, c.X, c.Z); }
+        if (c.Spotted) { Note(T("security.they-got-away-with", Data.P(u.Product).Name), "bad"); Say("escaped", c.Id, 0, c.X, c.Z); }
         Discard(u);
         c.Stolen = 0;
         c.Spotted = false;
@@ -106,37 +106,37 @@ public sealed partial class World
     private void CountStock()
     {
         if (S.Today.Stolen == 0) return;
-        Note($"Stock check: {S.Today.Stolen} {(S.Today.Stolen == 1 ? "item is" : "items are")} missing, worth {Det.Money(S.Today.StolenValue)}.{(Cameras == 0 ? " A security camera would help." : "")}", "bad");
+        Note(T("security.stock-check-missing-worth", S.Today.Stolen, S.Today.StolenValue, Cameras == 0 ? T("security.a-security-camera-would-help") : ""), "bad");
         if (!S.Insured) return;
-        long pays = S.Today.StolenValue * 8 / 10;
-        if (pays > 0) { Earn(pays, "claims", "Insurance: stolen goods"); Note($"The insurance pays {Det.Money(pays)}."); }
+        var pays = S.Today.StolenValue * Economy.Insurance.Pays;
+        if (pays > Taka.Zero) { Earn(pays, "claims", T("security.insurance-stolen-goods")); Note(T("security.the-insurance-pays", pays)); }
     }
 
     /// <summary>Asks somebody to show their pockets.</summary>
-    private string? Confront(int actor, in Cmd c, bool apply)
+    private Msg? Confront(int actor, in Cmd c, bool apply)
     {
-        if (CustomerById(c.A) is not { } k) return "They have left.";
-        if (k.Z > 0.5f) return k.Doing == Doing.Arrive ? "They have not even come in yet." : "They are already outside.";
-        if (k.Visit != "") return "They are here on business.";
-        if (k.Doing is Doing.Queue or Doing.AtTill or Doing.Sit) return "They are about to pay.";
-        if (k.Checked) return "You have already asked them.";
+        if (CustomerById(c.A) is not { } k) return T("common.they-have-left");
+        if (k.Z > 0.5f) return k.Doing == Doing.Arrive ? T("security.they-have-not-even-come") : T("security.they-are-already-outside");
+        if (k.Visit != "") return T("security.they-are-here-on-business");
+        if (k.Doing is Doing.Queue or Doing.AtTill or Doing.Sit) return T("security.they-are-about-to-pay");
+        if (k.Checked) return T("security.you-have-already-asked-them");
         if (!apply) return null;
         k.Checked = true;
         Count("confronted");
-        k.Say = "";
+        k.Say = default;
         if (k.Stolen != 0)
         {
             var u = U(k.Stolen);
             var h = HandOf(actor);
             if (actor <= MaxPlayers && h.Carton == 0 && CanCarry(actor, h, Data.P(u.Product))) Move(u, Place.Hand, actor); else PutAwaySomewhere(u);
             k.Stolen = 0; k.Sly = k.Spotted = false;
-            Speak(k, _rLife.Pick(["Fine. Here, take it back.", "I... forgot to pay. Sorry!", "Okay, okay. You got me."]));
+            Speak(k, _rLife.Pick([T("security.fine-here-take-it-back"), T("security.i-forgot-to-pay-sorry"), T("security.okay-okay-you-got-me")]));
             Say("caught", k.Id, u.Id, k.X, k.Z, u.Product);
-            Note($"You got {Data.P(u.Product).Name} back.", "good");
+            Note(T("security.you-got-back", Data.P(u.Product).Name), "good");
             Count("caught");
             AddXp(8);
             k.Speed = 1.75f;
-            GoHome(k, "Caught");
+            GoHome(k, "caught");
             return null;
         }
         if (k.Sly)
@@ -144,18 +144,18 @@ public sealed partial class World
             // Not yet: but now they know that somebody is watching.
             k.Sly = false;
             k.Wants.Clear();
-            Speak(k, "I was just leaving.");
-            GoHome(k, "Just looking");
+            Speak(k, T("security.i-was-just-leaving"));
+            GoHome(k, "looking");
             return null;
         }
-        Speak(k, _rLife.Pick(["Excuse me? I was only looking!", "Do I look like a thief to you?", "How rude! I'm leaving."]));
-        Note($"{k.Name} had taken nothing. That was embarrassing.", "warn");
+        Speak(k, _rLife.Pick([T("security.excuse-me-i-was-only"), T("security.do-i-look-like-a"), T("security.how-rude-im-leaving")]));
+        Note(T("security.had-taken-nothing-that-was", k.Name), "warn");
         Say("insulted", k.Id, 0, k.X, k.Z);
         if (RegularById(k.Regular) is { } r) r.Love -= 45;
         k.Service = 0; k.Quality *= 0.5;
         if (_rLife.Chance(0.7)) AddReview(k.Name, 14, Words(Insulted, k.Id), false);
         DropBasket(k);
-        GoHome(k, "Insulted");
+        GoHome(k, "insulted");
         return null;
     }
 
@@ -166,7 +166,7 @@ public sealed partial class World
 
     private void PowerMinute()
     {
-        if (S.PowerOut) { if (++S.PowerMinutes >= 80) PowerBack("The caretaker has switched the power back on."); return; }
+        if (S.PowerOut) { if (++S.PowerMinutes >= 80) PowerBack(T("security.the-caretaker-has-switched-the")); return; }
         if (!S.PowerCuts || S.Day < 4 || S.PowerDay == S.Day || S.Phase != Phase.Open || Minute < OpenMinute + 45 || Minute > CloseMinute - 75) return;
         double perDay = S.Weather == "storm" ? 0.30 : 0.065;
         foreach (var n in S.News) if (n.Kind == "storm" && n.Day <= S.Day && n.EndDay >= S.Day) perDay += 0.06;
@@ -183,15 +183,15 @@ public sealed partial class World
         foreach (var pc in S.Pcs)
         {
             if (!pc.On) continue;
-            if (pc.Busy.StartsWith("Installing")) pc.Os = "none";
-            pc.On = false; pc.Busy = ""; pc.BusyTicks = 0; pc.Screen = ""; pc.Code = "";
+            if (pc.Busy == "install") pc.Os = "none";
+            pc.On = false; pc.Busy = ""; pc.BusyTicks = 0; pc.Screen = default; pc.Code = "";
         }
         Count("powercuts");
         Say("powercut");
-        Note("The power is out! Reset the main switch in the fuse box, in the store room.", "bad");
+        Note(T("security.the-power-is-out-reset"), "bad");
     }
 
-    private void PowerBack(string text)
+    private void PowerBack(Msg text)
     {
         S.PowerOut = false;
         S.PowerMinutes = 0;
@@ -199,13 +199,13 @@ public sealed partial class World
         Note(text, "good");
     }
 
-    private string? ResetPower(bool apply)
+    private Msg? ResetPower(bool apply)
     {
-        if (!S.PowerOut) return "The power is on.";
+        if (!S.PowerOut) return T("security.the-power-is-on");
         if (!apply) return null;
         AddXp(6);
         Count("fuses");
-        PowerBack("The power is back.");
+        PowerBack(T("security.the-power-is-back"));
         return null;
     }
 
@@ -222,7 +222,7 @@ public sealed partial class World
         if (s.Role is not ("technician" or "manager") || S.PowerMinutes < 4 || S.Staff.Find(o => o.Working && o.Role is "technician" or "manager") != s) return false;
         if (HandOf(s.Id).Carton != 0) return false;
         s.Task = "fuse";
-        s.Status = "Looking after the fuse box";
+        s.Status = T("security.looking-after-the-fuse-box");
         if (!Be(s, FuseSpot())) return true;
         if (Do(s.Id, new Cmd(Op.ResetPower)) == null) { s.Task = ""; s.Timer = 10; }
         return true;
@@ -234,9 +234,11 @@ public sealed partial class World
     {
         var c = MakeShopper();
         c.Sly = false; c.Wants.Clear();
-        c.Wants.Add(new Want { Category = category, Budget = Data.Products.Where(p => p.Category == category).Max(p => p.BasePriceCents) * 2 });
+        c.Wants.Add(new Want { Category = category, Budget = Data.Products.Where(p => p.Category == category).Max(p => p.Price) * 2 });
         Spawn(c);
         return c.Id;
     }
     public int SendThief() { var c = MakeShopper(); c.Sly = true; Spawn(c); return c.Id; }
+    /// <summary>The next person with business at the counter comes now.</summary>
+    public bool SendVisitor() => ServiceVisitor();
 }

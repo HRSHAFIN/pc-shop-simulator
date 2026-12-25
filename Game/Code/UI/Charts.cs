@@ -7,8 +7,12 @@ public abstract partial class Chart : Control
 {
     public static readonly Color Up = new("17a392"), Down = new("e0623f"), Grid = new("2c363c");
     protected int Over = -1;
-    protected const float LeftPad = 58, Low = 24, High = 14;
-    public Func<double, string> Money = v => PCShop.Money.Round((long)v);
+    protected const float Low = 24, High = 14;
+    /// <summary>Room for the longest amount beside the axis. Known once the chart has been drawn.</summary>
+    protected float LeftPad = 58;
+    /// <summary>All that is written in it, for checks.</summary>
+    public readonly List<string> Written = [];
+    public Func<double, string> Money = v => PCShop.Money.Text(Sim.Taka.Of(v));
 
     protected Chart() { MouseFilter = MouseFilterEnum.Pass; TextureFilter = TextureFilterEnum.LinearWithMipmaps; }
     protected abstract int IndexAt(float x);
@@ -22,7 +26,17 @@ public abstract partial class Chart : Control
         return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
     }
 
-    protected void Words(string t, float x, float y, HorizontalAlignment how, float w, int size = 14, Color? c = null, bool bold = false) => DrawString(bold ? Fonts.Bold : Fonts.Medium, new Vector2(x, y), t, how, w, size, c ?? Ui.Soft);
+    /// <summary>The amounts at the axis, and the room they need.</summary>
+    protected List<double> Axis(double lo, double hi)
+    {
+        double step = Step(hi - lo);
+        var at = new List<double>();
+        for (double v = Math.Ceiling(lo / step) * step; v <= hi + step * 0.01; v += step) at.Add(v);
+        LeftPad = at.Count == 0 ? 12 : at.Max(v => Fonts.Medium.GetStringSize(Money(v), HorizontalAlignment.Left, -1, 14).X) + 14;
+        return at;
+    }
+
+    protected void Words(string t, float x, float y, HorizontalAlignment how, float w, int size = 14, Color? c = null, bool bold = false) { Written.Add(t); DrawString(bold ? Fonts.Bold : Fonts.Medium, new Vector2(x, y), t, how, w, size, c ?? Ui.Soft); }
 }
 
 /// <summary>One value per day as a line, with optional reference lines such as "Your price".</summary>
@@ -40,16 +54,17 @@ public partial class LineChart : Chart
 
     public override void _Draw()
     {
+        Written.Clear();
         if (Values.Count < 2) return;
-        var a = Area;
         double lo = Values.Concat(Marks.Select(m => m.Value)).Min(), hi = Values.Concat(Marks.Select(m => m.Value)).Max();
         double pad = Math.Max((hi - lo) * 0.12, hi * 0.01); lo -= pad; hi += pad;
+        var axis = Small ? [] : Axis(lo, hi);
+        var a = Area;
         float Y(double v) => a.End.Y - (float)((v - lo) / (hi - lo)) * a.Size.Y;
         float X(int i) => a.Position.X + a.Size.X * i / (Values.Count - 1);
         if (!Small)
         {
-            double step = Step(hi - lo);
-            for (double v = Math.Ceiling(lo / step) * step; v <= hi; v += step) { DrawLine(new Vector2(a.Position.X, Y(v)), new Vector2(a.End.X, Y(v)), Grid, 1); Words(Money(v), 0, Y(v) + 5, HorizontalAlignment.Right, LeftPad - 8); }
+            foreach (double v in axis) { DrawLine(new Vector2(a.Position.X, Y(v)), new Vector2(a.End.X, Y(v)), Grid, 1); Words(Money(v), 0, Y(v) + 5, HorizontalAlignment.Right, LeftPad - 8); }
             Words(Label(0), a.Position.X, Size.Y - 5, HorizontalAlignment.Left, 160); Words(Label(Values.Count - 1), a.End.X - 160, Size.Y - 5, HorizontalAlignment.Right, 160);
         }
         var line = Values.Select((v, i) => new Vector2(X(i), Y(v))).ToArray();
@@ -83,12 +98,13 @@ public partial class ColumnChart : Chart
 
     public override void _Draw()
     {
+        Written.Clear();
+        if (Values.Count == 0) { Words(T("ui.nothing-to-show-yet-come"), LeftPad, Size.Y / 2, HorizontalAlignment.Left, -1, 16); return; }
+        double lo = Math.Min(0, Values.Min()), hi = Math.Max(0, Values.Max()); if (hi - lo < 1) hi = lo + 1_000;
+        var axis = Axis(lo, hi);
         var a = Area;
-        if (Values.Count == 0) { Words("Nothing to show yet. Come back after the first day.", LeftPad, Size.Y / 2, HorizontalAlignment.Left, -1, 16); return; }
-        double lo = Math.Min(0, Values.Min()), hi = Math.Max(0, Values.Max()); if (hi - lo < 1) hi = lo + 100;
-        double step = Step(hi - lo);
         float Y(double v) => a.End.Y - (float)((v - lo) / (hi - lo)) * a.Size.Y;
-        for (double v = Math.Ceiling(lo / step) * step; v <= hi + step * 0.01; v += step) { DrawLine(new Vector2(a.Position.X, Y(v)), new Vector2(a.End.X, Y(v)), Math.Abs(v) < 1e-6 ? new Color("4a575e") : Grid, 1); Words(Money(v), 0, Y(v) + 5, HorizontalAlignment.Right, LeftPad - 8); }
+        foreach (double v in axis) { DrawLine(new Vector2(a.Position.X, Y(v)), new Vector2(a.End.X, Y(v)), Math.Abs(v) < 1e-6 ? new Color("4a575e") : Grid, 1); Words(Money(v), 0, Y(v) + 5, HorizontalAlignment.Right, LeftPad - 8); }
         float band = a.Size.X / Values.Count, w = Math.Min(24, band - 4);
         int top = -1; for (int i = 0; i < Values.Count; i++) if (top < 0 || Values[i] > Values[top]) top = i;
         for (int i = 0; i < Values.Count; i++)
@@ -100,7 +116,7 @@ public partial class ColumnChart : Chart
             int r = Math.Abs(zero - y) > 5 ? 4 : 0;
             if (up) { box.CornerRadiusTopLeft = box.CornerRadiusTopRight = r; } else { box.CornerRadiusBottomLeft = box.CornerRadiusBottomRight = r; }
             if (Math.Abs(zero - y) >= 1) DrawStyleBox(box, new Rect2(x, Math.Min(y, zero), w, Math.Abs(zero - y)));
-            if (i == top && Values[i] > 0 || i == Values.Count - 1 && band > 40) Words(Money(Values[i]), x + w / 2 - 50, (up ? y - 6 : y + 16), HorizontalAlignment.Center, 100, 14, Ui.Text, true);
+            if (i == top && Values[i] > 0 || i == Values.Count - 1 && band > 40 && (i - top) * band > 78) Words(Money(Values[i]), x + w / 2 - 50, (up ? y - 6 : y + 16), HorizontalAlignment.Center, 100, 14, Ui.Text, true);
             if (Values.Count <= 14 || i % 2 == 1) Words(Short(i), x + w / 2 - 30, Size.Y - 5, HorizontalAlignment.Center, 60);
         }
     }

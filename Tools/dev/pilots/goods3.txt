@@ -1,0 +1,10 @@
+# Close look at the goods that came with version 4 (part 3 of 3)
+start seed=5 days=5 ticks=100 ; wait 0.5
+closer ups-halden-u5 ; wait 0.3 ; shot g20 ; close
+closer ups-halden-u12 ; wait 0.3 ; shot g21 ; close
+closer adapter-oakline-dongle ; wait 0.3 ; shot g22 ; close
+closer adapter-oakline-dock ; wait 0.3 ; shot g23 ; close
+closer accessory-oakline-strip ; wait 0.3 ; shot g24 ; close
+closer accessory-oakline-stand ; wait 0.3 ; shot g25 ; close
+closer accessory-oakline-arm ; wait 0.3 ; shot g26 ; close
+closer speaker-sondry-s2 ; wait 0.3 ; shot g27 ; close

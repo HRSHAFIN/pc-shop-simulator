@@ -28,8 +28,8 @@ public sealed class PickList(string title, List<string> products, int bench, int
     /// <summary>Where an item can be found, in words.</summary>
     public static string Where(World w, string product)
     {
-        foreach (var f in w.S.Furniture) if (f.Lanes.Exists(l => l.Product == product && l.Units.Count > 0)) return "on a " + w.Data.F(f.Def).Name.ToLowerInvariant();
-        foreach (var k in w.S.Cartons) if (k.Product == product && k.Units.Count > 0) return k.Rack != 0 ? "in a carton on the stock rack" : "in a carton on the floor";
-        return "not in stock";
+        foreach (var f in w.S.Furniture) if (f.Lanes.Exists(l => l.Product == product && l.Units.Count > 0)) return T("hands.on-a", w.Data.F(f.Def).InText);
+        foreach (var k in w.S.Cartons) if (k.Product == product && k.Units.Count > 0) return k.Rack != 0 ? T("hands.in-a-carton-on-the-2") : T("hands.in-a-carton-on-the");
+        return T("hands.not-in-stock");
     }
 }

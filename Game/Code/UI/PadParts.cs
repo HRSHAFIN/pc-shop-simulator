@@ -171,17 +171,17 @@ public partial class ScreenKeys(LineEdit edit, Action<string> press, Action done
         if (Digits)
         {
             foreach (string s in new[] { "789", "456", "123" }) Line(s);
-            _rows.AddChild(Ui.Row(6, Letter("0"), Letter("."), Key("Del", () => press("Delete"))));
-            _rows.AddChild(Key("Done", () => press("Done"), 162, "main"));
+            _rows.AddChild(Ui.Row(6, Letter("0"), Letter("."), Key(T("pad.del"), () => press("Delete"))));
+            _rows.AddChild(Key(T("pad.done"), () => press("Done"), 162, "main"));
         }
         else
         {
             Line("1234567890");
             foreach (var (row, inset) in new[] { ("qwertyuiop", 0f), ("asdfghjkl", 24f), ("zxcvbnm,.-", 0f) }) Line(_big ? row.ToUpperInvariant() : row, inset);
-            _rows.AddChild(Ui.Row(6, Key(_big ? "abc" : "ABC", Shift, 78), Letter("'"), Letter("&"), Letter("!"), Key("Space", () => press(" "), 140), Key("Delete", () => press("Delete"), 84), Key("Done", () => press("Done"), 90, "main")));
+            _rows.AddChild(Ui.Row(6, Key(_big ? "abc" : "ABC", Shift, 78), Letter("'"), Letter("&"), Letter("!"), Key(T("pad.space"), () => press(" "), 140), Key(T("pad.delete"), () => press("Delete"), 84), Key(T("pad.done"), () => press("Done"), 90, "main")));
         }
-        var help = Ui.Row(8, new PadCap("X", 20), Ui.Label("Delete", 14, Ui.Soft), new PadCap("B", 20), Ui.Label("Close", 14, Ui.Soft));
-        if (!Digits) { help.AddChild(new PadCap("Y", 20)); help.AddChild(Ui.Label("Space", 14, Ui.Soft)); help.AddChild(new PadCap("LB", 20)); help.AddChild(Ui.Label("Capitals", 14, Ui.Soft)); }
+        var help = Ui.Row(8, new PadCap("X", 20), Ui.Label(T("pad.delete"), 14, Ui.Soft), new PadCap("B", 20), Ui.Label(T("pad.close"), 14, Ui.Soft));
+        if (!Digits) { help.AddChild(new PadCap("Y", 20)); help.AddChild(Ui.Label(T("pad.space"), 14, Ui.Soft)); help.AddChild(new PadCap("LB", 20)); help.AddChild(Ui.Label(T("pad.capitals"), 14, Ui.Soft)); }
         _rows.AddChild(help);
     }
 

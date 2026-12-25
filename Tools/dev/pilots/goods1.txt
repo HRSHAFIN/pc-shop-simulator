@@ -1,0 +1,10 @@
+# Close look at the goods that came with version 4 (part 1 of 3)
+start seed=5 days=5 ticks=100 ; wait 0.5
+closer hdd-brackwell-h1 ; wait 0.3 ; shot g00 ; close
+closer hdd-brackwell-h4 ; wait 0.3 ; shot g01 ; close
+closer hdd-brackwell-h16 ; wait 0.3 ; shot g02 ; close
+closer fan-frostholm-f2 ; wait 0.3 ; shot g03 ; close
+closer fan-frostholm-f5 ; wait 0.3 ; shot g04 ; close
+closer mousepad-quillon-p5 ; wait 0.3 ; shot g05 ; close
+closer speaker-sondry-s1 ; wait 0.3 ; shot g06 ; close
+closer speaker-sondry-s3 ; wait 0.3 ; shot g07 ; close

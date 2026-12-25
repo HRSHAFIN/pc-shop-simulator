@@ -115,8 +115,8 @@ public partial class Game(Session session, bool demo) : Node3D
     /// <summary>Tries something and tells the player when it is not possible.</summary>
     public bool Do(Cmd c, bool quiet = false)
     {
-        string? no = S.Do(c);
-        if (no != null && !quiet) Hud.Refused(no);
+        var no = S.Do(c);
+        if (no is { } why && !quiet) Hud.Refused(why);
         return no == null;
     }
     public bool Do(Op op, int a = 0, int b = 0, int c = 0, float x = 0, float z = 0, string s = "", long n = 0) => Do(new Cmd(op, a, b, c, x, z, s, n));
@@ -126,7 +126,7 @@ public partial class Game(Session session, bool demo) : Node3D
     /// <summary>Shows a window. False when it cannot open now; the window is gone then.</summary>
     public bool Open(Sheet s)
     {
-        if (s is Computer && W.S.PowerOut) { s.Free(); Hud.Refused("The computer has no power. The fuse box is in the store room."); return false; }
+        if (s is Computer && W.S.PowerOut) { s.Free(); Hud.Refused(T("game.the-computer-has-no-power")); return false; }
         Sheets.Add(s);
         Layer.AddChild(s);
         App.I.Sound.Play("open");
@@ -295,8 +295,8 @@ public partial class Game(Session session, bool demo) : Node3D
             case "beep": sound.Play("beep", On(e.A)); View.Tills.GetValueOrDefault(e.A)?.Flash(); if (W.TillById(e.A) is { } b && View.Tills.TryGetValue(e.A, out var bv)) bv.Fly(View, W, b, e.B, default, true); break;
             case "lay": sound.Play("box-put", On(e.A)); if (W.TillById(e.A) is { Units.Count: > 0 } y && View.Tills.TryGetValue(e.A, out var yv)) yv.Fly(View, W, y, y.Units[^1], HandsAt(e.B), false); break;
             case "card": sound.Play("card", On(e.A)); Receipt(e.A); break;
-            case "cash": sound.Play("cash", On(e.A)); View.Tills.GetValueOrDefault(e.A)?.Notes(true); Receipt(e.A); break;
-            case "change": sound.Play("drawer", On(e.A)); if (e.Cents > 0) View.Tills.GetValueOrDefault(e.A)?.Notes(false); Receipt(e.A); break;
+            case "cash": sound.Play("cash", On(e.A)); View.Tills.GetValueOrDefault(e.A)?.Notes(true, W.TillById(e.A)?.Tendered ?? e.Amount); Receipt(e.A); break;
+            case "change": sound.Play("drawer", On(e.A)); View.Tills.GetValueOrDefault(e.A)?.Notes(false, e.Amount); Receipt(e.A); break;
             case "wrong": sound.Play("wrong", On(e.A)); break;
             case "sale": sound.Play("sale", On(e.A)); if (W.CustomerById(e.B) is { Visit: not "" } guest && Slip.For(W, guest) is { } slip) View.Printer(e.A)?.Print(slip, new Vector3(0.05f, 1.14f, 0.40f)); break;
             case "enter": sound.Play("doorbell", new Vector3(1.6f, 2.2f, -0.2f)); break;
@@ -304,7 +304,7 @@ public partial class Game(Session session, bool demo) : Node3D
             case "delivery": sound.Play("delivery", new Vector3(-1.5f, 1, 1.4f)); break;
             case "courier": sound.Play("delivery", new Vector3(1.6f, 1, 1.4f)); break;
             case "tray": sound.Play("part-put", On(e.A)); break;
-            case "install": sound.Play(e.Text is "ramA" or "ramB" or "gpu" || e.Text.StartsWith("m2") ? "part-click" : "part-put", Pc(e.A)); break;
+            case "install": sound.Play(e.Text.Raw is "ramA" or "ramB" or "gpu" || e.Text.Raw.StartsWith("m2") ? "part-click" : "part-put", Pc(e.A)); break;
             case "uninstall": sound.Play("part-take", Pc(e.A)); break;
             case "screw": sound.Play("screw", Pc(e.A)); if (W.HasTool("driver") && W.PcById(e.A) is { Bench: > 0 and var on }) View.Stands.GetValueOrDefault(on)?.Drive(); break;
             case "cable": sound.Play("plug", Pc(e.A)); break;
@@ -330,7 +330,7 @@ public partial class Game(Session session, bool demo) : Node3D
             case "close": sound.Play("sign", new Vector3(2.9f, 1.5f, 0)); break;
             case "powercut": sound.Play("power-out", FuseBox); if (!Demo) sound.Play("power-down"); break;
             case "powerback": sound.Play("power-back", FuseBox); break;
-            case "pocket": sound.Play("pocket", new Vector3(e.X, 1, e.Z)); View.Crowd.Pocket(e.A, e.Text); break;
+            case "pocket": sound.Play("pocket", new Vector3(e.X, 1, e.Z)); View.Crowd.Pocket(e.A, e.Text.Raw); break;
             case "theft": if (!Demo) sound.Play("alarm"); break;
             case "caught": sound.Play("caught", new Vector3(e.X, 1.2f, e.Z)); break;
             case "bought": sound.Play("cash", new Vector3(e.X, 1.2f, e.Z)); break;
@@ -378,5 +378,5 @@ public partial class Game(Session session, bool demo) : Node3D
     public Vector3 FuseBox { get { var f = W.Data.Building.FixturesAt(1).First(f => f.Kind == "fusebox"); return new Vector3(f.X, 1.5f, f.Z - 0.13f); } }
 
     /// <summary>What the sign beside the door does right now.</summary>
-    public (string Text, Op Op) SignAction => W.S.Phase switch { Phase.Morning => ("Open the shop", Op.OpenShop), Phase.Open => ("Close the shop", Op.CloseShop), Phase.Closing => ("Closed", Op.None), _ => ("End the day", Op.EndDay) };
+    public (string Text, Op Op) SignAction => W.S.Phase switch { Phase.Morning => (T("game.open-the-shop"), Op.OpenShop), Phase.Open => (T("game.close-the-shop"), Op.CloseShop), Phase.Closing => (T("common.closed"), Op.None), _ => (T("common.end-the-day"), Op.EndDay) };
 }

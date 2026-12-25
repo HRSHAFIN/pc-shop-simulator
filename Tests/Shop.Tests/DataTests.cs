@@ -5,11 +5,29 @@ namespace Shop.Tests;
 
 public class DataTests
 {
-    public static readonly GameData Data = GameData.Load(Read("products.json"), Read("furniture.json"), Read("building.json"));
+    public static readonly GameData Data = Load();
+    private static GameData Load()
+    {
+        var d = GameData.Load(name => Read(name + ".json"));
+        var english = Lang.Load("en", Read("text/en.json"));
+        d.AddTexts(english);
+        Lang.Current = english; Lang.BengaliDigits = false;
+        return d;
+    }
     public static string Read(string f) => File.ReadAllText(Path.Combine(Repo.Root, "Game", "Data", f));
 
     [Fact]
     public void Products_have_no_mistakes() => Assert.Empty(GameData.Validate(Data.Products));
+
+    [Fact]
+    public void A_change_in_any_table_shows_in_the_fingerprint_but_line_ends_do_not()
+    {
+        uint With(Func<string, string, string> change) => GameData.Load(name => change(name, Read(name + ".json"))).Fingerprint;
+        Assert.Equal(Data.Fingerprint, With((_, s) => s.Replace("\r\n", "\n")));
+        Assert.Equal(Data.Fingerprint, With((_, s) => s.Replace("\r\n", "\n").Replace("\n", "\r\n")));
+        foreach (string table in new[] { "products", "furniture", "building", "economy", "staff", "suppliers", "market", "names" })
+            Assert.True(Data.Fingerprint != With((name, s) => name == table ? s + " " : s), table);
+    }
 
     [Fact]
     public void Every_category_has_something_to_sell_early_enough()

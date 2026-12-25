@@ -4,13 +4,13 @@ namespace Shop.Tests;
 
 public class Claims_Bad_deliveries_are_noticed_and_paid_for
 {
-    static void Ok(World w, Op op, int a = 0, int b = 0, string s = "", float x = 0, float z = 0) { string no = w.Do(1, new Cmd(op, a, b, X: x, Z: z, S: s))!; Assert.True(no == null, $"{op} {s}: {no}"); }
+    static void Ok(World w, Op op, int a = 0, int b = 0, string s = "", float x = 0, float z = 0) { var no = w.Do(1, new Cmd(op, a, b, X: x, Z: z, S: s)); Assert.True(no == null, $"{op} {s}: {no}"); }
 
     /// <summary>A morning on which a crushed carton and one with too few pieces have come from a supplier.</summary>
     internal static (World W, Complaint Crushed, Complaint Missing) Morning(string supplier)
     {
         var w = Quiet.Shop(6);
-        w.S.Cash = 90_000_000;
+        w.S.Cash = new Taka(108_000_000);
         for (int day = 0; day < 40; day++)
         {
             if (w.S.Complaints.Find(q => q.Crushed) is { } a && w.S.Complaints.Find(q => !q.Crushed) is { } b && a.Day == w.S.Day && b.Day == w.S.Day) return (w, a, b);
@@ -41,7 +41,7 @@ public class Claims_Bad_deliveries_are_noticed_and_paid_for
         Assert.True(missing.Found);
         Ok(w, Op.DropCarton, x: few.X, z: few.Z);
 
-        long cash = w.S.Cash; int units = w.S.Units.Count, whole = k.Units.Count;
+        var cash = w.S.Cash; int units = w.S.Units.Count, whole = k.Units.Count;
         Assert.Contains("nothing to send back", w.Do(1, new Cmd(Op.Claim, missing.Id, 1)));
         Ok(w, Op.Claim, missing.Id);
         Assert.Equal(cash + missing.Value, w.S.Cash);
@@ -64,11 +64,11 @@ public class Claims_Keeping_waiting_and_the_manager
         string text = w.Save();
         var k = w.CartonById(crushed.Carton)!;
         Assert.Null(w.Do(1, new Cmd(Op.PickCarton, k.Id)));
-        long cash = w.S.Cash, cost = w.U(k.Units[0]).Cost, pays = w.Refund(crushed, false);
-        Assert.InRange(pays, crushed.Value * 39 / 100, crushed.Value * 41 / 100);
+        Taka cash = w.S.Cash, cost = w.U(k.Units[0]).Cost, pays = w.Refund(crushed, false);
+        Assert.InRange(pays / crushed.Value, 0.39, 0.41);
         Assert.Null(w.Do(1, new Cmd(Op.Claim, crushed.Id)));
         Assert.Equal(cash + pays, w.S.Cash);
-        Assert.InRange(w.U(k.Units[0]).Cost, cost * 59 / 100, cost * 61 / 100 + 1);
+        Assert.InRange(w.U(k.Units[0]).Cost / cost, 0.59, 0.61);
         Quiet.Books(w);
         // Two days later nobody wants to hear about it.
         w = World.Load(DataTests.Data, text);
@@ -86,7 +86,7 @@ public class Claims_Keeping_waiting_and_the_manager
         var few = w.CartonById(missing.Carton)!;
         Assert.Null(w.Do(1, new Cmd(Op.DropCarton, X: k.X, Z: k.Z + 0.9f)));
         Assert.True(Quiet.Until(w, () => !w.S.Complaints.Exists(q => q.Id == missing.Id), 1500), "the manager reported nothing");
-        Assert.Contains(w.S.Ledger, l => l.Kind == "stock" && l.Cents == missing.Value);
+        Assert.Contains(w.S.Ledger, l => l.Kind == "stock" && l.Amount == missing.Value);
         Quiet.Books(w);
     }
 }

@@ -1,3 +1,3 @@
 # The host waits with the same page open while the friend (coop8) changes a price.
 start seed=5 days=3 ticks=900 name=Harbour_PC ; wait 0.4
-host ; at 2.2 -6.4 ; look -1.6 1.0 -2.5 ; wait 6 ; page Products ; ui Memory ; wait 10 ; shot h8 10 ; close ; wait 2 ; tick host
+host ; at 2.2 -6.4 ; look -1.6 1.0 -2.5 ; wait 6 ; page products ; ui Memory ; wait 10 ; shot h8 10 ; close ; wait 2 ; tick host

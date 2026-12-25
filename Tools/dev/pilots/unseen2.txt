@@ -1,6 +1,6 @@
 # Placing furniture, a cosy corner with people sitting, signs and screens on the wall.
 start seed=5 days=9 ticks=300 mode=sandbox ; wait 0.4
-cash 90000 ; level 10 ; do OpenShop
+cash 10800000 ; level 10 ; do OpenShop
 mode build Sofa ; wait 0.6 ; point 700 520 ; wait 0.6
 shot q1_ghost
 point 250 300 ; wait 0.6

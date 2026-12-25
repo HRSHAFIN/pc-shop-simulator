@@ -18,6 +18,7 @@ public partial class App : Node
     public Game Game { get; private set; } = null!;
     /// <summary>Automated checks run without catching the mouse.</summary>
     public static readonly bool Unattended = Args.Has("pilot") || Args.Has("shots");
+    public static string Version => ProjectSettings.GetSetting("application/config/version", "").AsString();
     private Control? _menu;
     /// <summary>The main menu, while it is on the screen.</summary>
     public Control? Menu => _menu;
@@ -28,7 +29,8 @@ public partial class App : Node
     {
         I = this;
         GetTree().AutoAcceptQuit = false;
-        Settings = Unattended && !Args.Has("own") ? new Settings { Fresh = Args.Has("first") } : Settings.Load();
+        Settings = Unattended && !Args.Has("own") ? new Settings { Fresh = Args.Has("first"), Language = Args.Get("language", "en") } : Settings.Load();
+        LoadTexts();
         if (Args.Has("preset")) Settings.UsePreset(Args.Get("preset"));
         Controls.Setup(Settings);
         AddChild(Sound = new Sound());
@@ -66,7 +68,26 @@ public partial class App : Node
     public void LoadData()
     {
         static string Read(string f) => Godot.FileAccess.GetFileAsString("res://Data/" + f);
-        Data = GameData.Load(Read("products.json"), Read("furniture.json"), Read("building.json"));
+        Data = GameData.Load(name => Read(name + ".json"));
+        LoadTexts();
+    }
+
+    /// <summary>Loads the language of this player. Texts that it lacks appear in English.</summary>
+    public void LoadTexts()
+    {
+        var english = Languages.Load("en");
+        Data?.AddTexts(english);
+        try { Lang.Current = Settings.Language == "en" ? english : Languages.Load(Settings.Language, english); }
+        catch (Exception e) when (e is IOException or System.Text.Json.JsonException or InvalidDataException) { GD.PushWarning($"The language {Settings.Language} cannot be read: {e.Message}"); Lang.Current = english; }
+        Lang.BengaliDigits = Settings.BengaliDigits;
+    }
+
+    /// <summary>Another language or other digits: everything that is on the screen is written again.</summary>
+    public void Reword()
+    {
+        LoadTexts();
+        if (Game is { Demo: false } g) { g.CloseAll(); Swap(g.S.W, g.S.Me); Game.Open(new PauseMenu(Game, "settings")); }
+        else { ToMenu(); (_menu as MainMenu)?.Go("settings"); }
     }
 
     // ---- screens
@@ -108,12 +129,12 @@ public partial class App : Node
     {
         if (Game is not { } old) return;
         var (at, yaw, pitch) = (old.P.Position, old.P.Yaw, old.P.Pitch);
-        var s = new Session(w) { Me = me, Net = old.S.Net, Played = old.S.Played };
+        var s = new Session(w) { Me = me, Net = old.S.Net, Played = old.S.Played, Slot = old.S.Slot };
         old.S.Net = null; // the connection lives on
         old.QueueFree();
         Show(s, false);
         (Game.P.Position, Game.P.Yaw, Game.P.Pitch) = (at, yaw, pitch);
-        Game.Hud.Toast("The shop was matched with your friend's again.", "info");
+        if (w != old.S.W) Game.Hud.Toast(T("game.the-shop-was-matched-with"), "info");
     }
 
     private void Show(Session s, bool demo)
@@ -147,16 +168,16 @@ public partial class App : Node
         return s.Net != null;
     }
 
-    public void Load(Saves.Info i, bool host = false)
+    public void Load(SaveInfo i, bool host = false)
     {
         try
         {
-            var (w, info) = Saves.Read(Data, i.File);
-            var s = new Session(w) { Played = info.Played, File = info.Auto ? null : info.File };
+            var s = Saves.Open(Data, i);
             if (host && !OpenForFriends(s, out string? error)) { Problem(error!); return; }
             Play(s);
         }
-        catch (Exception e) when (e is IOException or InvalidDataException or System.Text.Json.JsonException or KeyNotFoundException) { Problem("This save could not be opened: " + e.Message); }
+        catch (NotSupportedException) { Problem(T("game.this-save-is-newer")); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException or KeyNotFoundException) { Problem(T("game.this-save-could-not-be", e.Message)); }
     }
 
     public void Note(string text) { if (_menu is MainMenu m) m.Note(text); else Game?.Hud.Toast(text, "info"); }

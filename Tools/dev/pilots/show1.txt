@@ -1,4 +1,4 @@
-start seed=5 days=3 ticks=100 mode=career ; wait 0.4 ; level 10 ; cash 90000
+start seed=5 days=3 ticks=100 mode=career ; wait 0.4 ; level 10 ; cash 10800000
 do Expand ; do Expand ; hide hud ; mode build ; wait 0.6 ; show hud ; wait 0.5
 shot top_a
 press left ; wait 1.6 ; release left ; wait 0.3

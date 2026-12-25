@@ -9,7 +9,7 @@ Every section of the brief, what the finished game has, and what is different. *
 | 1 Concept | A small shop grows into a large one; all systems share one stock, one account and one reputation | ✓ |
 | 2 Shop | Automatic glass door, shelves, cabinets, demo table and stations, counters, waiting seats, store room, workshop, packing table, office | ✓ |
 | 2 Products by hand | Carry, turn and inspect, place, rearrange, label, price, take down, restock | ✓ |
-| 3 Products and stock | 123 products in 29 categories with all listed attributes, in data files; every item is tracked | ✓ |
+| 3 Products and stock | 146 products in 29 categories with all listed attributes, in data files; every item is tracked | ✓ |
 | 5 Customers | Eight types of shoppers plus visitors with repairs, builds, returns, parts to sell and collections; browse, compare, ask, haggle, sit, test, leave with a reason | ✓ |
 | 5 Satisfaction, reviews | Fit, price, waiting, service, look of the shop; reviews and regular customers | ✓ |
 | 6 Till | Scan, discounts, tax, cash with change, card, phone, printed receipt, bag | ✓ |

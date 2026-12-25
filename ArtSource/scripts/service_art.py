@@ -155,7 +155,7 @@ def vans(n):
 
 def menu(n):
     n.rect(0, 0, 230, 64, "#a3281f"); n.text(115, 34, "Nonna Rosa", 34, "#f3ead9", at="m", brand="Pacifico")
-    for i, (a, b) in enumerate((("Penne", "8.50"), ("Gnocchi", "9.80"), ("Lasagne", "10.50"), ("Tiramisu", "5.20"))): n.text(18, 96 + i * 34, a, 23, "#4a1c17", False); n.text(212, 96 + i * 34, b, 23, "#4a1c17", False, at="r")
+    for i, (a, b) in enumerate((("Penne", "450"), ("Gnocchi", "520"), ("Lasagne", "580"), ("Tiramisu", "290"))): n.text(18, 96 + i * 34, a, 23, "#4a1c17", False); n.text(212, 96 + i * 34, b, 23, "#4a1c17", False, at="r")
     n.text(115, 244, "Just across the street", 18, "#a3281f", False, at="m")
 
 

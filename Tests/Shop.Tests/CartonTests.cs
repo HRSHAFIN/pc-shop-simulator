@@ -43,6 +43,6 @@ public class CartonTests
         Assert.Null(w.Do(1, new Cmd(Op.PickCarton, on[0].Id)));
         Assert.Equal(0, on[1].Y);
         Assert.Contains("in the way", w.Check(1, new Cmd(Op.DropCarton, 0, X: 1.05f, Z: -13.2f)));
-        Assert.Contains("wall", w.Check(1, new Cmd(Op.DropCarton, 0, X: 4.95f, Z: -10.5f)) ?? "");
+        Assert.Contains("wall", w.Check(1, new Cmd(Op.DropCarton, 0, X: 4.95f, Z: -10.5f)));
     }
 }

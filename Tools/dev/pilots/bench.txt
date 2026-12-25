@@ -5,7 +5,7 @@ shot w1_empty
 ui Start building ; wait 0.6
 shot w2_new
 mode off
-page Workshop ; shot w3_jobs 10 ; close
+page workshop ; shot w3_jobs 10 ; close
 at -2.6 -11.6 ; look -2.6 1.1 -13.2 ; wait 0.4
 shot w4_walk
 at -3.2 -10.6 ; look -4.8 0.9 -10.6 ; wait 0.4

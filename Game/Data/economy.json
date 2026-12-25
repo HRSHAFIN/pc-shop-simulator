@@ -1,0 +1,105 @@
+{
+  "StartCash": { "Career": 500000, "Sandbox": 6000000 },
+  "Rent": [0, 2500, 5000, 6500],
+  "Utilities": { "Base": 150, "PerKwh": 13, "Hours": 11 },
+  "Overdraft": { "Fee": 250, "Share": 0.0025, "Days": 5, "RescueExtra": 100000, "RescueInterest": 0.2, "RescueDays": 30 },
+  "Loans": [
+    { "Id": "small", "Amount": 200000, "Interest": 0.06, "Days": 14, "Level": 1 },
+    { "Id": "medium", "Amount": 800000, "Interest": 0.09, "Days": 28, "Level": 3 },
+    { "Id": "large", "Amount": 2500000, "Interest": 0.12, "Days": 42, "Level": 6 }
+  ],
+  "Campaigns": [
+    { "Id": "flyers", "Price": 2000, "Days": 2, "Visitors": 1.18, "Level": 1 },
+    { "Id": "radio", "Price": 7500, "Days": 4, "Visitors": 1.30, "Level": 3 },
+    { "Id": "social", "Price": 13000, "Days": 6, "Visitors": 1.38, "Level": 4 },
+    { "Id": "billboard", "Price": 32000, "Days": 10, "Visitors": 1.50, "Level": 6 },
+    { "Id": "evening", "Price": 7000, "Days": 1, "Visitors": 1.05, "Level": 4 }
+  ],
+  "LevelXp": [0, 0, 140, 420, 900, 1650, 2800, 4400, 6600, 9600, 13500],
+  "Goals": [
+    { "Id": "fill", "Counter": "stocked", "Target": 12, "Reward": 2000, "Xp": 20 },
+    { "Id": "price", "Counter": "priced", "Target": 1, "Reward": 1000, "Xp": 10 },
+    { "Id": "open", "Counter": "opened", "Target": 1, "Reward": 0, "Xp": 10 },
+    { "Id": "serve", "Counter": "sales", "Target": 3, "Reward": 2000, "Xp": 20 },
+    { "Id": "order", "Counter": "orders", "Target": 1, "Reward": 2000, "Xp": 20 },
+    { "Id": "advise", "Counter": "advice", "Target": 1, "Reward": 2000, "Xp": 20 },
+    { "Id": "firstday", "Counter": "days", "Target": 1, "Reward": 4000, "Xp": 20 },
+    { "Id": "repair", "Counter": "repairs", "Target": 1, "Reward": 6000, "Xp": 40 },
+    { "Id": "build", "Counter": "builds", "Target": 1, "Reward": 8000, "Xp": 50 },
+    { "Id": "webshop", "Counter": "webopen", "Target": 1, "Reward": 4000, "Xp": 40 },
+    { "Id": "parcels", "Counter": "shipped", "Target": 3, "Reward": 6000, "Xp": 40 },
+    { "Id": "hire", "Counter": "hired", "Target": 1, "Reward": 4000, "Xp": 40 },
+    { "Id": "usedpart", "Counter": "tradeins", "Target": 1, "Reward": 4000, "Xp": 40 },
+    { "Id": "stars", "Counter": "five", "Target": 10, "Reward": 15000, "Xp": 80 },
+    { "Id": "nextdoor", "Counter": "stage", "Target": 2, "Reward": 20000, "Xp": 100 },
+    { "Id": "company", "Counter": "contracts", "Target": 1, "Reward": 20000, "Xp": 100 },
+    { "Id": "regulars", "Counter": "regulars", "Target": 20, "Reward": 25000, "Xp": 120 },
+    { "Id": "promote", "Counter": "promoted", "Target": 1, "Reward": 15000, "Xp": 100 },
+    { "Id": "sell500", "Counter": "sold", "Target": 500, "Reward": 30000, "Xp": 150 },
+    { "Id": "jobs20", "Counter": "jobs", "Target": 20, "Reward": 40000, "Xp": 200 }
+  ],
+  "Expansions": [
+    { "Id": "nextdoor", "Stage": 2, "Price": 220000, "Level": 4 },
+    { "Id": "backrooms", "Stage": 3, "Price": 190000, "Level": 6 }
+  ],
+  "Finishes": [
+    { "Kind": "floor", "Id": "oak", "Price": 0, "Appeal": 4 },
+    { "Kind": "floor", "Id": "walnut", "Price": 34000, "Appeal": 6 },
+    { "Kind": "floor", "Id": "concrete", "Price": 22000, "Appeal": 4 },
+    { "Kind": "floor", "Id": "terrazzo", "Price": 52000, "Appeal": 8 },
+    { "Kind": "floor", "Id": "slate", "Price": 40000, "Appeal": 6 },
+    { "Kind": "floor", "Id": "carpet", "Price": 26000, "Appeal": 5 },
+    { "Kind": "wall", "Id": "white", "Price": 0, "Appeal": 3 },
+    { "Kind": "wall", "Id": "grey", "Price": 7500, "Appeal": 3 },
+    { "Kind": "wall", "Id": "sand", "Price": 7500, "Appeal": 3 },
+    { "Kind": "wall", "Id": "graphite", "Price": 11000, "Appeal": 4 },
+    { "Kind": "wall", "Id": "brick", "Price": 36000, "Appeal": 7 },
+    { "Kind": "accent", "Id": "teal", "Price": 0, "Appeal": 3 },
+    { "Kind": "accent", "Id": "navy", "Price": 7500, "Appeal": 3 },
+    { "Kind": "accent", "Id": "terracotta", "Price": 7500, "Appeal": 3 },
+    { "Kind": "accent", "Id": "forest", "Price": 7500, "Appeal": 3 },
+    { "Kind": "accent", "Id": "slats", "Price": 32000, "Appeal": 8 },
+    { "Kind": "accent", "Id": "darkbrick", "Price": 36000, "Appeal": 7 },
+    { "Kind": "light", "Id": "neutral", "Price": 0, "Appeal": 0 },
+    { "Kind": "light", "Id": "warm", "Price": 6500, "Appeal": 1 },
+    { "Kind": "light", "Id": "cool", "Price": 6500, "Appeal": 1 },
+    { "Kind": "light", "Id": "led", "Price": 28000, "Appeal": 5 }
+  ],
+  "Tools": [
+    { "Id": "driver", "Price": 4500, "Level": 2 },
+    { "Id": "tester", "Price": 9500, "Level": 3 },
+    { "Id": "dock", "Price": 14000, "Level": 4 },
+    { "Id": "scanner", "Price": 22000, "Level": 4 },
+    { "Id": "sealer", "Price": 17000, "Level": 5 }
+  ],
+  "Boxes": [
+    { "Id": "S", "W": 0.26, "H": 0.12, "D": 0.20, "Cost": 15 },
+    { "Id": "M", "W": 0.42, "H": 0.24, "D": 0.32, "Cost": 30 },
+    { "Id": "L", "W": 0.60, "H": 0.34, "D": 0.46, "Cost": 60 },
+    { "Id": "XL", "W": 0.96, "H": 0.56, "D": 0.56, "Cost": 110 }
+  ],
+  "Padding": 10,
+  "WrapPaper": 5,
+  "Shipping": [
+    { "Id": "standard", "Charge": 130, "Cost": 100, "DaysMin": 2, "DaysMax": 4 },
+    { "Id": "express", "Charge": 280, "Cost": 210, "DaysMin": 1, "DaysMax": 1 },
+    { "Id": "pickup", "Charge": 0, "Cost": 0, "DaysMin": 0, "DaysMax": 0 },
+    { "Id": "local", "Charge": 150, "Cost": 100, "DaysMin": 1, "DaysMax": 1 }
+  ],
+  "Labour": { "Repair": 1800, "Build": 3200, "Software": 1500, "Cleaning": 1800, "Replace": 2200, "Upgrade": 1300, "Plug": 1400 },
+  "Budgets": {
+    "Repair": { "Base": 36000, "PerLevel": 12000 },
+    "Upgrade": { "Base": 54000, "PerLevel": 18000 },
+    "LaptopRepair": { "Base": 26000, "PerLevel": 5000 },
+    "LaptopUpgrade": { "Base": 30000, "PerLevel": 6000 }
+  },
+  "Scrap": 200,
+  "Conditions": {
+    "Opened": { "Off": 8, "Warranty": 3650, "Trust": 0.95 },
+    "Refurbished": { "Off": 22, "Warranty": 90, "Trust": 0.85 },
+    "Used": { "Off": 30, "Warranty": 15, "Trust": 0.75 }
+  },
+  "Letters": { "Door": 9000, "Aircon": 6000, "School": 4500, "Blog": 3500, "Fine": 4500 },
+  "Insurance": { "Base": 300, "PerStage": 200, "Pays": 0.8 },
+  "LoyaltyCards": 1500
+}

@@ -1,4 +1,5 @@
 using Godot;
+using PCShop.Sim;
 
 namespace PCShop.UI;
 
@@ -68,22 +69,32 @@ public static class Ui
 
     public static Label Label(string text, int size = 17, Color? color = null, bool bold = false, bool wrap = false)
     {
-        var l = new Label { Text = text, VerticalAlignment = VerticalAlignment.Center };
-        l.AddThemeFontSizeOverride("font_size", size);
-        if (color is { } c) l.AddThemeColorOverride("font_color", c);
-        if (bold) l.AddThemeFontOverride("font", Fonts.Bold);
+        var l = Dress(new Label { Text = text, VerticalAlignment = VerticalAlignment.Center }, size, color, bold);
         if (wrap) { l.AutowrapMode = TextServer.AutowrapMode.WordSmart; l.CustomMinimumSize = new Vector2(60, 0); }
         return l;
     }
 
-    /// <summary>One line that ends in "…" when there is no room.</summary>
+    private static Label Dress(Label l, int size, Color? color, bool bold)
+    {
+        l.AddThemeFontSizeOverride("font_size", size);
+        if (color is { } c) l.AddThemeColorOverride("font_color", c);
+        if (bold) l.AddThemeFontOverride("font", Fonts.Bold);
+        return l;
+    }
+
+    public static Label Label(Msg text, int size = 17, Color? color = null, bool bold = false, bool wrap = false) => Label(text.ToString(), size, color, bold, wrap);
+
+    /// <summary>One line that ends in "…" when there is no room. The whole text then appears under the mouse.</summary>
     public static Label Line1(string text, int size = 17, Color? color = null, bool bold = false)
     {
-        var l = Label(text, size, color, bold);
+        var l = Dress(new CutLabel { Text = text, VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Pass }, size, color, bold);
         l.ClipText = true; l.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis; l.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         return l;
     }
 
+    public static Label Line1(Msg text, int size = 17, Color? color = null, bool bold = false) => Line1(text.ToString(), size, color, bold);
+
+    public static Button Button(Msg text, Action click, string kind = "", string? icon = null) => Button(text.ToString(), click, kind, icon);
     public static Button Button(string text, Action click, string kind = "", string? icon = null)
     {
         var b = new Button { Text = text, FocusMode = Control.FocusModeEnum.None, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
@@ -159,6 +170,7 @@ public static class Ui
     public static T Wide<T>(this T c, float ratio = 1) where T : Control { c.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill; c.SizeFlagsStretchRatio = ratio; return c; }
     public static T Tall<T>(this T c) where T : Control { c.SizeFlagsVertical = Control.SizeFlags.ExpandFill; return c; }
     public static T Mid<T>(this T c) where T : Control { c.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter; return c; }
+    public static T Top<T>(this T c) where T : Control { c.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin; return c; }
     public static T Min<T>(this T c, float w, float h = 0) where T : Control { c.CustomMinimumSize = new Vector2(w, h); return c; }
     public static T Tip<T>(this T c, string text) where T : Control { c.TooltipText = text; if (c.MouseFilter == Control.MouseFilterEnum.Ignore) c.MouseFilter = Control.MouseFilterEnum.Pass; return c; }
     public static Label Right(this Label l) { l.HorizontalAlignment = HorizontalAlignment.Right; return l; }
@@ -189,6 +201,7 @@ public static class Ui
         return s;
     }
 
+    public static PanelContainer Chip(Msg text, Color color, int size = 14) => Chip(text.ToString(), color, size);
     /// <summary>A short coloured label such as "Level 4" or "Late".</summary>
     public static PanelContainer Chip(string text, Color color, int size = 14)
     {
@@ -214,6 +227,8 @@ public static class Ui
     }
 
     public static void Clear(Node n) { foreach (var c in n.GetChildren()) { n.RemoveChild(c); c.QueueFree(); } }
+    /// <summary>A letter size at which a text fits into a width.</summary>
+    public static int Shrink(string text, int size, float wide, bool bold = false) { float w = (bold ? Fonts.Bold : Fonts.Medium).GetMultilineStringSize(text, HorizontalAlignment.Left, -1, size).X; return w <= wide ? size : Math.Max(8, (int)(size * wide / w)); }
     /// <summary>How much smaller something has to be drawn to fit into this room: 1 when it fits as it is.</summary>
     public static float FitScale(Control c, Vector2 room) { var need = c.GetCombinedMinimumSize(); return Math.Clamp(Math.Min(room.X / Math.Max(1, need.X), room.Y / Math.Max(1, need.Y)), 0.55f, 1); }
 
@@ -223,4 +238,11 @@ public static class Ui
         c.AnchorLeft = c.AnchorRight = ax; c.AnchorTop = c.AnchorBottom = ay;
         c.OffsetLeft = x; c.OffsetTop = y; c.OffsetRight = x + w; c.OffsetBottom = y + h;
     }
+}
+
+/// <summary>A line that may be cut. Under the mouse it shows the whole text, but only when something is missing.</summary>
+public partial class CutLabel : Label
+{
+    public bool Cut => GetThemeFont("font").GetStringSize(Text, HorizontalAlignment.Left, -1, GetThemeFontSize("font_size")).X > Size.X + 1;
+    public override string _GetTooltip(Vector2 at) => TooltipText != "" ? TooltipText : Cut ? Text : "";
 }

@@ -175,7 +175,7 @@ public partial class Crowd : Node3D
             if (with != "")
             {
                 if (b.Phone != null) b.Phone.Visible = false;
-                var n = new MeshInstance3D { Mesh = Models.Get("Props/" + with) };
+                var n = with == "Note" ? Banknote.Of(t!.Due) ?? Banknote.Of(new Taka(10))! : new MeshInstance3D { Mesh = Models.Get("Props/" + with) };
                 if (with == "BankCard")
                     for (int i = 0; i < n.Mesh.GetSurfaceCount(); i++)
                         if (n.Mesh.SurfaceGetMaterial(i) is BaseMaterial3D { ResourceName: "CardFace" } face) { var own = (BaseMaterial3D)face.Duplicate(); own.AlbedoColor = CardColors[c.Id % CardColors.Length]; n.SetSurfaceOverrideMaterial(i, own); }
@@ -203,16 +203,16 @@ public partial class Crowd : Node3D
         bool busy = s.Timer > 0 || !s.Moving && s.Target != 0;
         if (b.Moving) b.Act = "walk";
         else if (s.Role == "cashier" && s.Task == "till" && s.Post >= 0 && _w.S.Tills.Find(t => t.Staff == s.Id) is { Customer: > 0 } till) { Act(b, "scan", "work_table"); if (Bodies.TryGetValue(till.Customer, out var buyer)) p.LookAtPoint = buyer.To + Vector3.Up * 1.5f; }
-        else if (s.Role is "technician" or "packer" && s.Status.StartsWith("Working") || s.Status.StartsWith("Packing")) Act(b, "bench", "work_table");
+        else if (s.Task is "work" or "pack") Act(b, "bench", "work_table");
         else if (s.Role == "stocker" && h.Carton != 0) Act(b, "shelf", "idle_neutral_01");
-        else if (s.Role == "adviser" && s.Status.StartsWith("Helping")) { Act(b, "advise", "gestic_talk_neutral_01", "gestic_presentation_left_01"); p.Talking = true; if (Bodies.TryGetValue(s.Target, out var c)) p.LookAtPoint = c.To + Vector3.Up * 1.55f; }
-        else if (s.Role == "manager" && s.Status.StartsWith("Planning")) Act(b, "office", "documents_check", "work_table", "documents_idle");
+        else if (s.Role == "adviser" && s.Task == "talk") { Act(b, "advise", "gestic_talk_neutral_01", "gestic_presentation_left_01"); p.Talking = true; if (Bodies.TryGetValue(s.Target, out var c)) p.LookAtPoint = c.To + Vector3.Up * 1.55f; }
+        else if (s.Role == "manager" && s.Task == "desk") Act(b, "office", "documents_check", "work_table", "documents_idle");
         else Act(b, busy ? "busy" : "idle", "idle_neutral_01", "idle_neutral_02", "idle_breathe_02", "idle_look_around_01");
-        if (s.Role == "driver" && _w.S.WebOrders.Where(o => o.Status == "out" && o.Driver == s.Id).ToList() is { Count: > 0 } parcels) CarryParcels(b, parcels); else CarryCarton(b, h);
+        if (s.Role == "driver" && _w.S.WebOrders.Where(o => o.Status == "out" && o.Driver == s.Id).ToList() is { Count: > 0 } parcels) CarryParcels(_w, b, parcels); else CarryCarton(b, h);
     }
 
     /// <summary>Parcels on the way to customers in town: a stack in both arms, the biggest at the bottom.</summary>
-    private static void CarryParcels(Body b, List<WebOrder> list)
+    private static void CarryParcels(Sim.World w, Body b, List<WebOrder> list)
     {
         int load = HashCode.Combine(list.Count, list[0].Id, 77);
         if (load == b.Load) return;
@@ -220,11 +220,11 @@ public partial class Crowd : Node3D
         Drop(b);
         b.P.AddChild(b.Stack = new Node3D());
         float y = 0.90f, wide = 0, deep = 0, first = 0;
-        foreach (var o in list.OrderByDescending(o => PackView.Size(o).X * PackView.Size(o).Z))
+        foreach (var o in list.OrderByDescending(o => PackView.Size(w, o).X * PackView.Size(w, o).Z))
         {
-            var size = PackView.Size(o);
+            var size = PackView.Size(w, o);
             if (first > 0 && y + size.Y > 1.40f) break;
-            var n = PackView.Parcel(o);
+            var n = PackView.Parcel(w, o);
             n.Position = new Vector3(0, y, 0.17f + size.Z / 2);
             n.Rotation = new Vector3(0, (o.Id * 37 % 9 - 4) * 0.012f, 0);
             b.Stack.AddChild(n);

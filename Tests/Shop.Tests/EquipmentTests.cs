@@ -9,12 +9,12 @@ public class Equipment_Better_tools_save_steps
     {
         var w = Quiet.Shop(3);
         int bench = w.S.Furniture.First(f => f.Def == "Workbench").Id;
-        void Ok(Op op, int a = 0, int b = 0, string s = "", float x = 0) { string no = w.Do(1, new Cmd(op, a, b, X: x, S: s))!; Assert.True(no == null, $"{op} {s}: {no}"); }
+        void Ok(Op op, int a = 0, int b = 0, string s = "", float x = 0) { var no = w.Do(1, new Cmd(op, a, b, X: x, S: s)); Assert.True(no == null, $"{op} {s}: {no}"); }
         Assert.Contains("level 4", w.Do(1, new Cmd(Op.BuyTool, S: "dock")));
         Assert.NotNull(w.Do(1, new Cmd(Op.BuyTool, S: "hammer")));
-        long cash = w.S.Cash;
+        var cash = w.S.Cash;
         Ok(Op.BuyTool, s: "driver");
-        Assert.Equal(cash - World.Tools[0].Price, w.S.Cash);
+        Assert.Equal(cash - w.Economy.Tools[0].Price, w.S.Cash);
         Assert.Contains("already", w.Do(1, new Cmd(Op.BuyTool, S: "driver")));
 
         // One step out, one step in, and the part is screwed down.

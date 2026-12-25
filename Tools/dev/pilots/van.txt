@@ -1,6 +1,6 @@
 # A delivery: the van comes, unloads and leaves. Then people coming out of the passage.
 start seed=5 days=2 ticks=30 ; wait 0.3
-do OpenShop ; weather sun ; cash 9000 ; do PlaceOrder s=cityparts|cpu-corvane-c3*2,cpu-orrin-a4*2
+do OpenShop ; weather sun ; cash 1080000 ; do PlaceOrder s=cityparts|cpu-corvane-c3*2,cpu-orrin-a4*2
 until van ; hide hud ; at -9.5 9.8 ; look 4 1.0 3.5 ; wait 2.5 ; shot v1_comes 6
 wait 3 ; shot v2_near 6
 wait 2.6 ; shot v3_stands 6

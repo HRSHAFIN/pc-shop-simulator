@@ -1,5 +1,5 @@
 # A separate service counter: the invoice is printed there.
-start seed=5 days=5 ticks=100 ; wait 0.4 ; level 6 ; cash 50000
+start seed=5 days=5 ticks=100 ; wait 0.4 ; level 6 ; cash 6000000
 do OpenShop
 do BuyFurniture a=3 x=3.55 z=-2.4 s=ServiceCounter ; wait 0.4
 service collect ; close ; mode service ; wait 1.0 ; shot v1
