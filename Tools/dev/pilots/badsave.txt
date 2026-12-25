@@ -1,0 +1,2 @@
+# Damaged saved games: one cut off in the middle, one that is only noise. What does the menu show, and what happens on loading?
+menu ; wait 1.5 ; shot b1_menu ; ui Load ; wait 0.8 ; shot b2_list ; close ; wait 0.3 ; ui Continue ; wait 1.5 ; shot b3_after

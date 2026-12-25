@@ -4,6 +4,15 @@ Run a computer shop with your own hands: stock the shelves, serve the till, buil
 
 ![The shop in the evening](docs/images/shop-evening.jpg)
 
+## What you can do
+
+- **Sell:** unpack deliveries, fill shelves, set prices, advise customers, scan, count change.
+- **Build and repair:** PCs with every screw, cable and drop of paste; 28 faults in PCs and laptops, each with a real cause.
+- **Send:** list goods online, pack parcels by hand, meet the courier.
+- **Manage:** five suppliers, a market that moves, employees, loans, taxes, advertising, a rival across town.
+- **Grow:** two extensions, free placement of furniture, ten levels, company orders, gaming evenings.
+- **Together:** up to four players share one shop.
+
 ## Play
 
 Open `Build/PC Shop Simulator/` and double-click **PC Shop Simulator.exe**. Nothing has to be installed.
@@ -38,6 +47,15 @@ All keys can be changed in the settings. In menus the left stick moves a pointer
 
 One player opens a shop: *Play together* in the main menu, or in the pause menu while playing. Others in the same network see it in their list. Over the internet they type the host's address, and the host's router must let port 27350 (UDP) through. Everybody needs the same version of the game.
 
+## Status and known limits
+
+**Version 1.0 is finished and playable. Version 4.0 is planned:** Bangladeshi Taka, freely assignable employees, shortages, live temperatures, liquid damage, data recovery, festivals and more. The [status page](docs/v4/STATUS.md) shows what is done, open and known to be broken.
+
+- Tried on one computer with one fast graphics card.
+- Playing together was tested between two copies on one computer, not over the internet.
+- English only. People look dated from very near.
+- Brands and products are invented.
+
 ## The project
 
 | Folder | What is in it |
@@ -58,6 +76,19 @@ One player opens a shop: *Play together* in the main menu, or in the pause menu 
 | Make the finished game | `bash Tools/dev/export.sh` |
 
 ## Documents
+
+### Plan for version 4.0
+
+| Document | Content |
+|---|---|
+| [Status](docs/v4/STATUS.md) | Done, open, bugs, decisions, test results |
+| [1 Technical audit](docs/v4/1-Technical-Audit.md) | State of the game, gaps, defects |
+| [2 Visual assessment](docs/v4/2-Visual-Assessment.md) | What looks good, what does not, where the shop could be |
+| [3 Architecture proposal](docs/v4/3-Architecture-Proposal.md) | The new systems |
+| [4 Roadmap](docs/v4/4-Roadmap.md) | Twenty milestones and their order |
+| [Brief 4.0](docs/Brief-v4.0.md) | The assignment |
+
+### Version 1.0
 
 | Document | Content |
 |---|---|

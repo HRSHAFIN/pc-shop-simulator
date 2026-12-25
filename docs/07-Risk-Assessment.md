@@ -28,7 +28,7 @@ What is not certain, how likely it is to matter, and what to do.
 |---|---|---|---|
 | Names of the game or brands already belong to somebody | medium | high | They were invented but not checked. Search for trademarks before publishing |
 | Windows warns about the program | certain | small | Buy a certificate and sign it, or publish through a shop |
-| Lost work: the project exists on one disk, and nothing is committed to Git yet | medium | high | Make a first commit and a backup. The folder holds large files; use Git LFS or a plain copy |
+| Lost work: the project and its Git history exist on one disk only | medium | high | Upload it to a private repository, or copy the whole folder to a second disk |
 | A new version of Godot changes something | medium | medium | Stay on 4.8; it lies in `Tools/` and does not update itself |
 | Co-op runs apart after a change in the rules | medium | medium | Follow the rules in the developer notes; the tests compare two shops, and the host repairs differences |
 | Balance tips after new products or prices | medium | medium | Run `check.sh` and look at cash and bankruptcies |

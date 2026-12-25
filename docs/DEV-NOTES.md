@@ -29,7 +29,9 @@ Git Bash, in the project folder. Everything runs off screen and without sound, w
 | `Tools/dev/orphans.sh [pilot…]` | Plays pilots without a picture and lists windows, texts and models that were made and never given back. Every line should say "0 left" | 3 min |
 | `Tools/dev/export.sh` | Makes `Build/PC Shop Simulator/`, with the read-me and the licences. Refuses while the game is running | 20 s |
 | `Tools/dev/showcase.sh` | Builds the shop behind the main menu from `showcase.txt` | 5 s |
+| `Tools/dev/measure.sh [PILOT]` | Loading times, memory and processor load of the finished game; run it alone | 30 s |
 | `python Tools/dev/unused.py` | Assets nobody uses | |
+| `python Tools/dev/links.py` | Checks every link, picture and line number in the documents | 1 s |
 | `python Tools/dev/pck.py [file] [n]` | What takes up space in the finished game | |
 | `python Tools/dev/licences.py` | Writes `docs/Licences.txt` again | |
 | `python Tools/dev/spectro.py OUT.jpg COLS FILE…` | Spectrograms of sounds | |

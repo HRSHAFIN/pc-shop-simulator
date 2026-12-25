@@ -1,0 +1,10 @@
+# The grown shop as a visitor sees it: morning, noon, evening and night; for judging the look.
+load res://Data/showcase.json ; wait 1 ; hide hud ; weather sun ; preset High
+sky 9.5 ; at 1.6 -1.0 ; look -4 1.2 -8 ; wait 1.4 ; shot a1_door_morning
+at -11.8 -7.6 ; look -4 1.2 -1 ; wait 1.2 ; shot a2_far_corner
+sky 13 ; at -8.2 -1.0 ; look -10.5 1.1 -8 ; wait 1.2 ; shot a3_aisle_noon
+at 3.0 -5.4 ; look -4 1.3 -5.6 ; wait 1.2 ; shot a4_counter_side
+sky 18.4 ; at -3.6 -7.8 ; look 3 1.3 0 ; wait 1.4 ; shot a5_evening
+sky 21 ; at -2 7.5 ; look -4 1.6 0 ; wait 1.6 ; shot a6_front_night
+at -2.4 -12.8 ; look -4.6 1.0 -9.4 ; wait 1.2 ; shot a7_workshop
+at 3.9 -9.4 ; look 1.0 0.9 -13.2 ; wait 1.2 ; shot a8_store
