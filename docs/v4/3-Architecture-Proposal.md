@@ -1,6 +1,6 @@
 # Architecture proposal for version 4.0
 
-26 December 2026. A proposal: nothing in here is built yet. How the present game works is described in the [technical architecture](../03-Technical-Architecture.md).
+26 December 2026, approved on the same day. What is already built is on the [status page](STATUS.md). How the present game works is described in the [technical architecture](../03-Technical-Architecture.md).
 
 ## 1. Engine
 

@@ -1,6 +1,6 @@
 # Roadmap for version 4.0
 
-26 December 2026. A proposal, waiting for approval. The [technical audit](1-Technical-Audit.md) explains the gaps and defects (D1 to D12), the [architecture proposal](3-Architecture-Proposal.md) the systems.
+26 December 2026. Approved on the same day; the shop stays in the present town (direction B). The [technical audit](1-Technical-Audit.md) explains the gaps and defects (D1 to D12), the [architecture proposal](3-Architecture-Proposal.md) the systems.
 
 ## 1. Order
 
@@ -12,7 +12,7 @@ All twenty milestones of the brief are here with their numbers. The **order** fo
 | 2 | **M4** Products and inventory, with the foundations | Taka everywhere, texts in tables, safe saves | 2.5 h |
 | 3 | **M2** Movement and interactions | Visible hands; you have precedence over employees | 1 h |
 | 4 | **M12** AI employees | Free hiring, departments, task board | 2 h |
-| 5 | **M3** Shop and graphics foundation | Living first shop, new street, better gaming evening | 3 h |
+| 5 | **M3** Shop and graphics foundation | Living first shop, dressed back rooms, better gaming evening | 2 h |
 | 6 | **M6** Till and retail | Taka cash, discounts, digital payment | 0.5 h |
 | 7 | **M7** Suppliers and logistics | Supplier stock, wrong goods, checking deliveries | 1 h |
 | 8 | **M13** Market and shortages | Shortages one can see coming and profit from | 1 h |
@@ -29,7 +29,7 @@ All twenty milestones of the brief are here with their numbers. The **order** fo
 | 19 | **M19** Speed | No long steps, stable memory | 1 h |
 | 20 | **M20** Complete test and release | Ratings, defect report, release | 1 h |
 
-**About 28 hours of my working time in all.** This is a rough estimate. For comparison: version 1.0 took 11.5 hours of work, spread over 27 hours. Your play tests and answers come on top.
+**About 27 hours of my working time in all.** This is a rough estimate. For comparison: version 1.0 took 11.5 hours of work, spread over 27 hours. Your play tests and answers come on top.
 
 After every step there is a playable build. You can stop, play and change direction at any point.
 
@@ -58,7 +58,7 @@ The tables below name only what comes on top of this.
 | Dependencies | None |
 | Risks | A wrong idea of what you want. Hence your approval |
 | Tests | 84 tests, long runs, about 165 pictures, co-op, damaged saves, speed |
-| Done when | You approve |
+| Done when | You approve. Done on 26 December 2026 |
 
 ### Step 2: M4 Products and inventory, with the foundations
 
@@ -100,11 +100,11 @@ The tables below name only what comes on top of this.
 
 | | |
 |---|---|
-| Objectives | A first shop one likes to stand in; a street that fits the game; no flat purple evening |
-| Systems | Dressed first shop; section signs; staff room and office; new street with its weather; gaming evening. Removes D5 and D6 |
-| Assets | With direction A: about eight houses, ten shop fronts with signs in Bangla and English, cables, rickshaw, auto-rickshaw, tea stall, trees. In any case: wall and ceiling elements, one new test person |
-| Dependencies | Your decision about the place; otherwise none |
-| Risks | Wrong or clichéd details, so please look closely here; cost per picture |
+| Objectives | A first shop one likes to stand in; back rooms without bare walls; no flat purple evening |
+| Systems | Dressed first shop; section signs; staff room and office; more life in the street; gaming evening. Removes D5 and D6 |
+| Assets | Wall and ceiling elements, signs, furniture for staff room and office, one new test person |
+| Dependencies | None |
+| Risks | Too many small things cost time per picture; the test person is not better |
 | Tests | Same places before and after at four hours and four quality levels |
 | Done when | The rules in the [visual assessment](2-Visual-Assessment.md#8-how-the-visual-work-is-judged) are met; the decision about people is made |
 
@@ -292,8 +292,8 @@ The tables below name only what comes on top of this.
 
 | When | What for |
 |---|---|
-| Now | Approval, the place of the shop, GitHub |
-| After step 5 | A look at the street and the test person |
+| 26 December | Approval, the place of the shop, GitHub: done |
+| After step 5 | A look at the first shop and the test person |
 | After steps 4, 8, 13 and 16 | Half an hour of play; your list of wishes |
 | Step 17 | A second computer or a friend |
 

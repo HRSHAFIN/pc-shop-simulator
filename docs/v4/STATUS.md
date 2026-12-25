@@ -2,17 +2,17 @@
 
 Updated 26 December 2026. This page is brought up to date after every step of the [roadmap](4-Roadmap.md).
 
-**Now:** step 1 (M1, audit and architecture) is finished and waits for approval. Version 1.0 is playable and unchanged.
+**Now:** step 2 (M4, products and inventory with the foundations) is being built. Version 1.0 stays playable on `main` until it is finished.
 
 ## Steps
 
 | Step | Milestone | State |
 |---|---|---|
-| 1 | M1 Audit and architecture | Finished, waiting for approval |
-| 2 | M4 Products and inventory, with the foundations | Next |
+| 1 | M1 Audit and architecture | **Done**, approved |
+| 2 | M4 Products and inventory, with the foundations | In progress |
 | 3 | M2 Movement and interactions | Pending |
 | 4 | M12 AI employees | Pending |
-| 5 | M3 Shop and graphics foundation | Pending; needs the decision about the place |
+| 5 | M3 Shop and graphics foundation | Pending |
 | 6 | M6 Till and retail | Pending |
 | 7 | M7 Suppliers and logistics | Pending |
 | 8 | M13 Market and shortages | Pending |
@@ -69,7 +69,8 @@ Causes and fixes are in the [audit, section 6](1-Technical-Audit.md#6-defects).
 | 26 Dec 2026 | Stay with Godot for 4.0 | [Comparison](3-Architecture-Proposal.md#1-engine) |
 | 26 Dec 2026 | Order of the milestones follows what needs what | [Reasons](3-Architecture-Proposal.md#13-what-needs-what) |
 | 26 Dec 2026 | Git with large files in LFS; `main` stays stable, one branch per step | Section 25 of the brief |
-| Open | Place of the shop | [Direction A or B](2-Visual-Assessment.md#5-direction-where-is-this-shop) |
+| 26 Dec 2026 | The shop stays in the present town | Your decision; [the choice](2-Visual-Assessment.md#5-direction-where-is-this-shop) |
+| 26 Dec 2026 | Private repository on GitHub | Your permission |
 | Open | New people | After the test in M3 |
 
 ## Assets needed next
@@ -80,7 +81,7 @@ Causes and fixes are in the [audit, section 6](1-Technical-Audit.md#6-defects).
 | M4 | About 20 products with boxes | Made here |
 | M2 | Arms, hand positions, tools | Made here |
 | M12 | Work clothes, movements for cleaning and carrying | Made here; movements from the free library already in use |
-| M3 | Houses, signs, vehicles, plants for the street | Made here, after your decision |
+| M3 | Wall and ceiling elements, signs, furniture for staff room and office | Made here |
 | M3 | One test person | MakeHuman, free (CC0), each part checked |
 
 ## Commits

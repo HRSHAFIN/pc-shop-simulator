@@ -4,7 +4,7 @@
 
 ## 1. Verdict
 
-**Products, workbench, light and interface already look like a commercial game. Three things do not: the first shop, the people from near, and the gaming evening.** A fourth is a matter of direction: the street is an old European town, which does not fit Taka, Eid and load-shedding.
+**Products, workbench, light and interface already look like a commercial game. Three things do not: the first shop, the people from near, and the gaming evening.** A fourth was a matter of direction: whether the shop moves to Bangladesh. It stays in the present town (section 5).
 
 | Area | Rating | Good | Weak | Milestone |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@
 | Grown shop | 7 | Warm floor, bright shelves, view onto the street | Large plain ceiling | 3 |
 | **First shop** | **4** | Clean light | Bare walls, one shelf, nothing to look at | 3 |
 | Back rooms | 5 | Racks, posters, packing table | Long blank walls | 3 |
-| Street | 7 | Eleven dressed shop fronts, traffic, weather, lamps at night | Wrong country for the new setting | 3 |
+| Street | 7 | Eleven dressed shop fronts, traffic, weather, lamps at night | Few people do anything but walk | 3 |
 | **Gaming evening** | **4** | An event one notices at once | Everything turns flat purple; faces go dark red | 3 |
 | **People from near** | **4** | Gaze, blinking, moods, three sets of clothes | Blurred skin, painted hair, empty look | 3, 18 |
 | Movements | 6 | Recorded, no sliding feet, hands reach their target | Nobody runs; building, repairing and packing are only hinted at | 12, 18 |
@@ -63,6 +63,8 @@
 | Low to Ultra | Yes; 1.7 to 9.6 ms in the full shop |
 
 ## 5. Direction: where is this shop?
+
+**Decided on 26 December 2026: B, the present town stays.** The comparison below is kept for the record.
 
 The brief asks for Taka, Bengali digits, Eid, load-shedding and wages of ৳৫০০ a day, but does not name a place. Today the street shows brick houses, awnings and, in winter, snow.
 

@@ -63,7 +63,7 @@ Inspecting the finished build also turned up [12 defects](#6-defects), three of 
 | **Reuse** | Command path, tracking of single items, self-audit, path search, seeded chance, lockstep co-op, 84 tests and test tools | Proven; everything new can be built on them |
 | **Reuse** | Workbench with screws, paste and every plug; 282 product and furniture models; box prints; light baking; sounds; interface kit | The strongest parts of the game |
 | **Improve** | Market, suppliers, customers, till, packing, online store, part checks, faults, computer pages, day and night | They work and need more depth |
-| **Rebuild** | Employee control, temperatures and benchmarks, system installation, saving with backups, first shop, street in front of it | The present form cannot carry what the brief asks for |
+| **Rebuild** | Employee control, temperatures and benchmarks, system installation, saving with backups, first shop | The present form cannot carry what the brief asks for |
 | **Replace** | Dollars by Taka; texts in the code by language tables; decisions made by reading English sentences; people, step by step, if a test convinces | Needed for Bangladesh and further languages |
 | **Remove** | Level locks for employees; the limit of the team by shop size | The brief forbids them |
 
